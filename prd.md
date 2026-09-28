@@ -1,0 +1,1312 @@
+# PRODUCT REQUIREMENTS DOCUMENT — TO-DO LIST APP
+
+> **Catatan revisi (2026-09-28):** Rencana awal dokumen ini berbasis web (React + Vite). Setelah diskusi, arah proyek diubah menjadi **aplikasi native mobile & tablet** (React Native + Expo), supaya bisa dipakai langsung dari HP/tablet tanpa browser, jalan offline, dan terasa seperti aplikasi asli sehari-hari. Bagian tech stack, navigasi, dan responsive design di bawah sudah disesuaikan dengan arah ini. Fitur, prinsip desain, dan data structure inti tidak berubah.
+>
+> **Update (2026-09-28):** Referensi visual (folder `mockup/`) dipakai sebagai acuan gaya visual (warna, spacing, card style) — bukan acuan platform, karena sebagian besar mockup berupa tampilan desktop yang di luar scope. Dari mockup HP diadopsi: struktur tab Productivity (Overview/Insights/Streaks, lihat §7) termasuk fitur baru **Streaks**, dan palet warna konkret (lihat §20). Nama app di mockup ("Taskra") belum diputuskan, masih placeholder.
+
+## 1. Product Overview
+
+Buat sebuah aplikasi **To-Do List / Personal Task Management** berbasis **native mobile app (HP & tablet)** yang modern, cepat, responsif, dan nyaman digunakan untuk mengelola aktivitas sehari-hari.
+
+Aplikasi harus berfokus pada:
+
+- Task management yang sederhana tetapi powerful.
+- Tampilan yang bersih dan mudah dipahami.
+- Monitoring produktivitas pengguna.
+- Pengalaman pengguna yang smooth.
+- Visual yang terasa seperti produk SaaS profesional — bukan seperti app hasil demo.
+
+Aplikasi **tidak boleh terlihat seperti dashboard hasil generate AI**.
+
+Hindari desain yang terlalu ramai, terlalu banyak gradient, terlalu banyak card, icon dekoratif berlebihan, efek glow/neon, headline marketing yang tidak diperlukan, dan layout dashboard generik.
+
+Inspirasi kualitas visual dapat mengarah pada aplikasi seperti:
+
+- Linear
+- Things
+- Todoist
+- Notion
+- GitHub
+- Raycast
+
+Tidak perlu meniru desain aplikasi tersebut secara langsung.
+
+---
+
+# 2. Tech Stack
+
+Gunakan:
+
+Platform:
+- React Native dengan **Expo** (managed workflow)
+- Target: **iOS & Android, HP dan tablet**, satu codebase
+- Tidak menyasar web/desktop untuk saat ini
+- Tidak menggunakan Vite / React Router DOM / Next.js — digantikan oleh Expo + Expo Router
+
+Bahasa & Frontend:
+- TypeScript
+- Expo Router (file-based routing, dibangun di atas React Navigation)
+- NativeWind (Tailwind CSS syntax untuk React Native) untuk styling
+- lucide-react-native untuk icon
+
+State:
+- React Hooks
+- Context API + `useReducer` untuk state global (tasks, projects, toast)
+
+Data & Persistence:
+- Gunakan **AsyncStorage** untuk menyimpan task & project secara lokal di device sejak awal pengembangan (bukan sekadar mock data in-memory), supaya app terasa seperti produk nyata sejak Phase 1/2.
+- Semua akses data mentah dibungkus lewat data-access layer (`storage/taskStorage.ts`, `storage/projectStorage.ts`) sehingga mudah diganti/dihubungkan ke REST API/backend di kemudian hari tanpa mengubah komponen UI.
+
+---
+
+# 3. Core Features
+
+## 3.1 Create Task
+
+User dapat membuat task baru.
+
+Field:
+
+- Title
+- Description
+- Due Date
+- Due Time
+- Priority
+- Project / Category
+
+Title wajib diisi.
+
+Description bersifat optional.
+
+Contoh:
+
+Title:
+```
+Selesaikan halaman dashboard
+```
+
+Description:
+```
+Implementasikan layout dashboard dan responsive mobile.
+```
+
+Due Date:
+```
+30 September 2026
+```
+
+Due Time:
+```
+20:00
+```
+
+Priority:
+```
+High
+```
+
+Project:
+```
+Coding
+```
+
+---
+
+# 3.2 Edit Task
+
+User dapat mengubah:
+
+- Title
+- Description
+- Due date
+- Due time
+- Priority
+- Project
+
+Editing dilakukan melalui:
+
+- **Bottom sheet modal** di HP (layar compact)
+- **Side panel** di tablet (layar expanded, tampil berdampingan dengan list task)
+
+Jangan membuka halaman/route baru hanya untuk mengedit task.
+
+---
+
+# 3.3 Delete Task
+
+User dapat menghapus task.
+
+Sebelum task benar-benar dihapus, tampilkan confirmation dialog sederhana (komponen custom, bukan `Alert.alert()` bawaan React Native).
+
+Contoh:
+
+```
+Delete this task?
+
+This action cannot be undone.
+
+Cancel    Delete
+```
+
+---
+
+# 3.4 Complete Task
+
+Setiap task memiliki checkbox.
+
+Status:
+
+```
+Incomplete
+Completed
+```
+
+Ketika task selesai:
+
+- checkbox berubah menjadi checked.
+- title boleh menggunakan subtle line-through.
+- opacity task sedikit berkurang.
+- task tetap dapat dibuka.
+- task dapat dikembalikan menjadi incomplete.
+
+Gunakan animasi kecil ketika task selesai (Animated API / Reanimated).
+
+Animasi harus cepat dan subtle.
+
+---
+
+# 3.5 Due Date & Time
+
+Task dapat memiliki deadline.
+
+Contoh:
+
+```
+Sep 30
+20:00
+```
+
+Jika deadline sudah lewat:
+
+```
+Overdue
+```
+
+Tampilkan indikator overdue secara jelas tetapi jangan menggunakan warna merah secara berlebihan.
+
+Jika deadline hari ini:
+
+```
+Today
+```
+
+Jika besok:
+
+```
+Tomorrow
+```
+
+---
+
+# 3.6 Priority
+
+Task memiliki 4 priority:
+
+```
+Low
+Medium
+High
+Urgent
+```
+
+Priority ditampilkan menggunakan indikator kecil.
+
+Contoh:
+
+```
+● Low
+● Medium
+● High
+● Urgent
+```
+
+Jangan membuat seluruh card task berwarna berdasarkan priority.
+
+Gunakan warna hanya sebagai accent kecil seperti:
+
+- dot
+- icon
+- badge
+- left indicator
+
+---
+
+# 3.7 Project / Category
+
+Task dapat dimasukkan ke project/category.
+
+Default category:
+
+```
+Personal
+Coding
+Kuliah
+Kerja
+```
+
+User nantinya dapat membuat project baru.
+
+Setiap project dapat memiliki:
+
+- Name
+- Icon
+- Color indicator
+
+Contoh:
+
+```
+<> Coding
+□ Personal
+◇ Kuliah
+▣ Kerja
+```
+
+Gunakan icon dari lucide-react-native.
+
+---
+
+# 4. Search
+
+Sediakan search bar global (di dalam tab Tasks).
+
+User dapat mencari berdasarkan:
+
+- Task title
+- Description
+- Project
+
+Search harus berjalan secara realtime.
+
+Contoh:
+
+```
+Search tasks...
+```
+
+Shortcut opsional (hanya berlaku di tablet dengan keyboard eksternal terpasang):
+
+```
+Cmd/Ctrl + K
+```
+
+untuk fokus ke search. Di HP, akses search cukup lewat tap icon search.
+
+---
+
+# 5. Filter
+
+User dapat melakukan filter task berdasarkan:
+
+### Status
+
+```
+All
+Active
+Completed
+Overdue
+```
+
+### Priority
+
+```
+Low
+Medium
+High
+Urgent
+```
+
+### Project
+
+```
+Personal
+Coding
+Kuliah
+Kerja
+```
+
+### Deadline
+
+```
+Today
+Tomorrow
+This Week
+No Deadline
+Overdue
+```
+
+Filter dapat digabungkan.
+
+Contoh:
+
+```
+Project = Coding
+Priority = High
+Status = Active
+```
+
+Catatan: karena bottom nav di HP hanya punya 5 slot, halaman **Upcoming** dan **Projects** tidak berdiri sendiri sebagai tab — keduanya diakses sebagai filter/segmented control di dalam tab **Tasks** (lihat §13). Di tablet, Projects tetap tampil sebagai daftar terpisah di sidebar (§12) karena ruang tersedia.
+
+---
+
+# 6. Sorting
+
+User dapat mengurutkan task berdasarkan:
+
+```
+Due Date
+Priority
+Created Date
+Alphabetical
+```
+
+Direction:
+
+```
+Ascending
+Descending
+```
+
+Default sorting:
+
+```
+Nearest Deadline
+```
+
+---
+
+# 7. Productivity Tracking
+
+Buat tab **Stats** (Productivity) yang menampilkan progress produktivitas user, dibagi menjadi 3 sub-tab:
+
+```
+Overview
+Insights
+Streaks
+```
+
+Data inti yang dipantau di semua sub-tab: jumlah task yang diselesaikan, dihitung dari field `completedAt` (lihat §26).
+
+## 7.1 Overview
+
+Tampilan ringkas, default saat tab Stats dibuka.
+
+- **Task Activity** — contribution graph ringkas untuk periode berjalan (mis. "This month"), grid kotak kecil (lihat mekanisme grid di §7.2). Tap kotak menampilkan tooltip jumlah task selesai pada tanggal tsb.
+- **Stat cards** — Today / This Week / This Month completed, masing-masing dengan indikator naik/turun (%) dibanding periode sebelumnya.
+- **Tasks by Project** — breakdown bar per project (jumlah task selesai per project), warna bar mengikuti color project (§3.7).
+
+## 7.2 Insights
+
+Tampilan mendalam. Bagian utamanya adalah grafik seperti GitHub Contribution Graph.
+
+Karena React Native tidak punya CSS grid, grafik dirender manual sebagai grid `View` (baris = minggu, kolom = hari), warna tiap sel dihitung dari data agregat `completedAt`.
+
+Intensity kotak:
+
+```
+0 task       = empty
+1 task       = level 1
+2-3 tasks    = level 2
+4-5 tasks    = level 3
+6+ tasks     = level 4
+```
+
+Gunakan shade dari accent color (bukan warna GitHub persis). Karena tidak ada hover di touchscreen, gunakan **tap** pada sel untuk tooltip.
+
+User dapat mengubah periode tampilan:
+
+```
+Day
+Week
+Month
+Year
+```
+
+**Daily** — Completed Today (mis. "8 Tasks"), aktivitas per jam jika diperlukan.
+
+**Weekly** — jumlah task selesai selama 7 hari:
+```
+Mon  ████
+Tue  ███████
+Wed  ███
+Thu  █████
+Fri  ████████
+Sat  ██
+Sun  ████
+```
+
+**Monthly** — Total Completed, Average / Day, Best Day, plus kalender contribution graph.
+
+**Yearly** — contribution graph penuh 1 tahun:
+```
+2026
+
+Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
+
+□□□□■■□□□□■■■■...
+□□□□■■■□□■■■■■...
+```
+Tap kotak menampilkan tooltip, contoh:
+```
+September 28, 2026
+
+5 tasks completed
+```
+
+**Productivity Summary** (bagian bawah Insights) — statistik compact (bukan card besar):
+```
+Total Completed
+Average / Day
+Best Day
+Completion Rate
+```
+
+## 7.3 Streaks
+
+Fitur baru (diadopsi dari mockup): melacak hari beruntun (consecutive days) user menyelesaikan minimal 1 task.
+
+- **Current Streak** — jumlah hari beruntun hingga hari ini.
+- **Longest Streak** — rekor streak terpanjang sepanjang riwayat data.
+- Streak **putus** jika ada satu hari kalender tanpa task completed sama sekali.
+- Dihitung murni dari field `completedAt` yang sudah ada di setiap task — tidak perlu field data baru. Logic di `utils/streakHelpers.ts`, fungsi murni terpisah dari `contributionHelpers.ts`.
+- Tampilan: angka besar Current Streak + Longest Streak, plus indikator visual ringan (mis. strip hari terakhir yang menyala terang/redup) — bukan ilustrasi besar atau gamifikasi berlebihan (tetap sesuai §17 anti AI-slop).
+
+---
+
+*(§8–§10 versi lama sudah digabung ke dalam §7 di atas — nomor lanjut ke §11 secara sengaja, bukan bagian yang hilang.)*
+
+# 11. Dashboard (Today)
+
+Today merupakan tab/halaman utama aplikasi (dibuka pertama kali saat app dijalankan).
+
+Struktur:
+
+```
+Greeting
+
+Today summary
+
+Task list
+
+Upcoming deadlines
+```
+
+Contoh:
+
+```
+Good morning.
+
+Sunday, 28 September
+
+8 tasks today
+3 completed
+```
+
+Kemudian:
+
+```
+TODAY
+
+○ Design dashboard
+  Coding · High · 10:00
+
+○ Study Python
+  Learning · Medium · 14:00
+
+✓ Fix login bug
+  Coding
+```
+
+---
+
+# 12. Tablet Sidebar Navigation
+
+Pada layar **tablet (lebar ≥768dp)**, navigasi berubah dari bottom tabs menjadi sidebar permanen di kiri:
+
+```
+Logo
+
+Today
+Tasks
+Stats
+Settings
+
+PROJECTS
+
+Personal
+Coding
+Kuliah
+Kerja
+
++ Quick Add
+```
+
+Karena tablet punya cukup ruang, daftar Projects tampil langsung di sidebar (tidak perlu dilipat ke dalam Tasks seperti di HP). Tombol Quick Add menjadi tombol biasa di sidebar, bukan tombol tengah tab bar.
+
+Tab **Tasks** pada mode tablet dirender sebagai **two-pane**: list task di kiri, panel detail/edit task di kanan (bukan bottom sheet).
+
+---
+
+# 13. Mobile Navigation (Phone)
+
+Pada layar **HP (lebar <768dp)**, gunakan bottom navigation, bukan sidebar.
+
+```
+Today
+Tasks
++
+Stats
+Settings
+```
+
+Tombol tengah:
+
+```
++
+```
+
+untuk membuka Quick Add (bottom sheet), bukan navigasi ke tab baru.
+
+Karena hanya ada 5 slot, **Upcoming** dan **Projects** tidak berdiri sendiri sebagai tab — keduanya diakses sebagai filter/segmented control dan chip project di dalam tab **Tasks**. Kelola project (tambah/edit/warna) dilakukan dari tab **Settings**.
+
+---
+
+# 14. Quick Add Task
+
+User harus dapat membuat task dengan cepat tanpa membuka form kompleks.
+
+Contoh:
+
+```
++ Add task
+```
+
+Ketika diklik/tap:
+
+```
+What needs to be done?
+
+Task title...
+```
+
+Kemudian optional controls:
+
+```
+Date
+Priority
+Project
+```
+
+Advanced details dapat dibuka jika diperlukan.
+
+---
+
+# 15. Interaction Design
+
+Semua interaction harus terasa smooth (pakai Animated API / Reanimated).
+
+Gunakan transition sekitar:
+
+```
+150ms - 250ms
+```
+
+Contoh animation:
+
+- press feedback pada button
+- checkbox complete
+- modal/bottom sheet opening
+- dropdown
+- sidebar collapse (tablet)
+- task appearing
+- task removed
+
+Jangan menggunakan animasi:
+
+- bouncing
+- floating
+- excessive scaling
+- flashy entrance animation
+
+Gunakan motion yang subtle.
+
+---
+
+# 16. Visual Design Requirements
+
+Ini merupakan bagian yang sangat penting.
+
+Desain harus:
+
+- Minimal.
+- Clean.
+- Professional.
+- Calm.
+- Modern.
+- Dense tetapi tetap readable.
+- Memiliki whitespace yang baik.
+
+Prioritaskan typography dan spacing daripada dekorasi.
+
+---
+
+# 17. Anti AI-Slop Design Rules
+
+HINDARI desain seperti:
+
+```
+Huge gradient hero
+Glassmorphism everywhere
+Purple-blue gradient
+Neon glow
+Floating blobs
+Random decorative circles
+Excessive rounded cards
+Every section inside cards
+Huge shadows
+Huge border radius
+3D illustration
+AI generated motivational text
+```
+
+Jangan membuat dashboard seperti:
+
+```
+Welcome back 👋
+
+Your productivity journey starts today ✨
+
+Stay productive 🚀
+```
+
+Gunakan bahasa sederhana.
+
+Contoh:
+
+```
+Good morning.
+
+You have 6 tasks today.
+```
+
+---
+
+# 18. Card Design
+
+Jangan membungkus semuanya dalam card.
+
+Gunakan:
+
+```
+border
+divider
+spacing
+background hierarchy
+```
+
+sebagai struktur utama.
+
+Recommended border radius:
+
+```
+8px - 12px
+```
+
+Jangan menggunakan:
+
+```
+20px+
+```
+
+pada semua komponen.
+
+Shadow harus sangat subtle.
+
+---
+
+# 19. Typography
+
+Gunakan font modern seperti:
+
+```
+Inter
+Geist
+DM Sans
+```
+
+Prioritaskan:
+
+```
+font weight 400
+font weight 500
+font weight 600
+```
+
+Hindari bold berlebihan.
+
+Hierarchy:
+
+```
+Page Title
+Section Title
+Task Title
+Metadata
+Secondary Text
+```
+
+---
+
+# 20. Color System
+
+Gunakan neutral color sebagai warna utama.
+
+Contoh light mode:
+
+```
+Background:
+#FAFAFA / #FFFFFF
+
+Surface:
+#FFFFFF
+
+Border:
+#E5E7EB
+
+Primary text:
+#18181B
+
+Secondary text:
+#71717A
+```
+
+Gunakan hanya satu accent color utama.
+
+Accent digunakan untuk:
+
+- active navigation
+- checkbox
+- button primary
+- selected state
+- contribution graph
+
+Jangan menggunakan terlalu banyak warna di luar accent + indikator project/priority.
+
+### Referensi warna dari mockup
+
+Accent utama: **biru** (mis. `#2563EB` / `#3B82F6` — disesuaikan saat implementasi untuk kontras AA).
+
+Warna indikator default project (dot/badge, §3.7):
+
+```
+Personal → hijau
+Coding   → biru
+Kuliah   → ungu
+Kerja    → oranye
+```
+
+Warna indikator priority (dot, §3.6):
+
+```
+Low     → hijau
+Medium  → kuning
+High    → merah muda / rose
+Urgent  → merah
+```
+
+Warna-warna ini hanya dipakai sebagai accent kecil (dot, badge, bar chart, left indicator) — bukan mewarnai seluruh card task, konsisten dengan §3.6.
+
+---
+
+# 21. Dark Mode
+
+Sediakan dark mode.
+
+Dark mode tidak boleh menggunakan:
+
+```
+pure black #000000
+```
+
+Gunakan dark gray.
+
+Contoh:
+
+```
+Background
+#0F0F10
+
+Surface
+#171719
+
+Border
+#27272A
+```
+
+Pastikan contrast tetap nyaman.
+
+Ikuti system theme (`useColorScheme()`) secara default, dengan opsi override manual di Settings (disimpan di AsyncStorage).
+
+---
+
+# 22. Responsive Design
+
+Aplikasi harus adaptif pada dua kelas ukuran layar:
+
+```
+Phone   (<768dp)
+Tablet  (>=768dp)
+```
+
+Breakpoint dideteksi secara reaktif via `useWindowDimensions()` (mengikuti rotasi layar & split-view), bukan hanya `Platform.isPad`.
+
+Phone:
+
+```
+Bottom Navigation
+Modal/bottom sheet untuk create & edit task
+```
+
+Tablet:
+
+```
+Sidebar permanen
+Two-pane layout untuk Tasks (list + detail/edit side panel)
+```
+
+Task list harus tetap nyaman dibaca pada kedua ukuran layar, termasuk saat tablet dalam split-view/multitasking.
+
+---
+
+# 23. Suggested Pages (Expo Router)
+
+Struktur routes berbasis file (Expo Router):
+
+```
+app/
+  (tabs)/
+    index.tsx        → Today (dashboard)
+    tasks.tsx         → Tasks (All/Upcoming/Overdue via filter, project via chip/sidebar)
+    stats.tsx         → Productivity
+    settings.tsx      → Settings (dark mode, kelola project)
+  task/
+    [id].tsx          → Edit task (modal presentation di HP, side panel di tablet)
+  quick-add.tsx        → Quick Add (modal presentation)
+```
+
+Project tidak punya route halaman penuh terpisah (`/project/:id`) — di HP diakses sebagai filter di dalam Tasks, di tablet diakses langsung dari sidebar yang menerapkan filter yang sama pada Tasks.
+
+---
+
+# 24. Suggested Component Architecture
+
+Contoh:
+
+```
+src/
+
+components/
+    layout/
+        AppShell.tsx           (pilih PhoneTabLayout / TabletSidebarLayout berdasarkan breakpoint)
+        PhoneTabBar.tsx
+        TabletSidebar.tsx
+        Header.tsx
+
+    tasks/
+        TaskItem.tsx
+        TaskList.tsx
+        TaskForm.tsx
+        TaskModal.tsx           (bottom sheet di HP)
+        TaskDetailPanel.tsx     (side panel di tablet)
+        TaskFilters.tsx
+        TaskSearchBar.tsx
+
+    productivity/
+        ProductivityTabs.tsx    (Overview / Insights / Streaks)
+        OverviewTab.tsx
+        InsightsTab.tsx
+        StreaksTab.tsx
+        ContributionGraph.tsx
+        ContributionCell.tsx
+        ProductivitySummary.tsx
+        ProductivityTooltip.tsx
+        TasksByProjectBar.tsx
+        StreakCounter.tsx
+
+    projects/
+        ProjectItem.tsx
+        ProjectList.tsx
+
+    ui/
+        Button.tsx
+        Modal.tsx
+        Dropdown.tsx
+        Checkbox.tsx
+        Badge.tsx
+        Toast.tsx
+        ConfirmDialog.tsx
+
+context/
+    TasksContext.tsx    (useReducer: LOAD/ADD/UPDATE/DELETE/TOGGLE_COMPLETE)
+    ProjectsContext.tsx
+    ToastContext.tsx
+
+hooks/
+    useTasks.ts
+    useProjects.ts
+    useContributionData.ts
+    useBreakpoint.ts
+
+storage/
+    taskStorage.ts       (wrapper AsyncStorage — titik ganti ke REST API nanti)
+    projectStorage.ts
+
+utils/
+    dateHelpers.ts
+    contributionHelpers.ts
+    streakHelpers.ts
+    priorityHelpers.ts
+
+theme/
+    colors.ts             (light/dark token, dipakai NativeWind config)
+
+types/
+    task.ts
+    project.ts
+
+data/
+    seedData.ts           (default project: Personal, Coding, Kuliah, Kerja)
+
+app/                       (Expo Router routes, lihat §23)
+```
+
+Jangan membuat satu file React besar berisi seluruh aplikasi.
+
+Pisahkan berdasarkan responsibility.
+
+---
+
+# 25. Task Data Structure
+
+Gunakan data structure (TypeScript) seperti:
+
+```ts
+type Priority = "low" | "medium" | "high" | "urgent";
+
+interface Task {
+    id: string;
+    title: string;
+    description?: string;
+    completed: boolean;
+    priority: Priority;
+    dueDate?: string;        // "2026-09-30"
+    dueTime?: string;        // "20:00"
+    projectId: string;
+    createdAt: string;       // ISO datetime
+    completedAt: string | null;
+}
+
+interface Project {
+    id: string;
+    name: string;
+    icon: string;             // nama icon lucide-react-native
+    color: string;
+}
+```
+
+Field:
+
+```
+completedAt
+```
+
+sangat penting karena digunakan untuk Productivity Contribution Graph.
+
+Data disimpan di AsyncStorage lewat `storage/taskStorage.ts` & `storage/projectStorage.ts`.
+
+---
+
+# 26. Contribution Data
+
+Contribution graph dihitung menggunakan:
+
+```
+completedAt
+```
+
+Contoh:
+
+Jika pada:
+
+```
+2026-09-28
+```
+
+terdapat:
+
+```
+5 tasks
+```
+
+yang memiliki completedAt pada tanggal tersebut, maka contribution value:
+
+```
+5
+```
+
+Data dapat di-transform menjadi:
+
+```ts
+interface ContributionDay {
+    date: string;      // "2026-09-28"
+    completed: number;
+}
+```
+
+Perhitungan ini dilakukan oleh fungsi murni di `utils/contributionHelpers.ts`, dikonsumsi lewat hook `useContributionData()`.
+
+Data `completedAt` yang sama juga menjadi basis perhitungan **Streaks** (§7.3), lewat fungsi terpisah di `utils/streakHelpers.ts` yang menelusuri tanggal-tanggal dengan minimal 1 task completed secara berurutan.
+
+---
+
+# 27. UX Principles
+
+User harus bisa:
+
+```
+Create task
+→ kurang dari 5 detik
+
+Complete task
+→ satu tap
+
+Edit task
+→ maksimal dua tap
+
+Filter task
+→ maksimal dua tap
+```
+
+Jangan membuat terlalu banyak modal atau navigation.
+
+---
+
+# 28. Empty State
+
+Jika belum ada task:
+
+Jangan menggunakan ilustrasi besar.
+
+Cukup gunakan:
+
+```
+No tasks yet.
+
+Create your first task to get started.
+
+[ Add Task ]
+```
+
+---
+
+# 29. Loading State
+
+Gunakan skeleton sederhana (custom component) saat membaca data dari AsyncStorage pertama kali.
+
+Jangan menggunakan spinner besar di tengah layar untuk seluruh halaman.
+
+---
+
+# 30. Error State
+
+Gunakan inline notification/toast (komponen custom).
+
+Contoh:
+
+```
+Unable to create task.
+
+Try again.
+```
+
+---
+
+# 31. Toast Notification
+
+Gunakan toast kecil untuk:
+
+```
+Task created
+Task updated
+Task deleted
+Task completed
+```
+
+Toast tidak boleh terlalu besar.
+
+Auto dismiss sekitar:
+
+```
+2-3 detik
+```
+
+---
+
+# 32. Accessibility
+
+Pastikan:
+
+- Semua button/pressable memiliki `accessibilityLabel` dan `accessibilityRole` yang sesuai.
+- Aplikasi dapat digunakan dengan screen reader (VoiceOver di iOS, TalkBack di Android).
+- Input memiliki label yang jelas.
+- Color contrast cukup (light & dark mode).
+- Touch target minimal 44x44pt.
+- Checkbox dapat dioperasikan lewat screen reader (state checked/unchecked terbaca).
+- Di tablet dengan keyboard eksternal, navigasi dasar via keyboard tetap berfungsi (focus state terlihat).
+
+---
+
+# 33. Development Priority
+
+Implementasikan secara bertahap.
+
+## Phase 1
+
+Bangun layout aplikasi:
+
+```
+Expo Router setup
+AppShell (PhoneTabLayout / TabletSidebarLayout) + breakpoint detection
+Theme dasar (light/dark token, NativeWind config)
+```
+
+## Phase 2
+
+Implementasikan:
+
+```
+Create Task
+Edit Task
+Delete Task
+Complete Task
+AsyncStorage persistence (storage/taskStorage.ts)
+TasksContext + useReducer
+```
+
+## Phase 3
+
+Implementasikan:
+
+```
+Priority
+Deadline
+Project (ProjectsContext + storage/projectStorage.ts)
+Search
+Filter (termasuk Upcoming & Project filter di dalam Tasks)
+Sorting
+```
+
+## Phase 4
+
+Implementasikan:
+
+```
+Productivity tab: Overview / Insights / Streaks
+GitHub-style Contribution Graph (custom grid + tap tooltip)
+Daily / Weekly / Monthly / Yearly statistics (Insights)
+Tasks by Project breakdown (Overview)
+Streaks: current & longest streak (utils/streakHelpers.ts)
+```
+
+## Phase 5
+
+Polish:
+
+```
+Animation (Animated API / Reanimated)
+Dark Mode
+Responsive phone/tablet (two-pane Tasks di tablet)
+Accessibility
+Empty State
+Loading State
+Toast
+```
+
+---
+
+# 34. Final Quality Requirement
+
+Sebelum menganggap aplikasi selesai:
+
+Periksa:
+
+- responsive behavior (phone & tablet, termasuk rotasi & split-view)
+- component consistency
+- spacing
+- typography
+- accessibility
+- unnecessary cards
+- unnecessary gradients
+- excessive border radius
+- unnecessary animation
+- duplicate components
+- dead code
+- React/Metro warnings
+- console errors
+
+Pastikan tidak ada:
+
+```
+console error
+layout overflow
+broken responsive layout (phone atau tablet)
+unused imports
+duplicate code
+```
+
+---
+
+# FINAL DESIGN DIRECTION
+
+Bayangkan aplikasi ini sebagai:
+
+```
+Linear
++
+Todoist
++
+GitHub Contribution Graph
+```
+
+tetapi tetap memiliki identitas visual sendiri, dan berjalan sebagai aplikasi native di HP & tablet.
+
+Target visual:
+
+```
+Minimal
+Focused
+Smooth
+Fast
+Professional
+Intentional
+```
+
+Bukan:
+
+```
+"Modern SaaS AI Dashboard Template"
+```
+
+Setiap elemen harus memiliki fungsi.
+
+Jika sebuah dekorasi tidak membantu usability, hilangkan.
+
+Bangun aplikasi seolah-olah ini merupakan produk nyata yang akan digunakan setiap hari, bukan sekadar project demo atau showcase UI.
