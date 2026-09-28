@@ -1,0 +1,54 @@
+import { Modal, Pressable, Text, View } from "react-native";
+
+interface ConfirmDialogProps {
+  visible: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  destructive = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <View className="flex-1 items-center justify-center bg-black/40 px-6">
+        <View className="w-full max-w-sm rounded-lg bg-surface p-5 dark:bg-surface-dark">
+          <Text className="text-base font-semibold text-text-primary dark:text-text-primary-dark">{title}</Text>
+          <Text className="mt-2 text-sm text-text-secondary dark:text-text-secondary-dark">{message}</Text>
+          <View className="mt-5 flex-row justify-end gap-2">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={cancelLabel}
+              onPress={onCancel}
+              className="min-h-11 justify-center rounded-sm px-4"
+              testID="confirm-dialog-cancel"
+            >
+              <Text className="font-medium text-text-primary dark:text-text-primary-dark">{cancelLabel}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={confirmLabel}
+              onPress={onConfirm}
+              className={`min-h-11 justify-center rounded-sm px-4 ${destructive ? "bg-red-600" : "bg-accent"}`}
+              testID="confirm-dialog-confirm"
+            >
+              <Text className="font-medium text-white">{confirmLabel}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
