@@ -1,3 +1,5 @@
+import type { Priority } from "../types/task";
+
 export const colors = {
   light: {
     background: "#FAFAFA",
@@ -24,13 +26,12 @@ export const projectColors = {
   kerja: "#F97316",
 } as const;
 
-export const priorityColors = {
+export const priorityColors: Record<Priority, string> = {
   low: "#22C55E",
   medium: "#EAB308",
   high: "#F43F5E",
   urgent: "#DC2626",
-} as const;
+};
 
 export type ThemeMode = "light" | "dark";
 export type ProjectKey = keyof typeof projectColors;
-export type PriorityKey = keyof typeof priorityColors;
