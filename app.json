@@ -4,7 +4,7 @@
     "slug": "todo-app",
     "version": "1.0.0",
     "scheme": "todoapp",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {

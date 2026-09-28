@@ -1,4 +1,4 @@
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/tabs";
 import { useRouter } from "expo-router";
 import { Home, ListTodo, BarChart3, Settings } from "lucide-react-native";
 import { AppShell } from "./AppShell";
@@ -18,10 +18,10 @@ const LABELS: Record<string, string> = {
   settings: "Settings",
 };
 
-export function AppTabBar({ state, navigation }: BottomTabBarProps) {
+export function AppTabBar({ state, navigation, insets }: BottomTabBarProps) {
   const router = useRouter();
 
-  const items: NavItem[] = state.routes.map((route: (typeof state.routes)[number]) => ({
+  const items: NavItem[] = state.routes.map((route) => ({
     key: route.name,
     label: LABELS[route.name] ?? route.name,
     icon: ICONS[route.name] ?? Home,
@@ -35,6 +35,7 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
       activeKey={activeKey}
       onNavigate={(key) => navigation.navigate(key)}
       onQuickAdd={() => router.push("/quick-add")}
+      insets={insets}
     />
   );
 }

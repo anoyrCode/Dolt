@@ -7,9 +7,17 @@ export interface NavItem {
   icon: ComponentType<LucideProps>;
 }
 
+export interface SafeAreaInsets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
 export interface AppShellProps {
   items: NavItem[];
   activeKey: string;
   onNavigate: (key: string) => void;
   onQuickAdd: () => void;
+  insets: SafeAreaInsets;
 }

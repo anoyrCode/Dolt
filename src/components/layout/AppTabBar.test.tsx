@@ -8,7 +8,11 @@ jest.mock("expo-router", () => ({
 
 const mockedUseRouter = useRouter as jest.Mock;
 
-function buildProps(activeIndex: number, navigate: jest.Mock) {
+function buildProps(
+  activeIndex: number,
+  navigate: jest.Mock,
+  insets = { top: 0, bottom: 0, left: 0, right: 0 }
+) {
   const routes = [
     { key: "index", name: "index" },
     { key: "tasks", name: "tasks" },
@@ -19,7 +23,7 @@ function buildProps(activeIndex: number, navigate: jest.Mock) {
     state: { routes, index: activeIndex } as any,
     navigation: { navigate } as any,
     descriptors: {} as any,
-    insets: { top: 0, bottom: 0, left: 0, right: 0 } as any,
+    insets: insets as any,
   };
 }
 
@@ -49,5 +53,14 @@ describe("AppTabBar", () => {
     await render(<AppTabBar {...buildProps(0, jest.fn())} />);
     fireEvent.press(screen.getByTestId("quick-add-button"));
     expect(push).toHaveBeenCalledWith("/quick-add");
+  });
+
+  it("forwards the navigator's safe-area insets down to the rendered tab bar", async () => {
+    await render(
+      <AppTabBar {...buildProps(0, jest.fn(), { top: 44, bottom: 34, left: 0, right: 0 })} />
+    );
+    const style = screen.getByTestId("phone-tab-bar").props.style;
+    const flat = Array.isArray(style) ? Object.assign({}, ...style) : style;
+    expect(flat.paddingBottom).toBe(34);
   });
 });

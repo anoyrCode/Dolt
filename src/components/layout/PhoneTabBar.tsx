@@ -1,14 +1,17 @@
 import { Pressable, Text, View } from "react-native";
+import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
+import { colors } from "../../theme/colors";
 import type { AppShellProps, NavItem } from "./types";
 
-export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd }: AppShellProps) {
+export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd, insets }: AppShellProps) {
   const firstHalf = items.slice(0, 2);
   const secondHalf = items.slice(2);
 
   return (
     <View
       className="flex-row items-center justify-between border-t border-border bg-surface px-2 py-2 dark:border-border-dark dark:bg-surface-dark"
+      style={{ paddingBottom: insets.bottom }}
       testID="phone-tab-bar"
     >
       {firstHalf.map((item) => (
@@ -18,7 +21,7 @@ export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd }: AppShe
         accessibilityRole="button"
         accessibilityLabel="Quick add task"
         onPress={onQuickAdd}
-        className="h-11 w-11 items-center justify-center rounded-full bg-accent dark:bg-accent-dark"
+        className="h-11 w-11 items-center justify-center rounded-full bg-accent"
         testID="quick-add-button"
       >
         <Plus color="#FFFFFF" size={22} />
@@ -32,6 +35,8 @@ export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd }: AppShe
 
 function TabButton({ item, active, onPress }: { item: NavItem; active: boolean; onPress: () => void }) {
   const Icon = item.icon;
+  const { colorScheme } = useColorScheme();
+  const palette = colorScheme === "dark" ? colors.dark : colors.light;
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,8 +45,10 @@ function TabButton({ item, active, onPress }: { item: NavItem; active: boolean; 
       className="min-h-11 min-w-11 items-center justify-center px-2"
       testID={`tab-${item.key}`}
     >
-      <Icon size={20} color={active ? "#2563EB" : "#71717A"} />
-      <Text className={active ? "text-xs text-accent dark:text-accent-dark" : "text-xs text-text-secondary"}>
+      <Icon size={20} color={active ? palette.accent : palette.textSecondary} />
+      <Text
+        className={active ? "text-xs text-accent dark:text-accent-dark" : "text-xs text-text-secondary dark:text-text-secondary-dark"}
+      >
         {item.label}
       </Text>
     </Pressable>

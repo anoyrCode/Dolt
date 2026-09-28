@@ -13,6 +13,12 @@ describe("useBreakpoint", () => {
     expect(result.current.isTablet).toBe(false);
   });
 
+  it("reports phone one pixel below the breakpoint", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: TABLET_BREAKPOINT - 1, height: 1024 });
+    const { result } = await renderHook(() => useBreakpoint());
+    expect(result.current.isTablet).toBe(false);
+  });
+
   it("reports tablet exactly at the breakpoint", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: TABLET_BREAKPOINT, height: 1024 });
     const { result } = await renderHook(() => useBreakpoint());

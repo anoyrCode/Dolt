@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useColorScheme as useSystemColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -14,7 +14,9 @@ export interface AppTheme {
   setOverride: (value: ThemeOverride) => Promise<void>;
 }
 
-export function useAppTheme(): AppTheme {
+const ThemeContext = createContext<AppTheme | null>(null);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useSystemColorScheme();
   const [override, setOverrideState] = useState<ThemeOverride>("system");
   const [isLoaded, setIsLoaded] = useState(false);
@@ -27,6 +29,9 @@ export function useAppTheme(): AppTheme {
         if (stored === "light" || stored === "dark" || stored === "system") {
           setOverrideState(stored);
         }
+      })
+      .catch(() => {
+        // No stored preference is recoverable by falling back to the system scheme below.
       })
       .finally(() => {
         if (!cancelled) setIsLoaded(true);
@@ -44,5 +49,15 @@ export function useAppTheme(): AppTheme {
   const colorScheme: ColorScheme =
     override === "system" ? (systemScheme === "dark" ? "dark" : "light") : override;
 
-  return { colorScheme, override, isLoaded, setOverride };
+  const value: AppTheme = { colorScheme, override, isLoaded, setOverride };
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useAppTheme(): AppTheme {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error("useAppTheme must be used within a ThemeProvider");
+  }
+  return ctx;
 }

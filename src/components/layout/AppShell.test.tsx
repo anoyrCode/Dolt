@@ -15,17 +15,39 @@ const items: NavItem[] = [
   { key: "settings", label: "Settings", icon: Home },
 ];
 
+const zeroInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+
 describe("AppShell", () => {
   it("renders the phone tab bar below the tablet breakpoint", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
-    await render(<AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} />);
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
     expect(screen.getByTestId("phone-tab-bar")).toBeTruthy();
     expect(screen.queryByTestId("tablet-sidebar")).toBeNull();
   });
 
   it("renders the tablet sidebar at/above the tablet breakpoint", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
-    await render(<AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} />);
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    expect(screen.getByTestId("tablet-sidebar")).toBeTruthy();
+    expect(screen.queryByTestId("phone-tab-bar")).toBeNull();
+  });
+
+  it("swaps the phone tab bar for the tablet sidebar when the window is resized while mounted (e.g. rotation, split-view)", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    const { rerender } = await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    expect(screen.getByTestId("phone-tab-bar")).toBeTruthy();
+
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    await rerender(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+
     expect(screen.getByTestId("tablet-sidebar")).toBeTruthy();
     expect(screen.queryByTestId("phone-tab-bar")).toBeNull();
   });
@@ -33,7 +55,9 @@ describe("AppShell", () => {
   it("calls onNavigate with the pressed item's key", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
     const onNavigate = jest.fn();
-    await render(<AppShell items={items} activeKey="index" onNavigate={onNavigate} onQuickAdd={jest.fn()} />);
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={onNavigate} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
     fireEvent.press(screen.getByTestId("tab-tasks"));
     expect(onNavigate).toHaveBeenCalledWith("tasks");
   });
@@ -41,8 +65,42 @@ describe("AppShell", () => {
   it("calls onQuickAdd when the quick add button is pressed", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
     const onQuickAdd = jest.fn();
-    await render(<AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={onQuickAdd} />);
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={onQuickAdd} insets={zeroInsets} />
+    );
     fireEvent.press(screen.getByTestId("quick-add-button"));
     expect(onQuickAdd).toHaveBeenCalled();
+  });
+
+  it("pads the phone tab bar for the bottom safe area (home indicator / gesture bar)", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    await render(
+      <AppShell
+        items={items}
+        activeKey="index"
+        onNavigate={jest.fn()}
+        onQuickAdd={jest.fn()}
+        insets={{ top: 44, bottom: 34, left: 0, right: 0 }}
+      />
+    );
+    const style = screen.getByTestId("phone-tab-bar").props.style;
+    const flat = Array.isArray(style) ? Object.assign({}, ...style) : style;
+    expect(flat.paddingBottom).toBe(34);
+  });
+
+  it("pads the tablet sidebar for the top safe area (status bar / notch)", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    await render(
+      <AppShell
+        items={items}
+        activeKey="index"
+        onNavigate={jest.fn()}
+        onQuickAdd={jest.fn()}
+        insets={{ top: 44, bottom: 0, left: 0, right: 0 }}
+      />
+    );
+    const style = screen.getByTestId("tablet-sidebar").props.style;
+    const flat = Array.isArray(style) ? Object.assign({}, ...style) : style;
+    expect(flat.paddingTop).toBe(44);
   });
 });
