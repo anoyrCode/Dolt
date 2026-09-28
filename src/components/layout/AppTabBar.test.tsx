@@ -1,0 +1,53 @@
+import { render, screen, fireEvent } from "@testing-library/react-native";
+import { useRouter } from "expo-router";
+import { AppTabBar } from "./AppTabBar";
+
+jest.mock("expo-router", () => ({
+  useRouter: jest.fn(),
+}));
+
+const mockedUseRouter = useRouter as jest.Mock;
+
+function buildProps(activeIndex: number, navigate: jest.Mock) {
+  const routes = [
+    { key: "index", name: "index" },
+    { key: "tasks", name: "tasks" },
+    { key: "stats", name: "stats" },
+    { key: "settings", name: "settings" },
+  ];
+  return {
+    state: { routes, index: activeIndex } as any,
+    navigation: { navigate } as any,
+    descriptors: {} as any,
+    insets: { top: 0, bottom: 0, left: 0, right: 0 } as any,
+  };
+}
+
+describe("AppTabBar", () => {
+  beforeEach(() => {
+    mockedUseRouter.mockReturnValue({ push: jest.fn() });
+  });
+
+  it("maps route names to labelled nav items", async () => {
+    await render(<AppTabBar {...buildProps(0, jest.fn())} />);
+    expect(screen.getByText("Today")).toBeTruthy();
+    expect(screen.getByText("Tasks")).toBeTruthy();
+    expect(screen.getByText("Stats")).toBeTruthy();
+    expect(screen.getByText("Settings")).toBeTruthy();
+  });
+
+  it("navigates using the route name when a tab is pressed", async () => {
+    const navigate = jest.fn();
+    await render(<AppTabBar {...buildProps(0, navigate)} />);
+    fireEvent.press(screen.getByTestId("tab-tasks"));
+    expect(navigate).toHaveBeenCalledWith("tasks");
+  });
+
+  it("pushes the quick-add route instead of navigating a tab", async () => {
+    const push = jest.fn();
+    mockedUseRouter.mockReturnValue({ push });
+    await render(<AppTabBar {...buildProps(0, jest.fn())} />);
+    fireEvent.press(screen.getByTestId("quick-add-button"));
+    expect(push).toHaveBeenCalledWith("/quick-add");
+  });
+});
