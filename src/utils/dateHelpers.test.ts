@@ -1,4 +1,12 @@
-import { getDueLabel, isOverdue } from "./dateHelpers";
+import {
+  dateFromKeys,
+  formatDateKey,
+  formatTodayHeading,
+  getDueLabel,
+  isOverdue,
+  toDateKey,
+  toTimeKey,
+} from "./dateHelpers";
 
 describe("getDueLabel", () => {
   const reference = new Date(2026, 8, 28, 14, 0); // Sep 28, 2026, 14:00 (month is 0-indexed)
@@ -57,5 +65,48 @@ describe("isOverdue", () => {
 
   it("is false for a due date in the future", () => {
     expect(isOverdue("2026-10-01", undefined, reference)).toBe(false);
+  });
+});
+
+describe("toDateKey", () => {
+  it("formats a local date as YYYY-MM-DD with zero padding", () => {
+    expect(toDateKey(new Date(2026, 0, 5))).toBe("2026-01-05");
+  });
+
+  it("uses the local calendar day, not the UTC one", () => {
+    expect(toDateKey(new Date(2026, 8, 28, 0, 30))).toBe("2026-09-28");
+    expect(toDateKey(new Date(2026, 8, 28, 23, 30))).toBe("2026-09-28");
+  });
+});
+
+describe("toTimeKey", () => {
+  it("formats a local time as zero-padded HH:MM", () => {
+    expect(toTimeKey(new Date(2026, 0, 1, 9, 5))).toBe("09:05");
+  });
+});
+
+describe("dateFromKeys", () => {
+  it("parses a date key as local midnight", () => {
+    const date = dateFromKeys("2026-09-30");
+    expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()]).toEqual([
+      2026, 8, 30, 0, 0,
+    ]);
+  });
+
+  it("applies a time key when given one", () => {
+    const date = dateFromKeys("2026-09-30", "20:05");
+    expect([date.getHours(), date.getMinutes()]).toEqual([20, 5]);
+  });
+});
+
+describe("formatDateKey", () => {
+  it("formats a date key for reading in a form field", () => {
+    expect(formatDateKey("2026-09-30")).toBe("Sep 30, 2026");
+  });
+});
+
+describe("formatTodayHeading", () => {
+  it("formats the day as 'Weekday, D Month' like the Today screen in §11", () => {
+    expect(formatTodayHeading(new Date(2026, 8, 28))).toBe("Monday, 28 September");
   });
 });

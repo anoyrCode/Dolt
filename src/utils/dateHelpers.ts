@@ -44,3 +44,38 @@ export function isOverdue(
   }
   return due.getTime() < referenceDate.getTime();
 }
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+export function toDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+export function toTimeKey(date: Date): string {
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+export function dateFromKeys(dateKey: string, timeKey?: string): Date {
+  const date = parseDateOnly(dateKey);
+  if (timeKey) {
+    const [hours, minutes] = timeKey.split(":").map(Number);
+    date.setHours(hours, minutes, 0, 0);
+  }
+  return date;
+}
+
+export function formatDateKey(dateKey: string): string {
+  return parseDateOnly(dateKey).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export function formatTodayHeading(now: Date = new Date()): string {
+  const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
+  const month = now.toLocaleDateString("en-US", { month: "long" });
+  return `${weekday}, ${now.getDate()} ${month}`;
+}
