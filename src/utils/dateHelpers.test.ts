@@ -1,26 +1,34 @@
 import { getDueLabel, isOverdue } from "./dateHelpers";
 
 describe("getDueLabel", () => {
-  const reference = new Date(2026, 8, 28); // Sep 28, 2026 (month is 0-indexed)
+  const reference = new Date(2026, 8, 28, 14, 0); // Sep 28, 2026, 14:00 (month is 0-indexed)
 
   it("returns null when there is no due date", () => {
-    expect(getDueLabel(undefined, reference)).toBeNull();
+    expect(getDueLabel(undefined, undefined, reference)).toBeNull();
   });
 
   it("returns 'Today' when the due date is the reference date", () => {
-    expect(getDueLabel("2026-09-28", reference)).toBe("Today");
+    expect(getDueLabel("2026-09-28", undefined, reference)).toBe("Today");
+  });
+
+  it("returns 'Today' when the due time later today hasn't passed yet", () => {
+    expect(getDueLabel("2026-09-28", "18:00", reference)).toBe("Today");
+  });
+
+  it("returns 'Overdue' once today's due time has passed, agreeing with isOverdue", () => {
+    expect(getDueLabel("2026-09-28", "10:00", reference)).toBe("Overdue");
   });
 
   it("returns 'Tomorrow' when the due date is one day ahead", () => {
-    expect(getDueLabel("2026-09-29", reference)).toBe("Tomorrow");
+    expect(getDueLabel("2026-09-29", undefined, reference)).toBe("Tomorrow");
   });
 
   it("returns 'Overdue' when the due date is in the past", () => {
-    expect(getDueLabel("2026-09-27", reference)).toBe("Overdue");
+    expect(getDueLabel("2026-09-27", undefined, reference)).toBe("Overdue");
   });
 
   it("returns a short formatted date further in the future", () => {
-    expect(getDueLabel("2026-10-05", reference)).toBe("Oct 5");
+    expect(getDueLabel("2026-10-05", undefined, reference)).toBe("Oct 5");
   });
 });
 

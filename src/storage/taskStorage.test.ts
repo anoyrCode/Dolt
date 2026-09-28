@@ -36,4 +36,10 @@ describe("taskStorage", () => {
     await AsyncStorage.setItem("tasks", "not valid json{{{");
     expect(await getAllTasks()).toEqual([]);
   });
+
+  it("backs up a corrupted stored value so a later save can't destroy it", async () => {
+    await AsyncStorage.setItem("tasks", "not valid json{{{");
+    await getAllTasks();
+    expect(await AsyncStorage.getItem("tasks.corrupt-backup")).toBe("not valid json{{{");
+  });
 });

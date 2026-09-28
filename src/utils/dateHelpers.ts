@@ -16,10 +16,14 @@ function formatShortDate(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-export function getDueLabel(dueDate?: string, referenceDate: Date = new Date()): string | null {
+export function getDueLabel(
+  dueDate?: string,
+  dueTime?: string,
+  referenceDate: Date = new Date()
+): string | null {
   if (!dueDate) return null;
+  if (isOverdue(dueDate, dueTime, referenceDate)) return "Overdue";
   const diffDays = daysBetween(referenceDate, parseDateOnly(dueDate));
-  if (diffDays < 0) return "Overdue";
   if (diffDays === 0) return "Today";
   if (diffDays === 1) return "Tomorrow";
   return formatShortDate(parseDateOnly(dueDate));

@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Task } from "../types/task";
 
 const STORAGE_KEY = "tasks";
+const CORRUPT_BACKUP_KEY = "tasks.corrupt-backup";
 
 export async function getAllTasks(): Promise<Task[]> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
@@ -9,6 +10,7 @@ export async function getAllTasks(): Promise<Task[]> {
   try {
     return JSON.parse(raw) as Task[];
   } catch {
+    await AsyncStorage.setItem(CORRUPT_BACKUP_KEY, raw);
     return [];
   }
 }

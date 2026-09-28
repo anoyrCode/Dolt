@@ -4,201 +4,366 @@ import { TasksProvider } from "./TasksContext";
 import { useTasks } from "../hooks/useTasks";
 import type { Task } from "../types/task";
 
-function buildTask(overrides: Partial<Task> = {}): Task {
-  return {
-    id: "task-1",
-    title: "Sample task",
-    completed: false,
-    priority: "medium",
-    projectId: "personal",
-    createdAt: "2026-09-28T10:00:00.000Z",
-    completedAt: null,
-    ...overrides,
-  };
+const storedTask: Task = {
+  id: "stored-1",
+  title: "Stored task",
+  completed: false,
+  priority: "medium",
+  projectId: "personal",
+  createdAt: "2026-09-28T10:00:00.000Z",
+  completedAt: null,
+};
+
+const setItemMock = AsyncStorage.setItem as jest.Mock;
+
+async function renderLoaded() {
+  const hook = await renderHook(() => useTasks(), { wrapper: TasksProvider });
+  await waitFor(() => expect(hook.result.current.isLoaded).toBe(true));
+  return hook;
+}
+
+async function readStored(): Promise<Task[] | null> {
+  const raw = await AsyncStorage.getItem("tasks");
+  return raw === null ? null : (JSON.parse(raw) as Task[]);
+}
+
+function settle(ms = 20) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function expectIsoTimestampBetween(value: string | null, from: number, to: number) {
+  expect(typeof value).toBe("string");
+  expect(new Date(value as string).toISOString()).toBe(value);
+  const time = new Date(value as string).getTime();
+  expect(time).toBeGreaterThanOrEqual(from);
+  expect(time).toBeLessThanOrEqual(to);
 }
 
 describe("TasksProvider", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
-    jest.restoreAllMocks();
+    jest.clearAllMocks();
   });
 
-  it("starts empty and finishes loading when nothing is stored", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    expect(result.current.tasks).toEqual([]);
-  });
-
-  it("loads previously persisted tasks on mount (cold start)", async () => {
-    await AsyncStorage.setItem("tasks", JSON.stringify([buildTask()]));
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    expect(result.current.tasks).toEqual([buildTask()]);
-  });
-
-  it("adds a task and persists it", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-
-    await act(async () => {
-      result.current.addTask(buildTask());
+  describe("loading", () => {
+    it("starts empty and finishes loading when nothing is stored", async () => {
+      const { result } = await renderLoaded();
+      expect(result.current.tasks).toEqual([]);
+      expect(result.current.loadError).toBeNull();
     });
 
-    expect(result.current.tasks).toEqual([buildTask()]);
-    await waitFor(async () => {
-      const stored = JSON.parse((await AsyncStorage.getItem("tasks")) as string);
-      expect(stored).toEqual([buildTask()]);
-    });
-  });
-
-  it("updates a task's fields without touching its id", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    await act(async () => {
-      result.current.addTask(buildTask());
+    it("loads previously persisted tasks on mount (cold start)", async () => {
+      await AsyncStorage.setItem("tasks", JSON.stringify([storedTask]));
+      const { result } = await renderLoaded();
+      expect(result.current.tasks).toEqual([storedTask]);
     });
 
-    await act(async () => {
-      result.current.updateTask("task-1", { title: "Updated title" });
+    it("does not write to storage on mount when nothing has changed", async () => {
+      await AsyncStorage.setItem("tasks", JSON.stringify([storedTask]));
+      jest.clearAllMocks();
+
+      await renderLoaded();
+      await settle();
+
+      expect(setItemMock).not.toHaveBeenCalled();
     });
 
-    expect(result.current.tasks[0].title).toBe("Updated title");
-    expect(result.current.tasks[0].id).toBe("task-1");
-  });
+    it("reports a load error, stays unloaded, and never overwrites storage when it can't be read", async () => {
+      (AsyncStorage.getItem as jest.Mock).mockImplementationOnce(async () => {
+        throw new Error("storage unavailable");
+      });
 
-  it("deletes a task and persists the removal", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    await act(async () => {
-      result.current.addTask(buildTask());
-    });
+      const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
+      await waitFor(() => expect(result.current.loadError).not.toBeNull());
+      expect(result.current.loadError?.message).toBe("storage unavailable");
+      expect(result.current.isLoaded).toBe(false);
 
-    await act(async () => {
-      result.current.deleteTask("task-1");
-    });
+      jest.clearAllMocks();
+      await act(async () => {
+        result.current.addTask({ title: "Typed while broken", projectId: "personal" });
+      });
+      await settle();
 
-    expect(result.current.tasks).toEqual([]);
-    await waitFor(async () => {
-      const stored = JSON.parse((await AsyncStorage.getItem("tasks")) as string);
-      expect(stored).toEqual([]);
+      expect(setItemMock).not.toHaveBeenCalled();
     });
   });
 
-  it("sets completedAt to a timestamp when a task is completed", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    await act(async () => {
-      result.current.addTask(buildTask());
+  describe("addTask", () => {
+    it("creates an incomplete task with a generated id and a fresh createdAt, and persists it", async () => {
+      const { result } = await renderLoaded();
+      const before = Date.now();
+
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "Write report", projectId: "kerja" });
+      });
+
+      expect(created.id.length).toBeGreaterThan(0);
+      expect(created.title).toBe("Write report");
+      expect(created.projectId).toBe("kerja");
+      expect(created.priority).toBe("medium");
+      expect(created.completed).toBe(false);
+      expect(created.completedAt).toBeNull();
+      expectIsoTimestampBetween(created.createdAt, before, Date.now());
+      expect(result.current.tasks).toEqual([created]);
+
+      await settle();
+      expect(await readStored()).toEqual([created]);
     });
 
-    await act(async () => {
-      result.current.toggleComplete("task-1");
+    it("keeps the optional fields the caller provides", async () => {
+      const { result } = await renderLoaded();
+
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({
+          title: "Study Python",
+          projectId: "kuliah",
+          description: "Loops chapter",
+          priority: "urgent",
+          dueDate: "2026-09-30",
+          dueTime: "20:00",
+        });
+      });
+
+      expect(created).toMatchObject({
+        description: "Loops chapter",
+        priority: "urgent",
+        dueDate: "2026-09-30",
+        dueTime: "20:00",
+      });
     });
 
-    expect(result.current.tasks[0].completed).toBe(true);
-    expect(result.current.tasks[0].completedAt).not.toBeNull();
+    it("gives tasks created in the same instant different ids", async () => {
+      const { result } = await renderLoaded();
+
+      let first!: Task;
+      let second!: Task;
+      await act(async () => {
+        first = result.current.addTask({ title: "A", projectId: "personal" });
+        second = result.current.addTask({ title: "A", projectId: "personal" });
+      });
+
+      expect(first.id).not.toBe(second.id);
+      expect(result.current.tasks).toHaveLength(2);
+    });
   });
 
-  it("clears completedAt when a completed task is reverted to incomplete", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    await act(async () => {
-      result.current.addTask(buildTask());
-    });
-    await act(async () => {
-      result.current.toggleComplete("task-1");
+  describe("updateTask", () => {
+    it("updates editable fields without touching the id", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "Old", projectId: "personal" });
+      });
+
+      await act(async () => {
+        result.current.updateTask(created.id, { title: "New", priority: "high" });
+      });
+
+      expect(result.current.tasks[0]).toMatchObject({ id: created.id, title: "New", priority: "high" });
     });
 
-    await act(async () => {
-      result.current.toggleComplete("task-1");
-    });
+    it("ignores completion, identity and creation fields even if a stale snapshot passes them in", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "Old", projectId: "personal" });
+      });
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+      const completedAt = result.current.tasks[0].completedAt;
 
-    expect(result.current.tasks[0].completed).toBe(false);
-    expect(result.current.tasks[0].completedAt).toBeNull();
+      // Simulates an edit form saving a draft copied before the task was ticked.
+      const staleDraft = { ...created, title: "Edited", id: "hacked", createdAt: "1999-01-01T00:00:00.000Z" };
+      await act(async () => {
+        result.current.updateTask(created.id, staleDraft as never);
+      });
+
+      expect(result.current.tasks[0]).toMatchObject({
+        id: created.id,
+        title: "Edited",
+        completed: true,
+        completedAt,
+        createdAt: created.createdAt,
+      });
+    });
   });
 
-  it("stamps a fresh completedAt when a reverted task is completed again", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    await act(async () => {
-      result.current.addTask(buildTask());
-    });
-    await act(async () => {
-      result.current.toggleComplete("task-1");
-    });
-    const firstCompletedAt = result.current.tasks[0].completedAt;
-    await act(async () => {
-      result.current.toggleComplete("task-1");
-    });
+  describe("deleteTask", () => {
+    it("removes the task and persists the removal", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "A", projectId: "personal" });
+      });
 
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    await act(async () => {
-      result.current.toggleComplete("task-1");
-    });
+      await act(async () => {
+        result.current.deleteTask(created.id);
+      });
 
-    expect(result.current.tasks[0].completed).toBe(true);
-    expect(result.current.tasks[0].completedAt).not.toBeNull();
-    expect(result.current.tasks[0].completedAt).not.toBe(firstCompletedAt);
+      expect(result.current.tasks).toEqual([]);
+      await settle();
+      expect(await readStored()).toEqual([]);
+    });
   });
 
-  it("does not mutate the previous tasks array in place when adding", async () => {
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    const before = result.current.tasks;
+  describe("toggleComplete", () => {
+    it("stamps completedAt with a real ISO timestamp from now, in memory and in storage", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      const before = Date.now();
 
-    await act(async () => {
-      result.current.addTask(buildTask());
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+
+      const after = Date.now();
+      expect(result.current.tasks[0].completed).toBe(true);
+      expectIsoTimestampBetween(result.current.tasks[0].completedAt, before, after);
+      await settle();
+      expect((await readStored())?.[0].completedAt).toBe(result.current.tasks[0].completedAt);
     });
 
-    expect(result.current.tasks).not.toBe(before);
+    it("clears completedAt when a completed task is reverted, in memory and in storage", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+
+      expect(result.current.tasks[0].completed).toBe(false);
+      expect(result.current.tasks[0].completedAt).toBeNull();
+      await settle();
+      expect((await readStored())?.[0].completedAt).toBeNull();
+    });
+
+    it("stamps a fresh completedAt when a reverted task is completed again", async () => {
+      const { result } = await renderLoaded();
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+      const firstCompletedAt = result.current.tasks[0].completedAt;
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+      await settle(5);
+
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+
+      expect(result.current.tasks[0].completed).toBe(true);
+      expect(result.current.tasks[0].completedAt).not.toBeNull();
+      expect(result.current.tasks[0].completedAt).not.toBe(firstCompletedAt);
+    });
   });
 
-  it("keeps storage consistent with rapid, overlapping updates (no write race)", async () => {
-    // The AsyncStorage jest mock's setItem is already a jest.fn, so spyOn would
-    // return that same mock and recurse; delay only its next call instead.
-    const setItemMock = AsyncStorage.setItem as jest.Mock;
-    const originalSetItem = setItemMock.getMockImplementation()!;
-    setItemMock.mockImplementationOnce(async (key: string, value: string) => {
-      // The first write (the post-load save of the empty list) resolves last;
-      // unless writes are serialized it clobbers the two tasks added after it.
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      return originalSetItem(key, value);
-    });
+  describe("immutability", () => {
+    it("never mutates existing state in place, for any action", async () => {
+      const { result } = await renderLoaded();
+      const freezeState = () => {
+        result.current.tasks.forEach((task) => Object.freeze(task));
+        Object.freeze(result.current.tasks);
+      };
 
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+      let created!: Task;
+      await act(async () => {
+        created = result.current.addTask({ title: "A", projectId: "personal" });
+      });
 
-    await act(async () => {
-      result.current.addTask(buildTask({ id: "task-1" }));
-    });
-    await act(async () => {
-      result.current.addTask(buildTask({ id: "task-2" }));
-    });
+      freezeState();
+      const beforeAdd = result.current.tasks;
+      await act(async () => {
+        result.current.addTask({ title: "B", projectId: "personal" });
+      });
+      expect(result.current.tasks).not.toBe(beforeAdd);
 
-    // Assert only after every pending write (including the delayed one) has
-    // settled; polling with waitFor would pass in the brief window before the
-    // stale write lands.
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    const stored = JSON.parse((await AsyncStorage.getItem("tasks")) as string);
-    expect(stored).toHaveLength(2);
+      freezeState();
+      const beforeUpdate = result.current.tasks;
+      const taskBeforeUpdate = beforeUpdate[0];
+      await act(async () => {
+        result.current.updateTask(created.id, { title: "A2" });
+      });
+      expect(result.current.tasks).not.toBe(beforeUpdate);
+      expect(result.current.tasks[0]).not.toBe(taskBeforeUpdate);
+
+      freezeState();
+      const beforeToggle = result.current.tasks;
+      const taskBeforeToggle = beforeToggle[0];
+      await act(async () => {
+        result.current.toggleComplete(created.id);
+      });
+      expect(result.current.tasks).not.toBe(beforeToggle);
+      expect(result.current.tasks[0]).not.toBe(taskBeforeToggle);
+
+      freezeState();
+      const beforeDelete = result.current.tasks;
+      await act(async () => {
+        result.current.deleteTask(created.id);
+      });
+      expect(result.current.tasks).not.toBe(beforeDelete);
+      expect(result.current.tasks).toHaveLength(1);
+    });
   });
 
-  it("keeps persisting later changes after one write fails", async () => {
-    const setItemMock = AsyncStorage.setItem as jest.Mock;
-    setItemMock.mockImplementationOnce(async () => {
-      throw new Error("disk full");
+  describe("persistence under stress", () => {
+    it("keeps storage consistent with rapid, overlapping updates (no write race)", async () => {
+      const originalSetItem = setItemMock.getMockImplementation()!;
+      const { result } = await renderLoaded();
+      // The AsyncStorage jest mock's setItem is already a jest.fn (spyOn would
+      // return it and recurse), so delay only its next call: the first add's
+      // write. Unless writes are serialized, it lands after the second add's
+      // write and clobbers it.
+      setItemMock.mockImplementationOnce(async (key: string, value: string) => {
+        await settle(20);
+        return originalSetItem(key, value);
+      });
+
+      await act(async () => {
+        result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await act(async () => {
+        result.current.addTask({ title: "B", projectId: "personal" });
+      });
+
+      // Assert only after every pending write has settled; polling with
+      // waitFor could pass in the window before the stale write lands.
+      await settle(60);
+      expect(await readStored()).toHaveLength(2);
     });
 
-    const { result } = await renderHook(() => useTasks(), { wrapper: TasksProvider });
-    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    it("keeps persisting later changes after one write fails", async () => {
+      const { result } = await renderLoaded();
+      setItemMock.mockImplementationOnce(async () => {
+        throw new Error("disk full");
+      });
 
-    await act(async () => {
-      result.current.addTask(buildTask({ id: "task-1" }));
+      await act(async () => {
+        result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await act(async () => {
+        result.current.addTask({ title: "B", projectId: "personal" });
+      });
+
+      await settle();
+      expect(await readStored()).toHaveLength(2);
     });
-
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    const stored = JSON.parse((await AsyncStorage.getItem("tasks")) as string);
-    expect(stored).toHaveLength(1);
   });
 
   it("throws when used outside a TasksProvider", async () => {

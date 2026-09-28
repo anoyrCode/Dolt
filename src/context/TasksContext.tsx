@@ -10,12 +10,32 @@ import {
 import type { Task } from "../types/task";
 import { getAllTasks, saveAllTasks } from "../storage/taskStorage";
 
+export type NewTaskInput = Pick<Task, "title" | "projectId"> &
+  Partial<Pick<Task, "description" | "priority" | "dueDate" | "dueTime">>;
+
+export type TaskChanges = Partial<
+  Pick<Task, "title" | "description" | "priority" | "dueDate" | "dueTime" | "projectId">
+>;
+
+const EDITABLE_FIELDS = ["title", "description", "priority", "dueDate", "dueTime", "projectId"] as const;
+
 type Action =
   | { type: "LOAD"; tasks: Task[] }
   | { type: "ADD"; task: Task }
-  | { type: "UPDATE"; id: string; changes: Partial<Omit<Task, "id">> }
+  | { type: "UPDATE"; id: string; changes: TaskChanges }
   | { type: "DELETE"; id: string }
   | { type: "TOGGLE_COMPLETE"; id: string; now: string };
+
+// Enforced at runtime too: TypeScript skips excess-property checks when a
+// variable (e.g. a whole draft task) is passed, and completion must only ever
+// change through TOGGLE_COMPLETE or completedAt goes out of sync.
+function pickEditable(changes: TaskChanges): TaskChanges {
+  const picked: Record<string, unknown> = {};
+  for (const field of EDITABLE_FIELDS) {
+    if (field in changes) picked[field] = changes[field];
+  }
+  return picked as TaskChanges;
+}
 
 function reducer(state: Task[], action: Action): Task[] {
   switch (action.type) {
@@ -24,7 +44,9 @@ function reducer(state: Task[], action: Action): Task[] {
     case "ADD":
       return [...state, action.task];
     case "UPDATE":
-      return state.map((task) => (task.id === action.id ? { ...task, ...action.changes } : task));
+      return state.map((task) =>
+        task.id === action.id ? { ...task, ...pickEditable(action.changes) } : task
+      );
     case "DELETE":
       return state.filter((task) => task.id !== action.id);
     case "TOGGLE_COMPLETE":
@@ -38,11 +60,21 @@ function reducer(state: Task[], action: Action): Task[] {
   }
 }
 
+let idCounter = 0;
+
+function createTaskId(): string {
+  idCounter += 1;
+  return `task-${Date.now().toString(36)}-${idCounter.toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+}
+
 export interface TasksContextValue {
   tasks: Task[];
   isLoaded: boolean;
-  addTask: (task: Task) => void;
-  updateTask: (id: string, changes: Partial<Omit<Task, "id">>) => void;
+  loadError: Error | null;
+  addTask: (input: NewTaskInput) => Task;
+  updateTask: (id: string, changes: TaskChanges) => void;
   deleteTask: (id: string) => void;
   toggleComplete: (id: string) => void;
 }
@@ -52,22 +84,32 @@ export const TasksContext = createContext<TasksContextValue | null>(null);
 export function TasksProvider({ children }: { children: ReactNode }) {
   const [tasks, dispatch] = useReducer(reducer, []);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<Error | null>(null);
+  const loadedTasksRef = useRef<Task[] | null>(null);
   const writeQueueRef = useRef(Promise.resolve());
 
   useEffect(() => {
     let cancelled = false;
-    getAllTasks().then((loaded) => {
-      if (cancelled) return;
-      dispatch({ type: "LOAD", tasks: loaded });
-      setIsLoaded(true);
-    });
+    getAllTasks()
+      .then((loaded) => {
+        if (cancelled) return;
+        loadedTasksRef.current = loaded;
+        dispatch({ type: "LOAD", tasks: loaded });
+        setIsLoaded(true);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setLoadError(error instanceof Error ? error : new Error(String(error)));
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    // Never write back what was just loaded (or anything, if loading failed):
+    // that would turn a bad read into a destructive overwrite.
+    if (!isLoaded || tasks === loadedTasksRef.current) return;
     // Serialize writes in dispatch order. A failed write must not reject the
     // chain (that would skip every later write); each save writes the full
     // list, so the next successful one also covers anything a failure missed.
@@ -76,9 +118,24 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, [tasks, isLoaded]);
 
-  const addTask = useCallback((task: Task) => dispatch({ type: "ADD", task }), []);
+  const addTask = useCallback((input: NewTaskInput): Task => {
+    const task: Task = {
+      id: createTaskId(),
+      title: input.title,
+      description: input.description,
+      completed: false,
+      priority: input.priority ?? "medium",
+      dueDate: input.dueDate,
+      dueTime: input.dueTime,
+      projectId: input.projectId,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+    };
+    dispatch({ type: "ADD", task });
+    return task;
+  }, []);
   const updateTask = useCallback(
-    (id: string, changes: Partial<Omit<Task, "id">>) => dispatch({ type: "UPDATE", id, changes }),
+    (id: string, changes: TaskChanges) => dispatch({ type: "UPDATE", id, changes }),
     []
   );
   const deleteTask = useCallback((id: string) => dispatch({ type: "DELETE", id }), []);
@@ -88,7 +145,9 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <TasksContext.Provider value={{ tasks, isLoaded, addTask, updateTask, deleteTask, toggleComplete }}>
+    <TasksContext.Provider
+      value={{ tasks, isLoaded, loadError, addTask, updateTask, deleteTask, toggleComplete }}
+    >
       {children}
     </TasksContext.Provider>
   );
