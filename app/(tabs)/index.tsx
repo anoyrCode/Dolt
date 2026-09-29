@@ -1,10 +1,53 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TaskList } from "../../src/components/tasks/TaskList";
+import { EmptyState } from "../../src/components/ui/EmptyState";
+import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { useProjects } from "../../src/hooks/useProjects";
+import { useTasks } from "../../src/hooks/useTasks";
+import { formatTodayHeading } from "../../src/utils/dateHelpers";
+import { getGreeting, selectTodayTasks, summarizeToday } from "../../src/utils/taskSelectors";
 
 export default function TodayScreen() {
+  const router = useRouter();
+  const { tasks, isLoaded, loadError, toggleComplete } = useTasks();
+  const { projects } = useProjects();
+  const now = new Date();
+  const { dueToday, completedToday } = summarizeToday(tasks, now);
+
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-bg px-4 pt-4 dark:bg-bg-dark">
-      <Text className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">Today</Text>
+      <Text className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">{getGreeting(now)}</Text>
+      <Text className="mt-1 text-base text-text-secondary dark:text-text-secondary-dark">{formatTodayHeading(now)}</Text>
+      {loadError ? (
+        <LoadErrorMessage />
+      ) : isLoaded ? (
+        <>
+          <Text className="mt-4 text-sm text-text-secondary dark:text-text-secondary-dark">
+            {`${dueToday} ${dueToday === 1 ? "task" : "tasks"} today · ${completedToday} completed`}
+          </Text>
+          <Text className="mt-6 text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark">
+            Today
+          </Text>
+          <View className="mt-1 flex-1">
+            <TaskList
+              tasks={selectTodayTasks(tasks, now)}
+              projects={projects}
+              onToggle={toggleComplete}
+              onPressTask={(id) => router.push(`/task/${id}`)}
+              emptyState={
+                <EmptyState
+                  title="Nothing due today."
+                  message="Tasks due today, and any that are overdue, show up here."
+                  actionLabel="Add Task"
+                  onAction={() => router.push("/quick-add")}
+                />
+              }
+            />
+          </View>
+        </>
+      ) : null}
     </SafeAreaView>
   );
 }
