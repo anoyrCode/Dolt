@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useColorScheme } from "nativewind";
 import { Calendar, Clock, X } from "lucide-react-native";
@@ -17,24 +17,40 @@ interface DateTimeFieldProps {
 }
 
 export function DateTimeField({ mode, label, value, onChange, placeholder, disabled = false, testID }: DateTimeFieldProps) {
-  const [open, setOpen] = useState(false);
+  // The Date the open picker is showing. Fixed when the picker opens so a
+  // re-render doesn't jump it back to "now".
+  const [draft, setDraft] = useState<Date | null>(null);
+  const open = draft !== null;
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const Icon = mode === "date" ? Calendar : Clock;
 
   const displayText = value ? (mode === "date" ? formatDateKey(value) : value) : placeholder;
-  const pickerValue = value
-    ? mode === "date"
-      ? dateFromKeys(value)
-      : dateFromKeys(toDateKey(new Date()), value)
-    : new Date();
+  const toKey = (date: Date) => (mode === "date" ? toDateKey(date) : toTimeKey(date));
+
+  function openPicker() {
+    if (disabled) return;
+    Keyboard.dismiss();
+    setDraft(
+      value ? (mode === "date" ? dateFromKeys(value) : dateFromKeys(toDateKey(new Date()), value)) : new Date()
+    );
+  }
 
   function handlePickerChange(event: DateTimePickerEvent, selected?: Date) {
     // Android shows a one-shot dialog; iOS keeps the inline spinner until Done.
-    if (Platform.OS === "android") setOpen(false);
+    if (Platform.OS === "android") setDraft(null);
     if (event.type === "set" && selected) {
-      onChange(mode === "date" ? toDateKey(selected) : toTimeKey(selected));
+      if (Platform.OS !== "android") setDraft(selected);
+      onChange(toKey(selected));
     }
+  }
+
+  function handleDone() {
+    // The iOS spinner only reports a value after it's scrolled, so pressing
+    // Done on the value it opened with (today, or the current time) would
+    // otherwise leave the field empty.
+    if (!value && draft) onChange(toKey(draft));
+    setDraft(null);
   }
 
   return (
@@ -46,9 +62,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
           accessibilityLabel={`${label}: ${value ? displayText : "not set"}`}
           accessibilityState={{ disabled }}
           disabled={disabled}
-          onPress={() => {
-            if (!disabled) setOpen(true);
-          }}
+          onPress={openPicker}
           className={`min-h-11 flex-1 flex-row items-center gap-2 rounded-sm border border-border px-3 dark:border-border-dark ${
             disabled ? "opacity-50" : ""
           }`}
@@ -80,7 +94,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
       {open ? (
         <View>
           <DateTimePicker
-            value={pickerValue}
+            value={draft}
             mode={mode}
             is24Hour
             display={Platform.OS === "ios" ? "spinner" : "default"}
@@ -91,7 +105,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Done"
-              onPress={() => setOpen(false)}
+              onPress={handleDone}
               className="min-h-11 items-end justify-center"
               testID={`${testID}-done`}
             >

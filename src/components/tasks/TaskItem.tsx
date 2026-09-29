@@ -12,21 +12,29 @@ interface TaskItemProps {
   project?: Project;
   onToggle: (id: string) => void;
   onPress: (id: string) => void;
+  now?: Date;
 }
 
-export function TaskItem({ task, project, onToggle, onPress }: TaskItemProps) {
-  const dueLabel = getDueLabel(task.dueDate, task.dueTime);
+export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProps) {
+  const dueLabel = getDueLabel(task.dueDate, task.dueTime, now);
   const overdue = !task.completed && dueLabel === "Overdue";
   const dueText = dueLabel ? `${dueLabel}${task.dueTime ? ` · ${task.dueTime}` : ""}` : null;
+  const completedText = task.completedAt ? `Completed · ${toTimeKey(new Date(task.completedAt))}` : "Completed";
+  const priorityLabel = getPriorityLabel(task.priority);
+
+  // The row's label replaces its children for screen readers, so it has to
+  // carry everything the metadata line shows.
+  const spokenDetails = task.completed
+    ? [task.title, project?.name, completedText]
+    : [task.title, project?.name, `${priorityLabel} priority`, dueText];
+  const accessibilityLabel = spokenDetails.filter(Boolean).join(", ");
 
   return (
     <View
-      className={`flex-row items-start gap-3 border-b border-border py-3 dark:border-border-dark ${
-        task.completed ? "opacity-60" : ""
-      }`}
+      className="flex-row items-start gap-3 border-b border-border py-3 dark:border-border-dark"
       testID={`task-item-${task.id}`}
     >
-      <View className="pt-1">
+      <View className="-ml-2.5 -mt-2.5">
         <Checkbox
           checked={task.completed}
           onChange={() => onToggle(task.id)}
@@ -36,7 +44,8 @@ export function TaskItem({ task, project, onToggle, onPress }: TaskItemProps) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Edit "${task.title}"`}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint="Opens the editor"
         onPress={() => onPress(task.id)}
         className="min-h-11 flex-1"
         testID={`task-open-${task.id}`}
@@ -54,12 +63,10 @@ export function TaskItem({ task, project, onToggle, onPress }: TaskItemProps) {
         <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
           {project ? <Badge label={project.name} color={project.color} /> : null}
           {task.completed ? (
-            <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">
-              {task.completedAt ? `Completed · ${toTimeKey(new Date(task.completedAt))}` : "Completed"}
-            </Text>
+            <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{completedText}</Text>
           ) : (
             <>
-              <Badge label={getPriorityLabel(task.priority)} color={priorityColors[task.priority]} />
+              <Badge label={priorityLabel} color={priorityColors[task.priority]} />
               {dueText ? (
                 <Text
                   className={

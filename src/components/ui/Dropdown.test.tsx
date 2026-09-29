@@ -1,3 +1,4 @@
+import { Keyboard } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Dropdown } from "./Dropdown";
 
@@ -18,6 +19,14 @@ describe("Dropdown", () => {
     await fireEvent.press(screen.getByTestId("project"));
     expect(screen.getByTestId("project-option-personal")).toBeTruthy();
     expect(screen.getByTestId("project-option-coding")).toBeTruthy();
+  });
+
+  it("closes the keyboard when it opens, so the sheet isn't hidden behind it", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    await render(<Dropdown label="Project" value="personal" options={options} onChange={jest.fn()} testID="project" />);
+    await fireEvent.press(screen.getByTestId("project"));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
   });
 
   it("reports the chosen value and closes", async () => {

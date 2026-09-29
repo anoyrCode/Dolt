@@ -71,6 +71,41 @@ describe("TaskItem", () => {
     expect(onToggle).toHaveBeenCalledWith("t1");
   });
 
+  it("keeps a completed row at full opacity so its text stays readable", async () => {
+    const completedAt = new Date(2026, 8, 28, 9, 20).toISOString();
+    await render(
+      <TaskItem task={buildTask({ completed: true, completedAt })} project={project} onToggle={jest.fn()} onPress={jest.fn()} />
+    );
+    expect(screen.getByTestId("task-item-t1").props.className).not.toContain("opacity-");
+  });
+
+  it("announces the task's details to screen readers, not just its title", async () => {
+    await render(
+      <TaskItem
+        task={buildTask({ dueDate: dayOffsetKey(1), dueTime: "09:00" })}
+        project={project}
+        onToggle={jest.fn()}
+        onPress={jest.fn()}
+      />
+    );
+    const row = screen.getByTestId("task-open-t1");
+    expect(row.props.accessibilityLabel).toBe("Design dashboard, Coding, High priority, Tomorrow · 09:00");
+    expect(row.props.accessibilityHint).toBe("Opens the editor");
+  });
+
+  it("labels the due time against the current time it is given", async () => {
+    const task = buildTask({ dueDate: "2026-09-28", dueTime: "10:00" });
+    const { rerender } = await render(
+      <TaskItem task={task} project={project} onToggle={jest.fn()} onPress={jest.fn()} now={new Date(2026, 8, 28, 9, 0)} />
+    );
+    expect(screen.getByText("Today · 10:00")).toBeTruthy();
+
+    await rerender(
+      <TaskItem task={task} project={project} onToggle={jest.fn()} onPress={jest.fn()} now={new Date(2026, 8, 28, 11, 0)} />
+    );
+    expect(screen.getByText("Overdue · 10:00")).toBeTruthy();
+  });
+
   it("reports a press on the row so the task can be opened", async () => {
     const onPress = jest.fn();
     await render(<TaskItem task={buildTask()} project={project} onToggle={jest.fn()} onPress={onPress} />);

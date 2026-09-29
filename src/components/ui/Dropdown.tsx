@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Keyboard, Modal, Pressable, Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Check, ChevronDown } from "lucide-react-native";
 import { colors } from "../../theme/colors";
@@ -29,7 +29,11 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected?.label ?? "None"}`}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          // On iOS the keyboard sits above RN modals and would cover the sheet.
+          Keyboard.dismiss();
+          setOpen(true);
+        }}
         className="min-h-11 flex-row items-center gap-2 rounded-sm border border-border px-3 dark:border-border-dark"
         testID={testID}
       >

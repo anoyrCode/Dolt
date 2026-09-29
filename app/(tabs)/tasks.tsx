@@ -5,12 +5,14 @@ import { TaskList } from "../../src/components/tasks/TaskList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { useProjects } from "../../src/hooks/useProjects";
+import { useNow } from "../../src/hooks/useNow";
 import { useTasks } from "../../src/hooks/useTasks";
 
 export default function TasksScreen() {
   const router = useRouter();
   const { tasks, isLoaded, loadError, toggleComplete } = useTasks();
   const { projects } = useProjects();
+  const now = useNow();
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-bg px-4 pt-4 dark:bg-bg-dark">
@@ -22,6 +24,7 @@ export default function TasksScreen() {
           <TaskList
             tasks={tasks}
             projects={projects}
+            now={now}
             onToggle={toggleComplete}
             onPressTask={(id) => router.push(`/task/${id}`)}
             emptyState={

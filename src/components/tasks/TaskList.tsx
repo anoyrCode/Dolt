@@ -10,9 +10,10 @@ interface TaskListProps {
   onToggle: (id: string) => void;
   onPressTask: (id: string) => void;
   emptyState: ReactNode;
+  now?: Date;
 }
 
-export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState }: TaskListProps) {
+export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now }: TaskListProps) {
   if (tasks.length === 0) return <>{emptyState}</>;
   const projectsById = new Map(projects.map((project) => [project.id, project]));
 
@@ -21,7 +22,13 @@ export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState }:
       data={tasks}
       keyExtractor={(task) => task.id}
       renderItem={({ item }) => (
-        <TaskItem task={item} project={projectsById.get(item.projectId)} onToggle={onToggle} onPress={onPressTask} />
+        <TaskItem
+          task={item}
+          project={projectsById.get(item.projectId)}
+          onToggle={onToggle}
+          onPress={onPressTask}
+          now={now}
+        />
       )}
     />
   );

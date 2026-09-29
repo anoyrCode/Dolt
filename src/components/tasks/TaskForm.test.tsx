@@ -105,6 +105,22 @@ describe("TaskForm", () => {
     expect(onSubmit).toHaveBeenCalledWith(initialValues);
   });
 
+  it("submits only once when the button is tapped twice quickly", async () => {
+    const onSubmit = await renderForm();
+    await typeTitle("Buy milk");
+    await submit();
+    await submit();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("still lets the user retry after a blocked (blank-title) submit", async () => {
+    const onSubmit = await renderForm();
+    await submit();
+    await typeTitle("Buy milk");
+    await submit();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("renders a footer below the submit button", async () => {
     await renderForm({ footer: <Text>Footer content</Text> });
     expect(screen.getByText("Footer content")).toBeTruthy();

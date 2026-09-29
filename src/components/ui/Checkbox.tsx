@@ -15,17 +15,20 @@ export function Checkbox({ checked, onChange, accessibilityLabel, testID }: Chec
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
       onPress={() => onChange(!checked)}
-      hitSlop={11}
       testID={testID}
     >
-      <View
-        className={
-          checked
-            ? "h-[22px] w-[22px] items-center justify-center rounded-sm bg-accent"
-            : "h-[22px] w-[22px] rounded-sm border-2 border-border dark:border-border-dark"
-        }
-      >
-        {checked ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
+      {/* A real 44x44 target: hitSlop can't extend past the parent's bounds. */}
+      <View className="h-11 w-11 items-center justify-center" testID={testID ? `${testID}-target` : undefined}>
+        <View
+          className={
+            checked
+              ? "h-[22px] w-[22px] items-center justify-center rounded-sm bg-accent"
+              : "h-[22px] w-[22px] rounded-sm border-2 border-text-secondary dark:border-text-secondary-dark"
+          }
+          testID={testID ? `${testID}-box` : undefined}
+        >
+          {checked ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
+        </View>
       </View>
     </Pressable>
   );

@@ -4,9 +4,11 @@ import { useRouter } from "expo-router";
 import TodayScreen from "../../../app/(tabs)/index";
 import type { Task } from "../../types/task";
 import { formatTodayHeading, toDateKey } from "../../utils/dateHelpers";
+import { useNow } from "../../hooks/useNow";
 import { renderWithProviders } from "../../test-utils/renderWithProviders";
 
 jest.mock("expo-router", () => ({ useRouter: jest.fn() }));
+jest.mock("../../hooks/useNow", () => ({ useNow: jest.fn(() => new Date()) }));
 
 function buildTask(overrides: Partial<Task>): Task {
   return {
@@ -33,6 +35,7 @@ describe("Today tab", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
+    (useNow as jest.Mock).mockImplementation(() => new Date());
     (useRouter as jest.Mock).mockReturnValue({ push: jest.fn(), back: jest.fn() });
     await AsyncStorage.setItem(
       "tasks",
@@ -61,6 +64,17 @@ describe("Today tab", () => {
   it("summarizes today's progress", async () => {
     await renderWithProviders(<TodayScreen />);
     expect(await screen.findByText("2 tasks today · 1 completed")).toBeTruthy();
+  });
+
+  it("takes the current day from useNow, so it follows the clock instead of freezing at first render", async () => {
+    (useNow as jest.Mock).mockReturnValue(new Date(2026, 0, 15, 9, 0));
+    await AsyncStorage.setItem("tasks", JSON.stringify([buildTask({ id: "j", title: "January task", dueDate: "2026-01-15" })]));
+
+    await renderWithProviders(<TodayScreen />);
+
+    expect(await screen.findByText("Thursday, 15 January")).toBeTruthy();
+    expect(screen.getByText("Good morning.")).toBeTruthy();
+    expect(screen.getByText("January task")).toBeTruthy();
   });
 
   it("greets and shows today's date", async () => {

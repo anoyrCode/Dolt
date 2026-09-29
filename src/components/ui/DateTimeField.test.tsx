@@ -1,4 +1,6 @@
+import { Keyboard } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { toDateKey } from "../../utils/dateHelpers";
 import { DateTimeField } from "./DateTimeField";
 
 describe("DateTimeField", () => {
@@ -36,6 +38,40 @@ describe("DateTimeField", () => {
     await fireEvent.press(screen.getByTestId("due"));
     await fireEvent.press(screen.getByTestId("due-done"));
     expect(screen.queryByTestId("due-picker")).toBeNull();
+  });
+
+  it("commits the day the spinner shows when Done is pressed without scrolling", async () => {
+    const onChange = jest.fn();
+    await render(<DateTimeField mode="date" label="Due Date" placeholder="No date" onChange={onChange} testID="due" />);
+    await fireEvent.press(screen.getByTestId("due"));
+    await fireEvent.press(screen.getByTestId("due-done"));
+    expect(onChange).toHaveBeenCalledWith(toDateKey(new Date()));
+  });
+
+  it("commits the time the spinner shows when Done is pressed without scrolling", async () => {
+    const onChange = jest.fn();
+    await render(<DateTimeField mode="time" label="Time" placeholder="No time" onChange={onChange} testID="time" />);
+    await fireEvent.press(screen.getByTestId("time"));
+    await fireEvent.press(screen.getByTestId("time-done"));
+    expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^\d{2}:\d{2}$/));
+  });
+
+  it("keeps an already-set value when Done is pressed without scrolling", async () => {
+    const onChange = jest.fn();
+    await render(
+      <DateTimeField mode="date" label="Due Date" placeholder="No date" value="2026-09-30" onChange={onChange} testID="due" />
+    );
+    await fireEvent.press(screen.getByTestId("due"));
+    await fireEvent.press(screen.getByTestId("due-done"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the keyboard when the picker opens, so it can't cover the picker", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    await render(<DateTimeField mode="date" label="Due Date" placeholder="No date" onChange={jest.fn()} testID="due" />);
+    await fireEvent.press(screen.getByTestId("due"));
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
   });
 
   it("leaves the value alone when the picker is dismissed", async () => {

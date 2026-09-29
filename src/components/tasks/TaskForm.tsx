@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
@@ -42,6 +42,9 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
   const [priority, setPriority] = useState<Priority>(initialValues?.priority ?? "medium");
   const [projectId, setProjectId] = useState(initialValues?.projectId ?? projects[0]?.id ?? "");
   const [titleError, setTitleError] = useState<string | null>(null);
+  // The screen closes right after a submit; a second tap during the closing
+  // transition must not create or save the task twice.
+  const submittedRef = useRef(false);
 
   function handleDueDateChange(next: string | undefined) {
     setDueDate(next);
@@ -49,11 +52,13 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
   }
 
   function handleSubmit() {
+    if (submittedRef.current) return;
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setTitleError("Title is required");
       return;
     }
+    submittedRef.current = true;
     const trimmedDescription = description.trim();
     onSubmit({
       title: trimmedTitle,

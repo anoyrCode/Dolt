@@ -14,6 +14,19 @@ describe("Checkbox", () => {
     expect(screen.getByRole("checkbox").props.accessibilityState).toMatchObject({ checked: false });
   });
 
+  it("draws the unchecked box with a border that stays visible in both themes", async () => {
+    await render(<Checkbox checked={false} accessibilityLabel="Mark done" onChange={jest.fn()} testID="cb" />);
+    const boxClass = screen.getByTestId("cb-box").props.className;
+    expect(boxClass).toContain("border-text-secondary");
+    expect(boxClass).toContain("dark:border-text-secondary-dark");
+  });
+
+  it("gives the tap target a full 44x44pt box instead of relying on hitSlop", async () => {
+    await render(<Checkbox checked={false} accessibilityLabel="Mark done" onChange={jest.fn()} testID="cb" />);
+    expect(screen.getByTestId("cb-target").props.className).toContain("h-11 w-11");
+    expect(screen.getByRole("checkbox").props.hitSlop).toBeUndefined();
+  });
+
   it("asks for the opposite value when pressed", async () => {
     const onChange = jest.fn();
     await render(<Checkbox checked={false} accessibilityLabel="Mark done" onChange={onChange} />);

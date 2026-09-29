@@ -39,6 +39,20 @@ describe("TaskList", () => {
     expect(screen.queryByText("Nothing here")).toBeNull();
   });
 
+  it("labels due times against the current time it is given", async () => {
+    await render(
+      <TaskList
+        tasks={[buildTask({ id: "a", title: "Standup", dueDate: "2099-01-01", dueTime: "10:00" })]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<Text>Nothing here</Text>}
+        now={new Date(2099, 0, 1, 11, 0)}
+      />
+    );
+    expect(screen.getByText("Overdue · 10:00")).toBeTruthy();
+  });
+
   it("shows the empty state when there are no tasks", async () => {
     await render(
       <TaskList
