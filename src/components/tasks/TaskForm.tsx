@@ -1,0 +1,194 @@
+import { useState, type ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useColorScheme } from "nativewind";
+import type { Project } from "../../types/project";
+import type { Priority } from "../../types/task";
+import { colors, priorityColors } from "../../theme/colors";
+import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
+import { DateTimeField } from "../ui/DateTimeField";
+import { Dropdown } from "../ui/Dropdown";
+
+export interface TaskFormValues {
+  title: string;
+  description?: string;
+  dueDate?: string;
+  dueTime?: string;
+  priority: Priority;
+  projectId: string;
+}
+
+interface TaskFormProps {
+  projects: Project[];
+  initialValues?: Partial<TaskFormValues>;
+  submitLabel: string;
+  onSubmit: (values: TaskFormValues) => void;
+  autoFocusTitle?: boolean;
+  footer?: ReactNode;
+}
+
+const PRIORITY_CHOICES: Priority[] = [...PRIORITY_ORDER].reverse();
+
+function FieldLabel({ children }: { children: ReactNode }) {
+  return <Text className="mb-1.5 text-sm font-medium text-text-primary dark:text-text-primary-dark">{children}</Text>;
+}
+
+export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoFocusTitle, footer }: TaskFormProps) {
+  const { colorScheme } = useColorScheme();
+  const palette = colorScheme === "dark" ? colors.dark : colors.light;
+  const [title, setTitle] = useState(initialValues?.title ?? "");
+  const [description, setDescription] = useState(initialValues?.description ?? "");
+  const [dueDate, setDueDate] = useState(initialValues?.dueDate);
+  const [dueTime, setDueTime] = useState(initialValues?.dueTime);
+  const [priority, setPriority] = useState<Priority>(initialValues?.priority ?? "medium");
+  const [projectId, setProjectId] = useState(initialValues?.projectId ?? projects[0]?.id ?? "");
+  const [titleError, setTitleError] = useState<string | null>(null);
+
+  function handleDueDateChange(next: string | undefined) {
+    setDueDate(next);
+    if (!next) setDueTime(undefined);
+  }
+
+  function handleSubmit() {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setTitleError("Title is required");
+      return;
+    }
+    const trimmedDescription = description.trim();
+    onSubmit({
+      title: trimmedTitle,
+      description: trimmedDescription || undefined,
+      dueDate,
+      dueTime: dueDate ? dueTime : undefined,
+      priority,
+      projectId,
+    });
+  }
+
+  const inputClass =
+    "rounded-sm border border-border px-3 text-base text-text-primary dark:border-border-dark dark:text-text-primary-dark";
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+      <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-4" keyboardShouldPersistTaps="handled">
+        <View>
+          <FieldLabel>
+            Title <Text className="text-red-600 dark:text-red-400">*</Text>
+          </FieldLabel>
+          <TextInput
+            value={title}
+            onChangeText={(text) => {
+              setTitle(text);
+              if (titleError) setTitleError(null);
+            }}
+            placeholder="What needs to be done?"
+            placeholderTextColor={palette.textSecondary}
+            autoFocus={autoFocusTitle}
+            returnKeyType="done"
+            accessibilityLabel="Title"
+            className={`min-h-11 ${inputClass}`}
+            testID="task-title-input"
+          />
+          {titleError ? (
+            <Text
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              className="mt-1 text-sm text-red-600 dark:text-red-400"
+              testID="task-title-error"
+            >
+              {titleError}
+            </Text>
+          ) : null}
+        </View>
+
+        <View>
+          <FieldLabel>Description</FieldLabel>
+          <TextInput
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Add more details (optional)"
+            placeholderTextColor={palette.textSecondary}
+            multiline
+            textAlignVertical="top"
+            accessibilityLabel="Description"
+            className={`min-h-24 py-2 ${inputClass}`}
+            testID="task-description-input"
+          />
+        </View>
+
+        <DateTimeField
+          mode="date"
+          label="Due Date"
+          placeholder="No date"
+          value={dueDate}
+          onChange={handleDueDateChange}
+          testID="task-due-date"
+        />
+        <DateTimeField
+          mode="time"
+          label="Time"
+          placeholder={dueDate ? "No time" : "Set a date first"}
+          value={dueTime}
+          onChange={setDueTime}
+          disabled={!dueDate}
+          testID="task-due-time"
+        />
+
+        <View>
+          <FieldLabel>Priority</FieldLabel>
+          <View accessibilityRole="radiogroup" className="flex-row gap-2">
+            {PRIORITY_CHOICES.map((choice) => {
+              const selected = choice === priority;
+              return (
+                <Pressable
+                  key={choice}
+                  accessibilityRole="radio"
+                  accessibilityLabel={getPriorityLabel(choice)}
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => setPriority(choice)}
+                  className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-sm border ${
+                    selected ? "border-accent bg-accent/10 dark:border-accent-dark" : "border-border dark:border-border-dark"
+                  }`}
+                  testID={`priority-${choice}`}
+                >
+                  <View className="h-2 w-2 rounded-full" style={{ backgroundColor: priorityColors[choice] }} />
+                  <Text
+                    className={
+                      selected
+                        ? "text-sm font-medium text-text-primary dark:text-text-primary-dark"
+                        : "text-sm text-text-secondary dark:text-text-secondary-dark"
+                    }
+                  >
+                    {getPriorityLabel(choice)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View>
+          <FieldLabel>Project</FieldLabel>
+          <Dropdown
+            label="Project"
+            value={projectId}
+            options={projects.map((project) => ({ value: project.id, label: project.name, color: project.color }))}
+            onChange={setProjectId}
+            testID="task-project"
+          />
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={submitLabel}
+          onPress={handleSubmit}
+          className="min-h-11 items-center justify-center rounded-lg bg-accent"
+          testID="task-submit"
+        >
+          <Text className="text-base font-medium text-white">{submitLabel}</Text>
+        </Pressable>
+        {footer}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
