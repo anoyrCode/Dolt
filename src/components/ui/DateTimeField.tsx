@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
+import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import { useColorScheme } from "nativewind";
+import { Calendar, Clock, X } from "lucide-react-native";
+import { colors } from "../../theme/colors";
+import { dateFromKeys, formatDateKey, toDateKey, toTimeKey } from "../../utils/dateHelpers";
+
+interface DateTimeFieldProps {
+  mode: "date" | "time";
+  label: string;
+  value?: string;
+  onChange: (value: string | undefined) => void;
+  placeholder: string;
+  disabled?: boolean;
+  testID: string;
+}
+
+export function DateTimeField({ mode, label, value, onChange, placeholder, disabled = false, testID }: DateTimeFieldProps) {
+  const [open, setOpen] = useState(false);
+  const { colorScheme } = useColorScheme();
+  const palette = colorScheme === "dark" ? colors.dark : colors.light;
+  const Icon = mode === "date" ? Calendar : Clock;
+
+  const displayText = value ? (mode === "date" ? formatDateKey(value) : value) : placeholder;
+  const pickerValue = value
+    ? mode === "date"
+      ? dateFromKeys(value)
+      : dateFromKeys(toDateKey(new Date()), value)
+    : new Date();
+
+  function handlePickerChange(event: DateTimePickerEvent, selected?: Date) {
+    // Android shows a one-shot dialog; iOS keeps the inline spinner until Done.
+    if (Platform.OS === "android") setOpen(false);
+    if (event.type === "set" && selected) {
+      onChange(mode === "date" ? toDateKey(selected) : toTimeKey(selected));
+    }
+  }
+
+  return (
+    <View>
+      <Text className="mb-1.5 text-sm font-medium text-text-primary dark:text-text-primary-dark">{label}</Text>
+      <View className="flex-row items-center gap-1">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${label}: ${value ? displayText : "not set"}`}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={() => {
+            if (!disabled) setOpen(true);
+          }}
+          className={`min-h-11 flex-1 flex-row items-center gap-2 rounded-sm border border-border px-3 dark:border-border-dark ${
+            disabled ? "opacity-50" : ""
+          }`}
+          testID={testID}
+        >
+          <Icon size={16} color={palette.textSecondary} />
+          <Text
+            className={
+              value
+                ? "text-base text-text-primary dark:text-text-primary-dark"
+                : "text-base text-text-secondary dark:text-text-secondary-dark"
+            }
+          >
+            {displayText}
+          </Text>
+        </Pressable>
+        {value && !disabled ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Clear ${label.toLowerCase()}`}
+            onPress={() => onChange(undefined)}
+            className="h-11 w-11 items-center justify-center"
+            testID={`${testID}-clear`}
+          >
+            <X size={16} color={palette.textSecondary} />
+          </Pressable>
+        ) : null}
+      </View>
+      {open ? (
+        <View>
+          <DateTimePicker
+            value={pickerValue}
+            mode={mode}
+            is24Hour
+            display={Platform.OS === "ios" ? "spinner" : "default"}
+            onChange={handlePickerChange}
+            testID={`${testID}-picker`}
+          />
+          {Platform.OS === "ios" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+              onPress={() => setOpen(false)}
+              className="min-h-11 items-end justify-center"
+              testID={`${testID}-done`}
+            >
+              <Text className="font-medium text-accent dark:text-accent-dark">Done</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
