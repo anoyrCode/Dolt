@@ -7,6 +7,8 @@
 > **Update (2026-09-30):** Phase 3 dibagi dua: **3a** (search, filter, sorting, Upcoming, blok "Upcoming deadlines" di Today) lalu **3b** (project buatan sendiri: nama/icon/warna, icon project, daftar project di sidebar tablet, halaman Settings). Keputusan desain 3a dicatat di §4, §5, §6 dan §11 (bagian "Keputusan Phase 3a").
 >
 > **Update (2026-09-30):** Keputusan desain 3b dicatat di §3.7, §12, §21 dan §23 (bagian "Keputusan Phase 3b"). Tambahan dari diskusi: saat project dihapus, task-nya **dipindahkan** ke project lain (tidak ikut terhapus), dan Settings sekaligus mendapat pilihan tema Light/Dark/System.
+>
+> **Update (2026-09-30):** Keputusan desain Phase 4 dicatat di §7, §7.1, §7.2, §7.3 dan §26 (bagian "Keputusan Phase 4"). Phase 4 dikerjakan sekaligus (Overview, Insights, Streaks). Statistik dihitung dari task yang ada sekarang — task yang di-untick atau dihapus tidak lagi terhitung — dan tanggal selalu memakai zona waktu lokal perangkat.
 
 ## 1. Product Overview
 
@@ -508,6 +510,18 @@ Streaks
 
 Data inti yang dipantau di semua sub-tab: jumlah task yang diselesaikan, dihitung dari field `completedAt` (lihat §26).
 
+### Keputusan Phase 4 (umum)
+
+- Halaman Stats: judul **Productivity**, sub-judul "Track your progress and stay consistent.", lalu segmented control **Overview / Insights / Streaks** (sama dengan tab status di Tasks), default Overview. Pilihan sub-tab bertahan saat pindah tab dan kembali ke default saat app dibuka ulang.
+- Task dihitung "selesai pada tanggal X" jika `completed` dan `completedAt` jatuh pada tanggal X menurut **zona waktu lokal perangkat** (bukan UTC). Task yang `completed` tapi tanpa `completedAt` diabaikan.
+- Hanya task yang ada sekarang yang dihitung: task yang di-untick atau dihapus hilang dari semua statistik. Tidak ada data riwayat terpisah.
+- Periode: **Today**; **This Week** = Senin–Minggu (sama dengan filter §5); **This Month**; **This Year** = 1 Januari–31 Desember.
+- Angka mengikuti jam: lewat tengah malam, "Today" langsung berganti tanpa membuka ulang app.
+- Tidak memakai library chart — grid dan bar dibuat dari `View`.
+- Intensity kotak mengikuti tabel di §7.2, dengan 5 shade dari accent biru (termasuk "kosong"), masing-masing punya versi light dan dark. Legenda "Less ▢▢▢▢▢ More".
+- Tablet: konten sama, satu kolom di tengah dengan lebar maksimum (layout dua kolom menyusul di Phase 5).
+- Tasks gagal dimuat → pesan error yang sama dengan tab lain.
+
 ## 7.1 Overview
 
 Tampilan ringkas, default saat tab Stats dibuka.
@@ -515,6 +529,31 @@ Tampilan ringkas, default saat tab Stats dibuka.
 - **Task Activity** — contribution graph ringkas untuk periode berjalan (mis. "This month"), grid kotak kecil (lihat mekanisme grid di §7.2). Tap kotak menampilkan tooltip jumlah task selesai pada tanggal tsb.
 - **Stat cards** — Today / This Week / This Month completed, masing-masing dengan indikator naik/turun (%) dibanding periode sebelumnya.
 - **Tasks by Project** — breakdown bar per project (jumlah task selesai per project), warna bar mengikuti color project (§3.7).
+
+### Keputusan Phase 4
+
+Urutan dari atas: Task Activity → tiga stat card → Tasks by Project.
+
+**Task Activity**
+
+- Grid **16 minggu terakhir** (bukan hanya bulan ini, supaya konsistensi terlihat dan lebarnya pas di HP): baris = Senin–Minggu (label M / W / F), kolom = minggu, minggu berjalan paling kanan. Hari setelah hari ini tidak digambar.
+- Tap kotak → kotak diberi outline dan baris keterangan muncul di bawah grid: "September 28, 2026 · 5 tasks completed" ("1 task completed", "No tasks completed").
+- Di bawah grid: "N completed in the last 16 weeks".
+- Belum pernah ada task selesai → "Complete a task to see your activity here."
+
+**Stat card** Today / This Week / This Month: angka besar, "completed", dan badge perubahan.
+
+Badge perubahan membandingkan periode berjalan **sampai saat ini** dengan **titik yang sama di periode sebelumnya**:
+
+- Today sampai jam sekarang ↔ kemarin sampai jam yang sama.
+- This Week dari Senin 00:00 sampai sekarang ↔ minggu lalu dari Senin 00:00 sampai hari dan jam yang sama.
+- This Month dari tanggal 1 sampai sekarang ↔ bulan lalu dari tanggal 1 sampai tanggal dan jam yang sama (bulan lalu lebih pendek → dipotong di hari terakhirnya).
+
+Tampilan badge: "↑ +33%" (naik), "↓ −20%" (turun), "0%" (sama), dibulatkan ke bilangan bulat. Periode sebelumnya 0 dan sekarang lebih dari 0 → "New". Keduanya 0 → tanpa badge.
+
+**Tasks by Project**: judul dengan label "This month"; satu baris per project — icon, nama, bar berwarna project, jumlah task selesai bulan ini. Urut dari terbanyak (seri → urutan project). Project dengan 0 tetap tampil dengan bar kosong. Panjang bar relatif terhadap project terbanyak.
+
+Aksesibilitas: tiap stat card dibacakan sebagai satu kalimat, mis. "This week, 12 completed, up 33% from last week".
 
 ## 7.2 Insights
 
@@ -582,6 +621,25 @@ Best Day
 Completion Rate
 ```
 
+### Keputusan Phase 4
+
+- Segmented control **Day / Week / Month / Year**, default **Week**. Pilihan bertahan saat pindah tab, kembali ke default saat app dibuka ulang. Hanya periode berjalan — tidak ada tombol ke hari/minggu/bulan/tahun sebelumnya.
+- **Day** — angka besar jumlah task selesai hari ini ("8 tasks", "1 task"), lalu 24 bar per jam (00–23, label di 00 / 06 / 12 / 18); jam setelah sekarang ditampilkan redup.
+- **Week** — 7 bar horizontal Mon–Sun untuk minggu ini, masing-masing dengan jumlahnya; label hari ini tebal; hari yang belum datang = bar kosong. Di bawahnya: "N completed this week".
+- **Month** — tiga angka compact:
+  - Total Completed bulan ini.
+  - Average / Day = total ÷ jumlah hari bulan ini sampai hari ini, 1 desimal.
+  - Best Day = jumlah tertinggi dalam sehari bulan ini beserta tanggalnya ("5 · Sep 14"); "—" kalau belum ada.
+
+  Lalu kalender bulan: kolom Senin–Minggu, angka tanggal di dalam kotak yang diwarnai sesuai intensity. Tap tanggal → baris keterangan yang sama seperti grid.
+- **Year** — grid kontribusi penuh tahun berjalan: baris Senin–Minggu, ±53 kolom minggu, label bulan di atas. Di HP grid di-scroll ke samping dan saat dibuka langsung menampilkan minggu berjalan. Hari setelah hari ini kosong. Tap kotak → "September 28, 2026 · 5 tasks completed". Dengan legenda "Less ▢▢▢▢▢ More".
+- **Productivity Summary** — sama untuk semua periode, dihitung **sepanjang waktu**, grid 2×2 compact:
+  - **Total Completed** — semua task yang selesai.
+  - **Average / Day** — total ÷ jumlah hari dari completion pertama sampai hari ini, 1 desimal.
+  - **Best Day** — jumlah tertinggi dalam sehari beserta tanggalnya.
+  - **Completion Rate** — task selesai ÷ semua task saat ini, persen dibulatkan ("78%", keterangan "of all tasks"); "—" kalau belum ada task.
+- Aksesibilitas: setiap kotak grid adalah tombol berlabel ("September 28, 2026, 5 tasks completed"); setiap grid punya ringkasan satu baris (mis. "2026: 312 tasks completed on 140 days"); setiap bar berlabel ("Wednesday, 3 tasks completed").
+
 ## 7.3 Streaks
 
 Fitur baru (diadopsi dari mockup): melacak hari beruntun (consecutive days) user menyelesaikan minimal 1 task.
@@ -591,6 +649,19 @@ Fitur baru (diadopsi dari mockup): melacak hari beruntun (consecutive days) user
 - Streak **putus** jika ada satu hari kalender tanpa task completed sama sekali.
 - Dihitung murni dari field `completedAt` yang sudah ada di setiap task — tidak perlu field data baru. Logic di `utils/streakHelpers.ts`, fungsi murni terpisah dari `contributionHelpers.ts`.
 - Tampilan: angka besar Current Streak + Longest Streak, plus indikator visual ringan (mis. strip hari terakhir yang menyala terang/redup) — bukan ilustrasi besar atau gamifikasi berlebihan (tetap sesuai §17 anti AI-slop).
+
+### Keputusan Phase 4
+
+- Hari dengan minimal 1 task selesai (tanggal lokal) = hari streak; beberapa task di hari yang sama tetap dihitung 1 hari.
+- **Current Streak** dihitung mundur dari hari ini. Kalau hari ini belum ada task selesai, dihitung mundur dari **kemarin** (hari ini belum berakhir, jadi streak belum putus). Kalau kemarin juga kosong → 0.
+- **Longest Streak** = rangkaian hari beruntun terpanjang sepanjang riwayat, ditampilkan dengan rentang tanggalnya ("Sep 3 – Sep 14"). Kalau ada beberapa yang sama panjang, pakai yang terbaru. Bisa sama dengan streak saat ini.
+- Tampilan:
+  - Angka besar Current Streak dengan "days" / "day"; Longest Streak di sebelahnya dengan rentang tanggal.
+  - Strip 14 hari terakhir: kotak terang = ada task selesai, redup = tidak ada; hari ini diberi outline.
+  - Satu kalimat di bawahnya:
+    - Hari ini sudah ada task selesai → "You've completed a task today. Keep it going!"
+    - Streak lebih dari 0 tapi hari ini belum → "Complete a task today to keep your 5-day streak."
+    - Streak 0 → "Complete a task to start a streak."
 
 ---
 
@@ -1250,6 +1321,12 @@ interface ContributionDay {
 Perhitungan ini dilakukan oleh fungsi murni di `utils/contributionHelpers.ts`, dikonsumsi lewat hook `useContributionData()`.
 
 Data `completedAt` yang sama juga menjadi basis perhitungan **Streaks** (§7.3), lewat fungsi terpisah di `utils/streakHelpers.ts` yang menelusuri tanggal-tanggal dengan minimal 1 task completed secara berurutan.
+
+### Keputusan Phase 4
+
+- `completedAt` disimpan sebagai waktu UTC (ISO). `date` pada `ContributionDay` adalah **tanggal lokal perangkat** dari waktu itu — mis. task selesai 06:00 WIB (23:00 UTC hari sebelumnya) masuk ke tanggal WIB-nya.
+- Fungsi murni dibagi tiga file: `utils/contributionHelpers.ts` (hitungan per tanggal, level intensity, susunan grid, bar per jam dan per hari), `utils/statsHelpers.ts` (rentang periode, perbandingan dengan periode sebelumnya, per project, ringkasan bulan dan sepanjang waktu), `utils/streakHelpers.ts` (streak).
+- `useContributionData()` menyimpan hitungan per tanggal (dihitung ulang hanya saat task berubah) dan mengikuti jam lewat `useNow()`.
 
 ---
 
