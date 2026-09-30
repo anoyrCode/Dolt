@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
+import { getProjectIcon } from "../../theme/projectCatalog";
 import { getDueLabel, toTimeKey } from "../../utils/dateHelpers";
 import { getPriorityLabel } from "../../utils/priorityHelpers";
 import { Badge } from "../ui/Badge";
@@ -61,7 +62,14 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
           {task.title}
         </Text>
         <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
-          {project ? <Badge label={project.name} color={project.color} /> : null}
+          {project ? (
+            <Badge
+              label={project.name}
+              color={project.color}
+              icon={getProjectIcon(project.icon)}
+              testID={`task-project-${task.id}`}
+            />
+          ) : null}
           {task.completed ? (
             <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{completedText}</Text>
           ) : (

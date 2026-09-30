@@ -112,4 +112,11 @@ describe("TaskItem", () => {
     await fireEvent.press(screen.getByTestId("task-open-t1"));
     expect(onPress).toHaveBeenCalledWith("t1");
   });
+
+  it("shows the project's icon in its color next to the project name", async () => {
+    await render(<TaskItem task={buildTask()} project={project} onToggle={jest.fn()} onPress={jest.fn()} />);
+    const icon = screen.getByTestId("task-project-t1-icon", { includeHiddenElements: true });
+    expect(icon.props.className).toContain("lucide-code-xml");
+    expect(icon.props.stroke).toBe("#3B82F6");
+  });
 });
