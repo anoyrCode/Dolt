@@ -1,6 +1,9 @@
 import {
   dateFromKeys,
+  daysFromToday,
+  daysLeftInWeek,
   formatDateKey,
+  formatDayHeading,
   formatTodayHeading,
   getDueLabel,
   isOverdue,
@@ -108,5 +111,32 @@ describe("formatDateKey", () => {
 describe("formatTodayHeading", () => {
   it("formats the day as 'Weekday, D Month' like the Today screen in §11", () => {
     expect(formatTodayHeading(new Date(2026, 8, 28))).toBe("Monday, 28 September");
+  });
+});
+
+describe("daysFromToday", () => {
+  it("counts calendar days from the reference day, ignoring the time of day", () => {
+    const lateMonday = new Date(2026, 8, 28, 23, 0);
+    expect(daysFromToday("2026-09-28", lateMonday)).toBe(0);
+    expect(daysFromToday("2026-09-30", lateMonday)).toBe(2);
+    expect(daysFromToday("2026-09-27", lateMonday)).toBe(-1);
+  });
+});
+
+describe("daysLeftInWeek", () => {
+  it("counts the days left until Sunday, with weeks starting on Monday", () => {
+    expect(daysLeftInWeek(new Date(2026, 8, 28))).toBe(6); // Monday
+    expect(daysLeftInWeek(new Date(2026, 8, 30))).toBe(4); // Wednesday
+    expect(daysLeftInWeek(new Date(2026, 9, 4))).toBe(0); // Sunday
+  });
+});
+
+describe("formatDayHeading", () => {
+  it("calls the next day 'Tomorrow'", () => {
+    expect(formatDayHeading("2026-09-29", new Date(2026, 8, 28, 9, 0))).toBe("Tomorrow");
+  });
+
+  it("formats later days as 'Weekday, D Mon'", () => {
+    expect(formatDayHeading("2026-10-02", new Date(2026, 8, 28, 9, 0))).toBe("Fri, 2 Oct");
   });
 });

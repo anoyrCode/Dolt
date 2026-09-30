@@ -79,3 +79,20 @@ export function formatTodayHeading(now: Date = new Date()): string {
   const month = now.toLocaleDateString("en-US", { month: "long" });
   return `${weekday}, ${now.getDate()} ${month}`;
 }
+
+export function daysFromToday(dateKey: string, now: Date = new Date()): number {
+  return daysBetween(now, parseDateOnly(dateKey));
+}
+
+export function daysLeftInWeek(now: Date = new Date()): number {
+  // Weeks start on Monday, so Sunday (getDay() === 0) is the last day.
+  return (7 - now.getDay()) % 7;
+}
+
+export function formatDayHeading(dateKey: string, now: Date = new Date()): string {
+  if (daysFromToday(dateKey, now) === 1) return "Tomorrow";
+  const date = parseDateOnly(dateKey);
+  const weekday = date.toLocaleDateString("en-US", { weekday: "short" });
+  const month = date.toLocaleDateString("en-US", { month: "short" });
+  return `${weekday}, ${date.getDate()} ${month}`;
+}
