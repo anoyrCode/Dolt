@@ -1,3 +1,8 @@
+// Tests run in a fixed zone east of UTC, so a completion just after local
+// midnight falls on the previous UTC day — the case stats bucketing must get
+// right (§26). Workers inherit this from the parent process.
+process.env.TZ = "Asia/Jakarta";
+
 module.exports = {
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
