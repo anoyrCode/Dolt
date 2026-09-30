@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { colors } from "../../theme/colors";
 import { formatDayHeading } from "../../utils/dateHelpers";
 import { groupByDueDate } from "../../utils/taskSelectors";
+import { Text } from "../ui/Text";
 
 interface UpcomingListProps {
   tasks: Task[];

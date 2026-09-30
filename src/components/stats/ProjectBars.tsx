@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { countLabel } from "../../utils/contributionHelpers";
 import type { ProjectCount } from "../../utils/statsHelpers";
 import { ProjectIcon } from "../projects/ProjectIcon";
+import { Text } from "../ui/Text";
 
 export function ProjectBars({ rows, testID = "project-bars" }: { rows: ProjectCount[]; testID?: string }) {
   const max = Math.max(1, ...rows.map((row) => row.count));

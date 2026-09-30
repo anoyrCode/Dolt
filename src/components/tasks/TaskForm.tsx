@@ -1,13 +1,15 @@
 import { useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { colors, priorityColors } from "../../theme/colors";
+import { useFontStyle } from "../../theme/fonts";
 import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
+import { Text } from "../ui/Text";
 
 export interface TaskFormValues {
   title: string;
@@ -43,6 +45,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
   const [priority, setPriority] = useState<Priority>(initialValues?.priority ?? "medium");
   const [projectId, setProjectId] = useState(initialValues?.projectId ?? projects[0]?.id ?? "");
   const [titleError, setTitleError] = useState<string | null>(null);
+  const fontStyle = useFontStyle();
   // The screen closes right after a submit; a second tap during the closing
   // transition must not create or save the task twice.
   const submittedRef = useRef(false);
@@ -93,6 +96,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
             returnKeyType="done"
             accessibilityLabel="Title"
             className={`min-h-11 ${inputClass}`}
+            style={fontStyle}
             testID="task-title-input"
           />
           {titleError ? (
@@ -118,6 +122,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
             textAlignVertical="top"
             accessibilityLabel="Description"
             className={`min-h-24 py-2 ${inputClass}`}
+            style={fontStyle}
             testID="task-description-input"
           />
         </View>

@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { countLabel, type WeekdayBar } from "../../utils/contributionHelpers";
+import { Text } from "../ui/Text";
 
 export function WeekBars({ days }: { days: WeekdayBar[] }) {
   const max = Math.max(1, ...days.map((day) => day.count));

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { Keyboard, Modal, Pressable, Text, View } from "react-native";
+import { Keyboard, Modal, Pressable, View } from "react-native";
+import { Text } from "./Text";
 
 interface ConfirmDialogProps {
   visible: boolean;

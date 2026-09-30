@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors, contributionColors } from "../../theme/colors";
 import { describeDay, type GridWeek } from "../../utils/contributionHelpers";
+import { Text } from "../ui/Text";
 
 const WEEKDAY_HEADERS = ["M", "T", "W", "T", "F", "S", "S"];
 

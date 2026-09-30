@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../../src/components/layout/ModalHeader";
 import { TaskForm } from "../../src/components/tasks/TaskForm";
 import { ConfirmDialog } from "../../src/components/ui/ConfirmDialog";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
 

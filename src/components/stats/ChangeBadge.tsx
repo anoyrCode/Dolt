@@ -1,5 +1,5 @@
-import { Text } from "react-native";
 import type { Change } from "../../utils/statsHelpers";
+import { Text } from "../ui/Text";
 
 export function ChangeBadge({ change, testID }: { change: Change; testID?: string }) {
   if (change.kind === "none") return null;

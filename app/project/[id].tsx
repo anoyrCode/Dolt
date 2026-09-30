@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../../src/components/layout/ModalHeader";
@@ -7,6 +7,7 @@ import { ProjectForm } from "../../src/components/projects/ProjectForm";
 import { ConfirmDialog } from "../../src/components/ui/ConfirmDialog";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { OptionList } from "../../src/components/ui/OptionList";
+import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
 import { getProjectIcon } from "../../src/theme/projectCatalog";

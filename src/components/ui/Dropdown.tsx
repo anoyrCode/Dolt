@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { ChevronDown } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { OptionList, type ListOption } from "./OptionList";
 import { Sheet } from "./Sheet";
+import { Text } from "./Text";
 
 export type DropdownOption = ListOption;
 

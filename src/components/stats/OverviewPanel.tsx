@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { buildRecentWeeks, summarizeCells, type DailyCounts } from "../../utils/contributionHelpers";
 import { periodStat, projectBreakdown } from "../../utils/statsHelpers";
+import { Text } from "../ui/Text";
 import { CellCaption } from "./CellCaption";
 import { ContributionGrid, ContributionLegend } from "./ContributionGrid";
 import { ProjectBars } from "./ProjectBars";

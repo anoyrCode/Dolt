@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Check } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import type { IconComponent } from "../../theme/projectCatalog";
+import { Text } from "./Text";
 
 export interface ListOption {
   value: string;

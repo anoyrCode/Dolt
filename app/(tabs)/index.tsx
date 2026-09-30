@@ -1,10 +1,11 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TaskList } from "../../src/components/tasks/TaskList";
 import { UpcomingList } from "../../src/components/tasks/UpcomingList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useNow } from "../../src/hooks/useNow";
 import { useTasks } from "../../src/hooks/useTasks";

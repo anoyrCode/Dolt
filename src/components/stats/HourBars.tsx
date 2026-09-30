@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors } from "../../theme/colors";
 import { countLabel } from "../../utils/contributionHelpers";
+import { Text } from "../ui/Text";
 
 const AXIS_LABELS = ["00", "06", "12", "18"];
 

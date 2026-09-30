@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { DailyCounts } from "../../utils/contributionHelpers";
 import { formatMonthDay } from "../../utils/dateHelpers";
 import { computeStreaks, recentDays, type StreakRun } from "../../utils/streakHelpers";
+import { Text } from "../ui/Text";
 import { StatsCard } from "./StatsCard";
 import { StreakStrip } from "./StreakStrip";
 

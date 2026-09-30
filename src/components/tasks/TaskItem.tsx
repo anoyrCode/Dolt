@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
@@ -7,6 +7,7 @@ import { getDueLabel, toTimeKey } from "../../utils/dateHelpers";
 import { getPriorityLabel } from "../../utils/priorityHelpers";
 import { Badge } from "../ui/Badge";
 import { Checkbox } from "../ui/Checkbox";
+import { Text } from "../ui/Text";
 
 interface TaskItemProps {
   task: Task;

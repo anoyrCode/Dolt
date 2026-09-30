@@ -20,5 +20,8 @@ module.exports = {
       },
     },
   },
+  // Weight comes from the app Text component, which picks the matching Inter
+  // file (§19); Tailwind's fontWeight would make Android synthesize bold.
+  corePlugins: { fontWeight: false },
   plugins: [],
 };

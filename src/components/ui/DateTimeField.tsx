@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Keyboard, Platform, Pressable, Text, View } from "react-native";
+import { Keyboard, Platform, Pressable, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useColorScheme } from "nativewind";
 import { Calendar, Clock, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { dateFromKeys, formatDateKey, toDateKey, toTimeKey } from "../../utils/dateHelpers";
+import { Text } from "./Text";
 
 interface DateTimeFieldProps {
   mode: "date" | "time";

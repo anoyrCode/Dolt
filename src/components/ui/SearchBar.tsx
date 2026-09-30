@@ -2,6 +2,7 @@ import { Pressable, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Search, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { useFontStyle } from "../../theme/fonts";
 
 interface SearchBarProps {
   value: string;
@@ -13,6 +14,7 @@ interface SearchBarProps {
 export function SearchBar({ value, onChangeText, placeholder = "Search tasks...", testID = "search" }: SearchBarProps) {
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
+  const fontStyle = useFontStyle();
   return (
     <View className="min-h-11 flex-row items-center gap-2 rounded-sm border border-border bg-surface pl-3 dark:border-border-dark dark:bg-surface-dark">
       <Search size={16} color={palette.textSecondary} />
@@ -26,6 +28,7 @@ export function SearchBar({ value, onChangeText, placeholder = "Search tasks..."
         autoCorrect={false}
         autoCapitalize="none"
         className="flex-1 py-2 text-base text-text-primary dark:text-text-primary-dark"
+        style={fontStyle}
         testID={testID}
       />
       {value ? (

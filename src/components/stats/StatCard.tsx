@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { describeChange, type PeriodStat, type StatPeriod } from "../../utils/statsHelpers";
+import { Text } from "../ui/Text";
 import { ChangeBadge } from "./ChangeBadge";
 
 interface StatCardProps {

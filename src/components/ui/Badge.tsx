@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { IconComponent } from "../../theme/projectCatalog";
+import { Text } from "./Text";
 
 interface BadgeProps {
   label: string;

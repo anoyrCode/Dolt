@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
@@ -18,6 +18,7 @@ import {
 import { Chip } from "../ui/Chip";
 import { OptionList } from "../ui/OptionList";
 import { Sheet } from "../ui/Sheet";
+import { Text } from "../ui/Text";
 
 type OpenSheet = "priority" | "project" | "deadline" | "sort" | null;
 

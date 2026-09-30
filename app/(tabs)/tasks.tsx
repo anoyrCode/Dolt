@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TaskFilterBar } from "../../src/components/tasks/TaskFilterBar";
@@ -8,6 +8,7 @@ import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SearchBar } from "../../src/components/ui/SearchBar";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { Text } from "../../src/components/ui/Text";
 import { useNow } from "../../src/hooks/useNow";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";

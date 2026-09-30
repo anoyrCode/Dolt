@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import type { Task } from "../../types/task";
 import {
   buildMonthCalendar,
@@ -14,6 +14,7 @@ import {
 import { formatMonthDay } from "../../utils/dateHelpers";
 import { allTimeSummary, countInCurrentPeriod, monthSummary, type BestDay } from "../../utils/statsHelpers";
 import { SegmentedControl } from "../ui/SegmentedControl";
+import { Text } from "../ui/Text";
 import { CellCaption } from "./CellCaption";
 import { ContributionGrid, ContributionLegend, GRID_COLUMN_PITCH, GRID_LEADING_INSET } from "./ContributionGrid";
 import { HourBars } from "./HourBars";

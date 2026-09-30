@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { Text } from "../ui/Text";
 import type { AppShellProps, NavItem } from "./types";
 
 export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd, insets }: AppShellProps) {

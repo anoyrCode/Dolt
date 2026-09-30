@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
@@ -7,6 +7,7 @@ import { Plus } from "lucide-react-native";
 import { ProjectIcon } from "../../src/components/projects/ProjectIcon";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { Text } from "../../src/components/ui/Text";
 import { useAppTheme, type ThemeOverride } from "../../src/hooks/useAppTheme";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";

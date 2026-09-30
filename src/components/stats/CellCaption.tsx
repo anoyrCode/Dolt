@@ -1,5 +1,5 @@
-import { Text } from "react-native";
 import { describeDay } from "../../utils/contributionHelpers";
+import { Text } from "../ui/Text";
 
 export function CellCaption({ dateKey, count }: { dateKey: string | null; count: number }) {
   return (

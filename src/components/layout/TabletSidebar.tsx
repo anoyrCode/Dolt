@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { Text } from "../ui/Text";
 import type { AppShellProps, NavItem, SidebarProject } from "./types";
 
 export function TabletSidebar({

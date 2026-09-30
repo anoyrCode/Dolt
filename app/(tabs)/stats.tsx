@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { InsightsPanel, type InsightPeriod } from "../../src/components/stats/InsightsPanel";
 import { OverviewPanel } from "../../src/components/stats/OverviewPanel";
 import { StreaksPanel } from "../../src/components/stats/StreaksPanel";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { Text } from "../../src/components/ui/Text";
 import { useContributionData } from "../../src/hooks/useContributionData";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";

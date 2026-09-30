@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { Text } from "../ui/Text";
 
 export function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   const { colorScheme } = useColorScheme();
