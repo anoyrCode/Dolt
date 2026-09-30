@@ -135,4 +135,10 @@ describe("TaskItem", () => {
     expect(screen.getByText("Completed · Sep 28")).toBeTruthy();
     expect(screen.getByTestId("task-open-t1").props.accessibilityLabel).toContain("Completed · Sep 28");
   });
+
+  it("marks the row selected when it is open in the tablet pane", async () => {
+    await render(<TaskItem task={buildTask()} project={project} onToggle={jest.fn()} onPress={jest.fn()} selected />);
+    expect(screen.getByTestId("task-open-t1").props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId("task-item-t1").props.className).toContain("bg-accent/10");
+  });
 });

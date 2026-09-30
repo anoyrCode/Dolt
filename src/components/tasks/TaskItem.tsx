@@ -17,9 +17,11 @@ interface TaskItemProps {
   onToggle: (id: string) => void;
   onPress: (id: string) => void;
   now?: Date;
+  // Open in the wide-tablet editor pane (§12).
+  selected?: boolean;
 }
 
-export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProps) {
+export function TaskItem({ task, project, onToggle, onPress, now, selected = false }: TaskItemProps) {
   const dueLabel = getDueLabel(task.dueDate, task.dueTime, now);
   const overdue = !task.completed && dueLabel === "Overdue";
   const dueText = dueLabel ? `${dueLabel}${task.dueTime ? ` · ${task.dueTime}` : ""}` : null;
@@ -41,7 +43,9 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
 
   return (
     <View
-      className="flex-row items-start gap-3 border-b border-border py-3 dark:border-border-dark"
+      className={`flex-row items-start gap-3 border-b border-border py-3 dark:border-border-dark ${
+        selected ? "bg-accent/10 dark:bg-accent-dark/20" : ""
+      }`}
       testID={`task-item-${task.id}`}
     >
       <View className="-ml-2.5 -mt-2.5">
@@ -56,6 +60,7 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint="Opens the editor"
+        accessibilityState={{ selected }}
         onPress={() => onPress(task.id)}
         className="min-h-11 flex-1"
         testID={`task-open-${task.id}`}

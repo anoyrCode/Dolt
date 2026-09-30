@@ -12,9 +12,11 @@ interface TaskListProps {
   emptyState: ReactNode;
   now?: Date;
   footer?: ReactElement;
+  // The task open in the wide-tablet editor pane, highlighted in the list (§12).
+  selectedId?: string | null;
 }
 
-export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now, footer }: TaskListProps) {
+export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now, footer, selectedId }: TaskListProps) {
   const projectsById = new Map(projects.map((project) => [project.id, project]));
 
   return (
@@ -28,6 +30,7 @@ export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, n
           onToggle={onToggle}
           onPress={onPressTask}
           now={now}
+          selected={item.id === selectedId}
         />
       )}
       // The empty state stays inside the list so a tall footer (Today's Upcoming block) can still scroll.
