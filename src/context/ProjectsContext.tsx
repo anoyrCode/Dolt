@@ -1,26 +1,79 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type { Project } from "../types/project";
-import { getAllProjects } from "../storage/projectStorage";
+import { getAllProjects, saveAllProjects } from "../storage/projectStorage";
+
+export type NewProjectInput = Pick<Project, "name" | "icon" | "color">;
+export type ProjectChanges = Partial<NewProjectInput>;
+
+type Action =
+  | { type: "LOAD"; projects: Project[] }
+  | { type: "ADD"; project: Project }
+  | { type: "UPDATE"; id: string; changes: ProjectChanges }
+  | { type: "DELETE"; id: string };
+
+// Enforced at runtime too, as in TasksContext: a whole draft object passed as
+// `changes` must never be able to overwrite a project's id.
+function pickEditable(changes: ProjectChanges): ProjectChanges {
+  const picked: ProjectChanges = {};
+  if (changes.name !== undefined) picked.name = changes.name;
+  if (changes.icon !== undefined) picked.icon = changes.icon;
+  if (changes.color !== undefined) picked.color = changes.color;
+  return picked;
+}
+
+function reducer(state: Project[], action: Action): Project[] {
+  switch (action.type) {
+    case "LOAD":
+      return action.projects;
+    case "ADD":
+      return [...state, action.project];
+    case "UPDATE":
+      return state.map((project) =>
+        project.id === action.id ? { ...project, ...pickEditable(action.changes) } : project
+      );
+    case "DELETE":
+      // Every task needs a project, so the last one always stays (§3.7).
+      if (state.length <= 1) return state;
+      return state.filter((project) => project.id !== action.id);
+    default:
+      return state;
+  }
+}
+
+let idCounter = 0;
+
+function createProjectId(): string {
+  idCounter += 1;
+  return `project-${Date.now().toString(36)}-${idCounter.toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+}
 
 export interface ProjectsContextValue {
   projects: Project[];
   isLoaded: boolean;
   loadError: Error | null;
+  addProject: (input: NewProjectInput) => Project;
+  updateProject: (id: string, changes: ProjectChanges) => void;
+  deleteProject: (id: string) => void;
 }
 
 export const ProjectsContext = createContext<ProjectsContextValue | null>(null);
 
 export function ProjectsProvider({ children }: { children: ReactNode }) {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, dispatch] = useReducer(reducer, []);
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
+  const loadedProjectsRef = useRef<Project[] | null>(null);
+  const writeQueueRef = useRef(Promise.resolve());
 
   useEffect(() => {
     let cancelled = false;
     getAllProjects()
       .then((loaded) => {
         if (cancelled) return;
-        setProjects(loaded);
+        loadedProjectsRef.current = loaded;
+        dispatch({ type: "LOAD", projects: loaded });
         setIsLoaded(true);
       })
       .catch((error: unknown) => {
@@ -32,8 +85,28 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    // Same rules as TasksContext: never write back what was just loaded, and
+    // keep writes in order without letting one failure block the rest.
+    if (!isLoaded || projects === loadedProjectsRef.current) return;
+    writeQueueRef.current = writeQueueRef.current
+      .then(() => saveAllProjects(projects))
+      .catch(() => {});
+  }, [projects, isLoaded]);
+
+  const addProject = useCallback((input: NewProjectInput): Project => {
+    const project: Project = { id: createProjectId(), name: input.name, icon: input.icon, color: input.color };
+    dispatch({ type: "ADD", project });
+    return project;
+  }, []);
+  const updateProject = useCallback(
+    (id: string, changes: ProjectChanges) => dispatch({ type: "UPDATE", id, changes }),
+    []
+  );
+  const deleteProject = useCallback((id: string) => dispatch({ type: "DELETE", id }), []);
+
   return (
-    <ProjectsContext.Provider value={{ projects, isLoaded, loadError }}>
+    <ProjectsContext.Provider value={{ projects, isLoaded, loadError, addProject, updateProject, deleteProject }}>
       {children}
     </ProjectsContext.Provider>
   );

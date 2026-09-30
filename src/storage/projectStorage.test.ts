@@ -33,4 +33,10 @@ describe("projectStorage", () => {
     await AsyncStorage.setItem("projects", "not valid json{{{");
     expect(await getAllProjects()).toEqual(defaultProjects);
   });
+
+  it("keeps a copy of a corrupted value before falling back to the seed", async () => {
+    await AsyncStorage.setItem("projects", "not valid json{{{");
+    await getAllProjects();
+    expect(await AsyncStorage.getItem("projects.corrupt-backup")).toBe("not valid json{{{");
+  });
 });

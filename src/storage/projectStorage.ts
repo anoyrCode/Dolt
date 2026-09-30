@@ -3,6 +3,7 @@ import type { Project } from "../types/project";
 import { defaultProjects } from "../data/seedData";
 
 const STORAGE_KEY = "projects";
+const CORRUPT_BACKUP_KEY = "projects.corrupt-backup";
 
 export async function getAllProjects(): Promise<Project[]> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
@@ -13,6 +14,9 @@ export async function getAllProjects(): Promise<Project[]> {
   try {
     return JSON.parse(raw) as Project[];
   } catch {
+    // Projects can be edited now, so the next save would overwrite the
+    // unreadable value — keep a copy first, as taskStorage does.
+    await AsyncStorage.setItem(CORRUPT_BACKUP_KEY, raw);
     return defaultProjects;
   }
 }
