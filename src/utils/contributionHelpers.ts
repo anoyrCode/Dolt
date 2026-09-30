@@ -167,9 +167,15 @@ export function summarizeCells(weeks: GridWeek[]): { total: number; activeDays: 
 
 // Where the year grid should start scrolled so the current week sits near the
 // right edge (one spare column), clamped to the grid's scrollable width.
-export function yearScrollOffset(weeks: GridWeek[], columnPitch: number, viewportWidth: number): number {
+// `leadingInset` is the weekday-label column drawn before the first week.
+export function yearScrollOffset(
+  weeks: GridWeek[],
+  columnPitch: number,
+  viewportWidth: number,
+  leadingInset = 0
+): number {
   const currentWeek = weeks.findIndex((week) => week.some((cell) => cell?.isToday));
   if (currentWeek === -1) return 0;
-  const maxOffset = Math.max(0, weeks.length * columnPitch - viewportWidth);
-  return Math.min(maxOffset, Math.max(0, (currentWeek + 2) * columnPitch - viewportWidth));
+  const maxOffset = Math.max(0, leadingInset + weeks.length * columnPitch - viewportWidth);
+  return Math.min(maxOffset, Math.max(0, leadingInset + (currentWeek + 2) * columnPitch - viewportWidth));
 }

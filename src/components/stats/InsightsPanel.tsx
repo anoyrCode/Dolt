@@ -15,7 +15,7 @@ import { formatMonthDay } from "../../utils/dateHelpers";
 import { allTimeSummary, countInCurrentPeriod, monthSummary, type BestDay } from "../../utils/statsHelpers";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { CellCaption } from "./CellCaption";
-import { ContributionGrid, ContributionLegend, GRID_COLUMN_PITCH } from "./ContributionGrid";
+import { ContributionGrid, ContributionLegend, GRID_COLUMN_PITCH, GRID_LEADING_INSET } from "./ContributionGrid";
 import { HourBars } from "./HourBars";
 import { MonthCalendar } from "./MonthCalendar";
 import { StatsCard } from "./StatsCard";
@@ -153,7 +153,10 @@ function YearSection({ counts, now, selectedKey, selectedCount, onSelect }: Sect
     // Open at the current week — only on first layout, so the grid doesn't jump
     // back every minute while the user is scrolling through the year.
     if (viewportWidth > 0) {
-      scrollRef.current?.scrollTo({ x: yearScrollOffset(weeks, GRID_COLUMN_PITCH, viewportWidth), animated: false });
+      scrollRef.current?.scrollTo({
+        x: yearScrollOffset(weeks, GRID_COLUMN_PITCH, viewportWidth, GRID_LEADING_INSET),
+        animated: false,
+      });
     }
   }, [viewportWidth]);
 

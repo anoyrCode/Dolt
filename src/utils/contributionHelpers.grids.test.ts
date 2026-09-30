@@ -132,3 +132,13 @@ describe("yearScrollOffset", () => {
     expect(yearScrollOffset(buildYearWeeks(counts, 2025, now), 16, 320)).toBe(0);
   });
 });
+
+describe("yearScrollOffset with the weekday-label column", () => {
+  it("counts the label column in front of the weeks, so the last week of the year is still in view", () => {
+    const weeks = buildYearWeeks(counts, 2026, new Date(2026, 11, 29));
+    const offset = yearScrollOffset(weeks, 17, 302, 20);
+    const lastColumnEnd = 20 + 53 * 17 - 3;
+    expect(offset + 302).toBeGreaterThanOrEqual(lastColumnEnd);
+    expect(offset).toBe(20 + 53 * 17 - 302);
+  });
+});

@@ -1,13 +1,18 @@
+import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors, contributionColors } from "../../theme/colors";
-import { describeDay, type GridCell, type GridWeek } from "../../utils/contributionHelpers";
+import { describeDay, type GridWeek } from "../../utils/contributionHelpers";
 
 // Dense data grid: squares are smaller than the 44pt touch target on purpose;
 // each is still a labelled button and the chosen day is spelled out below it.
 const CELL_SIZE = 14;
 const CELL_GAP = 3;
 export const GRID_COLUMN_PITCH = CELL_SIZE + CELL_GAP;
+// Fixed pixel sizes (not rem classes) so scrolling math can rely on them.
+const ROW_LABEL_WIDTH = 16;
+const ROW_LABEL_GAP = 4;
+export const GRID_LEADING_INSET = ROW_LABEL_WIDTH + ROW_LABEL_GAP;
 const ROW_LABELS = ["M", "", "W", "", "F", "", ""];
 
 interface ContributionGridProps {
@@ -27,7 +32,7 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
   return (
     <View testID={testID}>
       {monthLabels ? (
-        <View className="ml-5 h-4" style={{ width: weeks.length * GRID_COLUMN_PITCH }}>
+        <View className="h-4" style={{ marginLeft: GRID_LEADING_INSET, width: weeks.length * GRID_COLUMN_PITCH }}>
           {monthLabels.map(({ weekIndex, label }) => (
             <Text
               key={label}
@@ -40,7 +45,7 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
         </View>
       ) : null}
       <View className="flex-row">
-        <View className="mr-1 w-4" style={{ gap: CELL_GAP }}>
+        <View style={{ width: ROW_LABEL_WIDTH, marginRight: ROW_LABEL_GAP, gap: CELL_GAP }}>
           {ROW_LABELS.map((label, index) => (
             <Text
               key={index}
@@ -58,7 +63,9 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
                 cell ? (
                   <GridSquare
                     key={cell.dateKey}
-                    cell={cell}
+                    dateKey={cell.dateKey}
+                    count={cell.count}
+                    isFuture={cell.isFuture}
                     color={shades[cell.level]}
                     outline={outline}
                     selected={cell.dateKey === selectedKey}
@@ -78,7 +85,9 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
 }
 
 interface GridSquareProps {
-  cell: GridCell;
+  dateKey: string;
+  count: number;
+  isFuture: boolean;
   color: string;
   outline: string;
   selected: boolean;
@@ -86,21 +95,32 @@ interface GridSquareProps {
   testID: string;
 }
 
-function GridSquare({ cell, color, outline, selected, onSelect, testID }: GridSquareProps) {
+// Memoized on plain values: a year grid has ~370 squares, and a tap or the
+// minute clock tick should only redraw the squares whose data changed.
+const GridSquare = memo(function GridSquare({
+  dateKey,
+  count,
+  isFuture,
+  color,
+  outline,
+  selected,
+  onSelect,
+  testID,
+}: GridSquareProps) {
   const style = { width: CELL_SIZE, height: CELL_SIZE, borderRadius: 3, backgroundColor: color };
   // Days that haven't happened yet are drawn but can't be picked.
-  if (cell.isFuture) return <View style={style} testID={testID} />;
+  if (isFuture) return <View style={style} testID={testID} />;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={describeDay(cell.dateKey, cell.count, ", ")}
+      accessibilityLabel={describeDay(dateKey, count, ", ")}
       accessibilityState={{ selected }}
-      onPress={() => onSelect(cell.dateKey)}
+      onPress={() => onSelect(dateKey)}
       style={selected ? [style, { borderWidth: 2, borderColor: outline }] : style}
       testID={testID}
     />
   );
-}
+});
 
 export function ContributionLegend() {
   const { colorScheme } = useColorScheme();
