@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import { Keyboard, Modal, Pressable, Text, View } from "react-native";
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -24,6 +24,11 @@ export function ConfirmDialog({
   onCancel,
   children,
 }: ConfirmDialogProps) {
+  useEffect(() => {
+    // On iOS the keyboard sits above RN modals and would cover the dialog's buttons.
+    if (visible) Keyboard.dismiss();
+  }, [visible]);
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View className="flex-1 items-center justify-center bg-black/40 px-6">

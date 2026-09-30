@@ -1,4 +1,4 @@
-import { Text } from "react-native";
+import { Keyboard, Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -44,5 +44,19 @@ describe("ConfirmDialog", () => {
   it("shows extra content between the message and the buttons", async () => {
     await renderDialog({ children: <Text>Pick a project</Text> });
     expect(screen.getByText("Pick a project")).toBeTruthy();
+  });
+
+  it("closes the keyboard when it opens, so on iOS the dialog isn't hidden behind it", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    try {
+      const props = await renderDialog({ visible: false });
+      expect(dismiss).not.toHaveBeenCalled();
+
+      await screen.rerender(<ConfirmDialog {...props} visible />);
+
+      expect(dismiss).toHaveBeenCalled();
+    } finally {
+      dismiss.mockRestore();
+    }
   });
 });
