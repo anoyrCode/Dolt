@@ -15,6 +15,8 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="task/[id]" options={{ presentation: "modal" }} />
             <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
+            <Stack.Screen name="project/new" options={{ presentation: "modal" }} />
+            <Stack.Screen name="project/[id]" options={{ presentation: "modal" }} />
           </Stack>
         </TasksProvider>
       </ProjectsProvider>
