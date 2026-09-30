@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import { colors } from "../../theme/colors";
 import { useFontStyle } from "../../theme/fonts";
 import { PROJECT_NAME_MAX_LENGTH, validateProjectName } from "../../utils/projectRules";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 import { ColorPicker } from "./ColorPicker";
 import { IconPicker } from "./IconPicker";
 import { ProjectIcon } from "./ProjectIcon";
@@ -116,7 +117,7 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
           </View>
         </View>
 
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel={submitLabel}
           disabled={unchanged}
@@ -125,7 +126,7 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
           testID="project-submit"
         >
           <Text className="text-base font-medium text-white">{submitLabel}</Text>
-        </Pressable>
+        </Touchable>
         {footer}
       </ScrollView>
     </KeyboardAvoidingView>

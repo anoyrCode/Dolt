@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Keyboard, Pressable, ScrollView, View } from "react-native";
+import { Keyboard, ScrollView, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
@@ -19,6 +19,7 @@ import { Chip } from "../ui/Chip";
 import { OptionList } from "../ui/OptionList";
 import { Sheet } from "../ui/Sheet";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 type OpenSheet = "priority" | "project" | "deadline" | "sort" | null;
 
@@ -96,7 +97,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
   const directions: SortDirection[] = DEFAULT_SORT_DIRECTION[query.sort.field] === "asc" ? ["asc", "desc"] : ["desc", "asc"];
 
   const doneButton = (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel="Done"
       onPress={close}
@@ -104,7 +105,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
       testID="filter-sheet-done"
     >
       <Text className="text-base font-medium text-white">Done</Text>
-    </Pressable>
+    </Touchable>
   );
 
   return (
@@ -150,7 +151,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
           testID="filter-sort"
         />
         {countChipFilters(query) > 0 ? (
-          <Pressable
+          <Touchable
             accessibilityRole="button"
             accessibilityLabel="Clear filters"
             onPress={() => onChange(clearChipFilters(query))}
@@ -158,7 +159,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
             testID="filter-clear"
           >
             <Text className="text-sm font-medium text-accent dark:text-accent-dark">Clear</Text>
-          </Pressable>
+          </Touchable>
         ) : null}
       </ScrollView>
 

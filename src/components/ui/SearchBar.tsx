@@ -1,8 +1,9 @@
-import { Pressable, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Search, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { useFontStyle } from "../../theme/fonts";
+import { Touchable } from "./Touchable";
 
 interface SearchBarProps {
   value: string;
@@ -32,7 +33,7 @@ export function SearchBar({ value, onChangeText, placeholder = "Search tasks..."
         testID={testID}
       />
       {value ? (
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
           onPress={() => onChangeText("")}
@@ -40,7 +41,7 @@ export function SearchBar({ value, onChangeText, placeholder = "Search tasks..."
           testID={`${testID}-clear`}
         >
           <X size={16} color={palette.textSecondary} />
-        </Pressable>
+        </Touchable>
       ) : null}
     </View>
   );

@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
@@ -6,6 +6,7 @@ import { colors } from "../../theme/colors";
 import { formatDayHeading } from "../../utils/dateHelpers";
 import { groupByDueDate } from "../../utils/taskSelectors";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 interface UpcomingListProps {
   tasks: Task[];
@@ -37,7 +38,7 @@ export function UpcomingList({ tasks, projects, now, onPressTask }: UpcomingList
               const project = projectsById.get(task.projectId);
               const when = task.dueTime ? `${heading} at ${task.dueTime}` : heading;
               return (
-                <Pressable
+                <Touchable
                   key={task.id}
                   accessibilityRole="button"
                   accessibilityLabel={[task.title, when, project?.name].filter(Boolean).join(", ")}
@@ -56,7 +57,7 @@ export function UpcomingList({ tasks, projects, now, onPressTask }: UpcomingList
                   <Text numberOfLines={1} className="flex-1 text-sm text-text-primary dark:text-text-primary-dark">
                     {task.title}
                   </Text>
-                </Pressable>
+                </Touchable>
               );
             })}
           </View>

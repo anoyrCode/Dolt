@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Keyboard, Pressable, View } from "react-native";
+import { Keyboard, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { ChevronDown } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { OptionList, type ListOption } from "./OptionList";
 import { Sheet } from "./Sheet";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 export type DropdownOption = ListOption;
 
@@ -26,7 +27,7 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
 
   return (
     <>
-      <Pressable
+      <Touchable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected?.label ?? "None"}`}
         onPress={() => {
@@ -46,7 +47,7 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
           {selected?.label ?? "None"}
         </Text>
         <ChevronDown size={16} color={palette.textSecondary} />
-      </Pressable>
+      </Touchable>
       <Sheet visible={open} title={label} onClose={() => setOpen(false)} testID={`${testID}-sheet`}>
         <OptionList
           mode="single"

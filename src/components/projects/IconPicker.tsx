@@ -1,5 +1,6 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { PROJECT_ICONS } from "../../theme/projectCatalog";
+import { Touchable } from "../ui/Touchable";
 
 interface IconPickerProps {
   value: string;
@@ -14,7 +15,7 @@ export function IconPicker({ value, color, onChange, testID = "icon-option" }: I
       {PROJECT_ICONS.map(({ name, label, Icon }) => {
         const selected = name === value;
         return (
-          <Pressable
+          <Touchable
             key={name}
             accessibilityRole="radio"
             accessibilityLabel={label}
@@ -26,7 +27,7 @@ export function IconPicker({ value, color, onChange, testID = "icon-option" }: I
             testID={`${testID}-${name}`}
           >
             <Icon size={20} color={color} testID={`${testID}-${name}-icon`} />
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

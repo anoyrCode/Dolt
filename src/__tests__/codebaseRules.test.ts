@@ -35,4 +35,8 @@ describe("codebase rules", () => {
   it("renders all text through the app's Text component (Inter, §19)", () => {
     expect(filesImporting("Text", join("components", "ui", "Text.tsx"))).toEqual([]);
   });
+
+  it("uses Touchable for every pressable control (§32)", () => {
+    expect(filesImporting("Pressable", join("components", "ui", "Touchable.tsx"))).toEqual([]);
+  });
 });

@@ -1,5 +1,6 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Check } from "lucide-react-native";
+import { Touchable } from "./Touchable";
 
 interface CheckboxProps {
   checked: boolean;
@@ -10,7 +11,7 @@ interface CheckboxProps {
 
 export function Checkbox({ checked, onChange, accessibilityLabel, testID }: CheckboxProps) {
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
@@ -30,6 +31,6 @@ export function Checkbox({ checked, onChange, accessibilityLabel, testID }: Chec
           {checked ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
         </View>
       </View>
-    </Pressable>
+    </Touchable>
   );
 }

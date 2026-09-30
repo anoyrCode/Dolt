@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 import type { AppShellProps, NavItem, SidebarProject } from "./types";
 
 export function TabletSidebar({
@@ -20,7 +21,7 @@ export function TabletSidebar({
       style={{ paddingTop: insets.top }}
       testID="tablet-sidebar"
     >
-      <Pressable
+      <Touchable
         accessibilityRole="button"
         accessibilityLabel="Quick add task"
         onPress={onQuickAdd}
@@ -29,7 +30,7 @@ export function TabletSidebar({
       >
         <Plus color="#FFFFFF" size={18} />
         <Text className="font-medium text-white">Add task</Text>
-      </Pressable>
+      </Touchable>
       <ScrollView>
         {items.map((item) => (
           <SidebarButton key={item.key} item={item} active={item.key === activeKey} onPress={() => onNavigate(item.key)} />
@@ -57,7 +58,7 @@ function SidebarButton({ item, active, onPress }: { item: NavItem; active: boole
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={item.label}
       onPress={onPress}
@@ -74,7 +75,7 @@ function SidebarButton({ item, active, onPress }: { item: NavItem; active: boole
       >
         {item.label}
       </Text>
-    </Pressable>
+    </Touchable>
   );
 }
 
@@ -82,7 +83,7 @@ function SidebarProjectButton({ project, onPress }: { project: SidebarProject; o
   const Icon = project.icon;
   const countText = `${project.openCount} open ${project.openCount === 1 ? "task" : "tasks"}`;
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={`${project.name}, ${countText}`}
       accessibilityHint="Shows this project's tasks"
@@ -95,6 +96,6 @@ function SidebarProjectButton({ project, onPress }: { project: SidebarProject; o
         {project.name}
       </Text>
       <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{project.openCount}</Text>
-    </Pressable>
+    </Touchable>
   );
 }

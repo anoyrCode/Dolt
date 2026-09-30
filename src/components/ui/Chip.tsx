@@ -1,8 +1,9 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { ChevronDown, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 interface ChipProps {
   label: string;
@@ -33,7 +34,7 @@ export function Chip({
         active ? "border-accent bg-accent/10 dark:border-accent-dark" : "border-border dark:border-border-dark"
       }`}
     >
-      <Pressable
+      <Touchable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ selected: active }}
@@ -51,9 +52,9 @@ export function Chip({
           {label}
         </Text>
         {showClear ? null : <ChevronDown size={14} color={palette.textSecondary} />}
-      </Pressable>
+      </Touchable>
       {showClear ? (
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel={clearAccessibilityLabel ?? `Clear ${label}`}
           onPress={onClear}
@@ -61,7 +62,7 @@ export function Chip({
           testID={`${testID}-clear`}
         >
           <X size={14} color={palette.textPrimary} />
-        </Pressable>
+        </Touchable>
       ) : null}
     </View>
   );

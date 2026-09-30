@@ -1,6 +1,7 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Check } from "lucide-react-native";
 import { PROJECT_COLORS } from "../../theme/projectCatalog";
+import { Touchable } from "../ui/Touchable";
 
 interface ColorPickerProps {
   value: string;
@@ -15,7 +16,7 @@ export function ColorPicker({ value, onChange, testID = "color-option" }: ColorP
         const selected = hex.toUpperCase() === value.toUpperCase();
         const id = `${testID}-${name.toLowerCase()}`;
         return (
-          <Pressable
+          <Touchable
             key={hex}
             accessibilityRole="radio"
             accessibilityLabel={name}
@@ -29,7 +30,7 @@ export function ColorPicker({ value, onChange, testID = "color-option" }: ColorP
             <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: hex }}>
               {selected ? <Check size={16} color="#FFFFFF" testID={`${id}-check`} /> : null}
             </View>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

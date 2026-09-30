@@ -1,5 +1,6 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 interface SegmentedControlProps<T extends string> {
   options: { value: T; label: string }[];
@@ -25,7 +26,7 @@ export function SegmentedControl<T extends string>({
       {options.map((option) => {
         const selected = option.value === value;
         return (
-          <Pressable
+          <Touchable
             key={option.value}
             accessibilityRole="tab"
             accessibilityLabel={option.label}
@@ -41,7 +42,7 @@ export function SegmentedControl<T extends string>({
             >
               {option.label}
             </Text>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

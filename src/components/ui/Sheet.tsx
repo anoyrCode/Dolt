@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 interface SheetProps {
   visible: boolean;
@@ -17,7 +18,7 @@ export function Sheet({ visible, title, onClose, children, footer, testID = "she
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-end">
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={onClose}

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Keyboard, Platform, Pressable, View } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useColorScheme } from "nativewind";
 import { Calendar, Clock, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { dateFromKeys, formatDateKey, toDateKey, toTimeKey } from "../../utils/dateHelpers";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 interface DateTimeFieldProps {
   mode: "date" | "time";
@@ -58,7 +59,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
     <View>
       <Text className="mb-1.5 text-sm font-medium text-text-primary dark:text-text-primary-dark">{label}</Text>
       <View className="flex-row items-center gap-1">
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${value ? displayText : "not set"}`}
           accessibilityState={{ disabled }}
@@ -79,9 +80,9 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
           >
             {displayText}
           </Text>
-        </Pressable>
+        </Touchable>
         {value && !disabled ? (
-          <Pressable
+          <Touchable
             accessibilityRole="button"
             accessibilityLabel={`Clear ${label.toLowerCase()}`}
             onPress={() => onChange(undefined)}
@@ -89,7 +90,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
             testID={`${testID}-clear`}
           >
             <X size={16} color={palette.textSecondary} />
-          </Pressable>
+          </Touchable>
         ) : null}
       </View>
       {open ? (
@@ -103,7 +104,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
             testID={`${testID}-picker`}
           />
           {Platform.OS === "ios" ? (
-            <Pressable
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel="Done"
               onPress={handleDone}
@@ -111,7 +112,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
               testID={`${testID}-done`}
             >
               <Text className="font-medium text-accent dark:text-accent-dark">Done</Text>
-            </Pressable>
+            </Touchable>
           ) : null}
         </View>
       ) : null}

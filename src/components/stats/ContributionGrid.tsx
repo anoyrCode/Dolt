@@ -1,9 +1,10 @@
 import { memo } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors, contributionColors } from "../../theme/colors";
 import { describeDay, type GridWeek } from "../../utils/contributionHelpers";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 // Dense data grid: squares are smaller than the 44pt touch target on purpose;
 // each is still a labelled button and the chosen day is spelled out below it.
@@ -112,7 +113,8 @@ const GridSquare = memo(function GridSquare({
   // Days that haven't happened yet are drawn but can't be picked.
   if (isFuture) return <View style={style} testID={testID} />;
   return (
-    <Pressable
+    <Touchable
+      compact
       accessibilityRole="button"
       accessibilityLabel={describeDay(dateKey, count, ", ")}
       accessibilityState={{ selected }}

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
-import { Keyboard, Modal, Pressable, View } from "react-native";
+import { Keyboard, Modal, View } from "react-native";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -38,7 +39,7 @@ export function ConfirmDialog({
           <Text className="mt-2 text-sm text-text-secondary dark:text-text-secondary-dark">{message}</Text>
           {children ? <View className="mt-3">{children}</View> : null}
           <View className="mt-5 flex-row justify-end gap-2">
-            <Pressable
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel={cancelLabel}
               onPress={onCancel}
@@ -46,8 +47,8 @@ export function ConfirmDialog({
               testID="confirm-dialog-cancel"
             >
               <Text className="font-medium text-text-primary dark:text-text-primary-dark">{cancelLabel}</Text>
-            </Pressable>
-            <Pressable
+            </Touchable>
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel={confirmLabel}
               onPress={onConfirm}
@@ -55,7 +56,7 @@ export function ConfirmDialog({
               testID="confirm-dialog-confirm"
             >
               <Text className="font-medium text-white">{confirmLabel}</Text>
-            </Pressable>
+            </Touchable>
           </View>
         </View>
       </View>

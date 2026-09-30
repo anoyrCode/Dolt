@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
@@ -8,6 +8,7 @@ import { getPriorityLabel } from "../../utils/priorityHelpers";
 import { Badge } from "../ui/Badge";
 import { Checkbox } from "../ui/Checkbox";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 interface TaskItemProps {
   task: Task;
@@ -44,7 +45,7 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
           testID={`task-checkbox-${task.id}`}
         />
       </View>
-      <Pressable
+      <Touchable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint="Opens the editor"
@@ -90,7 +91,7 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
             </>
           )}
         </View>
-      </Pressable>
+      </Touchable>
     </View>
   );
 }

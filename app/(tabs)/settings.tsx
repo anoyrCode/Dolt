@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
@@ -8,6 +8,7 @@ import { ProjectIcon } from "../../src/components/projects/ProjectIcon";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { Text } from "../../src/components/ui/Text";
+import { Touchable } from "../../src/components/ui/Touchable";
 import { useAppTheme, type ThemeOverride } from "../../src/hooks/useAppTheme";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
@@ -66,7 +67,7 @@ export default function SettingsScreen() {
                 const open = openCounts.get(project.id) ?? 0;
                 const countText = `${open} ${open === 1 ? "task" : "tasks"}`;
                 return (
-                  <Pressable
+                  <Touchable
                     key={project.id}
                     accessibilityRole="button"
                     accessibilityLabel={`${project.name}, ${countText}`}
@@ -82,11 +83,11 @@ export default function SettingsScreen() {
                       {project.name}
                     </Text>
                     <Text className="text-sm text-text-secondary dark:text-text-secondary-dark">{countText}</Text>
-                  </Pressable>
+                  </Touchable>
                 );
               })}
             </View>
-            <Pressable
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel="New project"
               onPress={() => router.push("/project/new")}
@@ -95,7 +96,7 @@ export default function SettingsScreen() {
             >
               <Plus size={16} color={palette.accent} />
               <Text className="text-base font-medium text-accent dark:text-accent-dark">New project</Text>
-            </Pressable>
+            </Touchable>
           </>
         ) : null}
       </ScrollView>

@@ -1,8 +1,9 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors, contributionColors } from "../../theme/colors";
 import { describeDay, type GridWeek } from "../../utils/contributionHelpers";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 const WEEKDAY_HEADERS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -52,8 +53,10 @@ export function MonthCalendar({ weeks, selectedKey, onSelect }: MonthCalendarPro
             }
             const selected = cell.dateKey === selectedKey;
             return (
-              <Pressable
+              <Touchable
                 key={cell.dateKey}
+                // Seven across must fit small phones; min-h-11 still gives 44pt height.
+                compact
                 accessibilityRole="button"
                 accessibilityLabel={describeDay(cell.dateKey, cell.count, ", ")}
                 accessibilityState={{ selected }}
@@ -63,7 +66,7 @@ export function MonthCalendar({ weeks, selectedKey, onSelect }: MonthCalendarPro
                 testID={`month-day-${cell.dateKey}`}
               >
                 {number}
-              </Pressable>
+              </Touchable>
             );
           })}
         </View>

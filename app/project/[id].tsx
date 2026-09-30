@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../../src/components/layout/ModalHeader";
@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../../src/components/ui/ConfirmDialog";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { OptionList } from "../../src/components/ui/OptionList";
 import { Text } from "../../src/components/ui/Text";
+import { Touchable } from "../../src/components/ui/Touchable";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
 import { getProjectIcon } from "../../src/theme/projectCatalog";
@@ -47,7 +48,7 @@ export default function EditProjectScreen() {
       return (
         <View className="items-center px-6 py-12">
           <Text className="text-base text-text-primary dark:text-text-primary-dark">Project not found</Text>
-          <Pressable
+          <Touchable
             accessibilityRole="button"
             accessibilityLabel="Go back"
             onPress={() => router.back()}
@@ -55,7 +56,7 @@ export default function EditProjectScreen() {
             testID="not-found-back"
           >
             <Text className="font-medium text-text-primary dark:text-text-primary-dark">Go back</Text>
-          </Pressable>
+          </Touchable>
         </View>
       );
     }
@@ -79,7 +80,7 @@ export default function EditProjectScreen() {
               You need at least one project.
             </Text>
           ) : (
-            <Pressable
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel="Delete project"
               onPress={() => setConfirmingDelete(true)}
@@ -87,7 +88,7 @@ export default function EditProjectScreen() {
               testID="project-delete"
             >
               <Text className="text-base font-medium text-red-600 dark:text-red-400">Delete Project</Text>
-            </Pressable>
+            </Touchable>
           )
         }
       />

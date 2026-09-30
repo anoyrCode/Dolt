@@ -1,9 +1,10 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Check } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import type { IconComponent } from "../../theme/projectCatalog";
 import { Text } from "./Text";
+import { Touchable } from "./Touchable";
 
 export interface ListOption {
   value: string;
@@ -29,7 +30,7 @@ export function OptionList({ options, selected, onSelect, mode, testID }: Option
         const isSelected = selected.includes(option.value);
         const Icon = option.icon;
         return (
-          <Pressable
+          <Touchable
             key={option.value}
             accessibilityRole={mode === "single" ? "radio" : "checkbox"}
             accessibilityLabel={option.label}
@@ -45,7 +46,7 @@ export function OptionList({ options, selected, onSelect, mode, testID }: Option
             ) : null}
             <Text className="flex-1 text-base text-text-primary dark:text-text-primary-dark">{option.label}</Text>
             {isSelected ? <Check size={18} color={palette.accent} /> : null}
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

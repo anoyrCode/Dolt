@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
@@ -10,6 +10,7 @@ import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
 import { Text } from "../ui/Text";
+import { Touchable } from "../ui/Touchable";
 
 export interface TaskFormValues {
   title: string;
@@ -151,7 +152,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
             {PRIORITY_CHOICES.map((choice) => {
               const selected = choice === priority;
               return (
-                <Pressable
+                <Touchable
                   key={choice}
                   accessibilityRole="radio"
                   accessibilityLabel={getPriorityLabel(choice)}
@@ -172,7 +173,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
                   >
                     {getPriorityLabel(choice)}
                   </Text>
-                </Pressable>
+                </Touchable>
               );
             })}
           </View>
@@ -194,7 +195,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
           />
         </View>
 
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel={submitLabel}
           onPress={handleSubmit}
@@ -202,7 +203,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
           testID="task-submit"
         >
           <Text className="text-base font-medium text-white">{submitLabel}</Text>
-        </Pressable>
+        </Touchable>
         {footer}
       </ScrollView>
     </KeyboardAvoidingView>
