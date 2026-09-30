@@ -1,6 +1,7 @@
 import "../global.css";
 import { Stack } from "expo-router";
 import { AppFontsGate } from "../src/components/AppFontsGate";
+import { ProjectIntegrity } from "../src/components/ProjectIntegrity";
 import { SaveErrorWatcher } from "../src/components/SaveErrorWatcher";
 import { ThemeProvider } from "../src/hooks/useAppTheme";
 import { ThemeSync } from "../src/components/ThemeSync";
@@ -26,6 +27,7 @@ export default function RootLayout() {
               </Stack>
               <ToastHost />
               <SaveErrorWatcher />
+              <ProjectIntegrity />
             </ToastProvider>
           </TasksProvider>
         </ProjectsProvider>

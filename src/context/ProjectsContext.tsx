@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type { Project } from "../types/project";
-import { getAllProjects, saveAllProjects } from "../storage/projectStorage";
+import { loadProjects, saveAllProjects } from "../storage/projectStorage";
 
 export type NewProjectInput = Pick<Project, "name" | "icon" | "color">;
 export type ProjectChanges = Partial<NewProjectInput>;
@@ -60,6 +60,8 @@ export interface ProjectsContextValue {
   failedSaves: number;
   // Queues a write of the current list, for the error toast's "Try again".
   retrySave: () => void;
+  // The stored list was unreadable and the defaults replaced it this session (§34).
+  recoveredFromCorruption: boolean;
 }
 
 export const ProjectsContext = createContext<ProjectsContextValue | null>(null);
@@ -68,16 +70,18 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const [projects, dispatch] = useReducer(reducer, []);
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
+  const [recoveredFromCorruption, setRecoveredFromCorruption] = useState(false);
   const loadedProjectsRef = useRef<Project[] | null>(null);
   const writeQueueRef = useRef(Promise.resolve());
 
   useEffect(() => {
     let cancelled = false;
-    getAllProjects()
-      .then((loaded) => {
+    loadProjects()
+      .then(({ projects: loaded, recovered }) => {
         if (cancelled) return;
         loadedProjectsRef.current = loaded;
         dispatch({ type: "LOAD", projects: loaded });
+        setRecoveredFromCorruption(recovered);
         setIsLoaded(true);
       })
       .catch((error: unknown) => {
@@ -135,7 +139,17 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 
   return (
     <ProjectsContext.Provider
-      value={{ projects, isLoaded, loadError, addProject, updateProject, deleteProject, failedSaves, retrySave }}
+      value={{
+        projects,
+        isLoaded,
+        loadError,
+        addProject,
+        updateProject,
+        deleteProject,
+        failedSaves,
+        retrySave,
+        recoveredFromCorruption,
+      }}
     >
       {children}
     </ProjectsContext.Provider>

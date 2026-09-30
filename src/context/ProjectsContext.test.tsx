@@ -24,6 +24,12 @@ describe("ProjectsProvider", () => {
     await AsyncStorage.clear();
   });
 
+  it("tells whether the list was just recovered from corrupt data", async () => {
+    await AsyncStorage.setItem("projects", "not valid json{{{");
+    const { result } = await renderLoaded();
+    expect(result.current.recoveredFromCorruption).toBe(true);
+  });
+
   it("loads the seeded default projects on mount", async () => {
     const { result } = await renderHook(() => useProjects(), { wrapper: ProjectsProvider });
     await waitFor(() => expect(result.current.isLoaded).toBe(true));

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getAllProjects, saveAllProjects } from "./projectStorage";
+import { getAllProjects, loadProjects, saveAllProjects } from "./projectStorage";
 import { defaultProjects } from "../data/seedData";
 import type { Project } from "../types/project";
 
@@ -38,5 +38,11 @@ describe("projectStorage", () => {
     await AsyncStorage.setItem("projects", "not valid json{{{");
     await getAllProjects();
     expect(await AsyncStorage.getItem("projects.corrupt-backup")).toBe("not valid json{{{");
+  });
+
+  it("says when the list was rebuilt from the defaults after corruption", async () => {
+    expect((await loadProjects()).recovered).toBe(false);
+    await AsyncStorage.setItem("projects", "not valid json{{{");
+    expect(await loadProjects()).toEqual({ projects: defaultProjects, recovered: true });
   });
 });
