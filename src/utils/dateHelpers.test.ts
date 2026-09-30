@@ -1,12 +1,16 @@
 import {
+  addDays,
   dateFromKeys,
   daysFromToday,
   daysLeftInWeek,
   formatDateKey,
   formatDayHeading,
+  formatLongDate,
+  formatMonthDay,
   formatTodayHeading,
   getDueLabel,
   isOverdue,
+  startOfWeek,
   toDateKey,
   toTimeKey,
 } from "./dateHelpers";
@@ -138,5 +142,33 @@ describe("formatDayHeading", () => {
 
   it("formats later days as 'Weekday, D Mon'", () => {
     expect(formatDayHeading("2026-10-02", new Date(2026, 8, 28, 9, 0))).toBe("Fri, 2 Oct");
+  });
+});
+
+describe("addDays", () => {
+  it("moves by calendar days across month and year ends, landing on local midnight", () => {
+    const next = addDays(new Date(2026, 8, 30, 15, 45), 1);
+    expect([next.getFullYear(), next.getMonth(), next.getDate(), next.getHours()]).toEqual([2026, 9, 1, 0]);
+    expect(toDateKey(addDays(new Date(2026, 0, 1), -1))).toBe("2025-12-31");
+  });
+});
+
+describe("startOfWeek", () => {
+  it("returns the Monday of the date's week, since weeks start on Monday", () => {
+    expect(toDateKey(startOfWeek(new Date(2026, 8, 30, 14, 0)))).toBe("2026-09-28"); // Wednesday
+    expect(toDateKey(startOfWeek(new Date(2026, 9, 4)))).toBe("2026-09-28"); // Sunday
+    expect(toDateKey(startOfWeek(new Date(2026, 8, 28)))).toBe("2026-09-28"); // Monday
+  });
+});
+
+describe("formatLongDate", () => {
+  it("formats a date key as 'Month D, YYYY'", () => {
+    expect(formatLongDate("2026-09-28")).toBe("September 28, 2026");
+  });
+});
+
+describe("formatMonthDay", () => {
+  it("formats a date key as 'Mon D'", () => {
+    expect(formatMonthDay("2026-09-03")).toBe("Sep 3");
   });
 });

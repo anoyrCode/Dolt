@@ -96,3 +96,20 @@ export function formatDayHeading(dateKey: string, now: Date = new Date()): strin
   const month = date.toLocaleDateString("en-US", { month: "short" });
   return `${weekday}, ${date.getDate()} ${month}`;
 }
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+export function startOfWeek(date: Date): Date {
+  // Weeks start on Monday; getDay() is 0 on Sunday, so Sunday goes back 6 days.
+  return addDays(date, -((date.getDay() + 6) % 7));
+}
+
+export function formatLongDate(dateKey: string): string {
+  return parseDateOnly(dateKey).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+export function formatMonthDay(dateKey: string): string {
+  return parseDateOnly(dateKey).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
