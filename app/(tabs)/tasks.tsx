@@ -8,6 +8,7 @@ import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SearchBar } from "../../src/components/ui/SearchBar";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { TaskListSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { useNow } from "../../src/hooks/useNow";
 import { useProjects } from "../../src/hooks/useProjects";
@@ -33,7 +34,7 @@ export default function TasksScreen() {
   const router = useRouter();
   const { tasks, isLoaded, loadError } = useTasks();
   const { toggleTask } = useTaskActions();
-  const { projects, isLoaded: projectsLoaded } = useProjects();
+  const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
   const now = useNow();
   // Kept while switching tabs (tab screens stay mounted); reset on restart (§5).
   const [query, setQuery] = useState<TaskQuery>(DEFAULT_TASK_QUERY);
@@ -65,9 +66,9 @@ export default function TasksScreen() {
       </View>
       <TaskFilterBar query={effectiveQuery} projects={projects} onChange={setQuery} />
       <View className="flex-1">
-        {loadError ? (
+        {loadError || projectsError ? (
           <LoadErrorMessage />
-        ) : isLoaded ? (
+        ) : isLoaded && projectsLoaded ? (
           <TaskList
             tasks={visibleTasks}
             projects={projects}
@@ -92,7 +93,9 @@ export default function TasksScreen() {
               )
             }
           />
-        ) : null}
+        ) : (
+          <TaskListSkeleton />
+        )}
       </View>
     </SafeAreaView>
   );

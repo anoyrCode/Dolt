@@ -7,6 +7,7 @@ import { ProjectForm } from "../../src/components/projects/ProjectForm";
 import { ConfirmDialog } from "../../src/components/ui/ConfirmDialog";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { OptionList } from "../../src/components/ui/OptionList";
+import { FormSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
 import { useProjectActions } from "../../src/hooks/useProjectActions";
@@ -42,7 +43,7 @@ export default function EditProjectScreen() {
   function renderBody() {
     if (closing) return null;
     if (loadError) return <LoadErrorMessage />;
-    if (!projectsLoaded || !tasksLoaded) return null;
+    if (!projectsLoaded || !tasksLoaded) return <FormSkeleton />;
     if (!project) {
       return (
         <View className="items-center px-6 py-12">

@@ -6,6 +6,7 @@ import { ModalHeader } from "../../src/components/layout/ModalHeader";
 import { TaskForm } from "../../src/components/tasks/TaskForm";
 import { ConfirmDialog } from "../../src/components/ui/ConfirmDialog";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { FormSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
 import { useProjects } from "../../src/hooks/useProjects";
@@ -28,7 +29,7 @@ export default function TaskDetailScreen() {
   function renderBody() {
     if (closing) return null;
     if (loadError) return <LoadErrorMessage />;
-    if (!tasksLoaded || !projectsLoaded) return null;
+    if (!tasksLoaded || !projectsLoaded) return <FormSkeleton />;
     if (!task) {
       return (
         <View className="items-center px-6 py-12">

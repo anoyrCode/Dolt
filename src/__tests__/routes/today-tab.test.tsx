@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import TodayScreen from "../../../app/(tabs)/index";
@@ -52,6 +52,22 @@ describe("Today tab", () => {
         buildTask({ id: "f", title: "Someday" }),
       ])
     );
+  });
+
+  it("shows a skeleton instead of a blank screen while tasks take a while to load", async () => {
+    const getItem = AsyncStorage.getItem as jest.Mock;
+    const original = getItem.getMockImplementation()!;
+    getItem.mockImplementation((key: string) => (key === "tasks" ? new Promise(() => {}) : original(key)));
+    jest.useFakeTimers();
+    try {
+      await renderWithProviders(<TodayScreen />);
+      await act(async () => jest.advanceTimersByTime(200));
+      expect(screen.getByTestId("skeleton")).toBeTruthy();
+      expect(screen.queryByText("Nothing due today.")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+      getItem.mockImplementation(original);
+    }
   });
 
   it("marks the greeting as the screen's header", async () => {

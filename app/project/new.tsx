@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../../src/components/layout/ModalHeader";
 import { ProjectForm } from "../../src/components/projects/ProjectForm";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { FormSkeleton } from "../../src/components/ui/Skeleton";
 import { useProjectActions } from "../../src/hooks/useProjectActions";
 import { useProjects } from "../../src/hooks/useProjects";
 import { DEFAULT_PROJECT_ICON } from "../../src/theme/projectCatalog";
@@ -28,7 +29,9 @@ export default function NewProjectScreen() {
             router.back();
           }}
         />
-      ) : null}
+      ) : (
+        <FormSkeleton />
+      )}
     </SafeAreaView>
   );
 }

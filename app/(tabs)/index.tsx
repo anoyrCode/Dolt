@@ -5,6 +5,7 @@ import { TaskList } from "../../src/components/tasks/TaskList";
 import { UpcomingList } from "../../src/components/tasks/UpcomingList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { TaskListSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTaskActions } from "../../src/hooks/useTaskActions";
@@ -17,7 +18,7 @@ export default function TodayScreen() {
   const router = useRouter();
   const { tasks, isLoaded, loadError } = useTasks();
   const { toggleTask } = useTaskActions();
-  const { projects } = useProjects();
+  const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
   const now = useNow();
   const { dueToday, completedToday } = summarizeToday(tasks, now);
 
@@ -27,9 +28,9 @@ export default function TodayScreen() {
         {getGreeting(now)}
       </Text>
       <Text className="mt-1 text-base text-text-secondary dark:text-text-secondary-dark">{formatTodayHeading(now)}</Text>
-      {loadError ? (
+      {loadError || projectsError ? (
         <LoadErrorMessage />
-      ) : isLoaded ? (
+      ) : isLoaded && projectsLoaded ? (
         <>
           <Text className="mt-4 text-sm text-text-secondary dark:text-text-secondary-dark">
             {`${dueToday} ${dueToday === 1 ? "task" : "tasks"} today · ${completedToday} completed`}
@@ -63,7 +64,9 @@ export default function TodayScreen() {
             />
           </View>
         </>
-      ) : null}
+      ) : (
+        <TaskListSkeleton rows={3} />
+      )}
     </SafeAreaView>
   );
 }

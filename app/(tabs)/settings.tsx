@@ -7,6 +7,7 @@ import { Plus } from "lucide-react-native";
 import { ProjectIcon } from "../../src/components/projects/ProjectIcon";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { RowsSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
 import { useAppTheme, type ThemeOverride } from "../../src/hooks/useAppTheme";
@@ -36,7 +37,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { override, setOverride } = useAppTheme();
   const { projects, isLoaded, loadError } = useProjects();
-  const { tasks } = useTasks();
+  const { tasks, isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const openCounts = countOpenTasksByProject(tasks);
@@ -60,9 +61,9 @@ export default function SettingsScreen() {
         />
 
         <SectionHeader>Projects</SectionHeader>
-        {loadError ? (
+        {loadError || tasksError ? (
           <LoadErrorMessage />
-        ) : isLoaded ? (
+        ) : isLoaded && tasksLoaded ? (
           <>
             <View className="rounded-lg border border-border bg-surface dark:border-border-dark dark:bg-surface-dark">
               {projects.map((project, index) => {
@@ -100,7 +101,9 @@ export default function SettingsScreen() {
               <Text className="text-base font-medium text-accent dark:text-accent-dark">New project</Text>
             </Touchable>
           </>
-        ) : null}
+        ) : (
+          <RowsSkeleton />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

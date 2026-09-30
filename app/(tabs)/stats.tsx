@@ -6,6 +6,7 @@ import { OverviewPanel } from "../../src/components/stats/OverviewPanel";
 import { StreaksPanel } from "../../src/components/stats/StreaksPanel";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
+import { StatsSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { useContributionData } from "../../src/hooks/useContributionData";
 import { useProjects } from "../../src/hooks/useProjects";
@@ -21,7 +22,7 @@ const SECTION_OPTIONS: { value: StatsSection; label: string }[] = [
 
 export default function StatsScreen() {
   const { tasks, isLoaded, loadError } = useTasks();
-  const { projects } = useProjects();
+  const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
   const { counts, now } = useContributionData();
   // Kept while switching tabs (tab screens stay mounted); reset on restart (§7, §7.2).
   const [section, setSection] = useState<StatsSection>("overview");
@@ -46,9 +47,9 @@ export default function StatsScreen() {
               testID="stats-section"
             />
           </View>
-          {loadError ? (
+          {loadError || projectsError ? (
             <LoadErrorMessage />
-          ) : isLoaded ? (
+          ) : isLoaded && projectsLoaded ? (
             section === "overview" ? (
               <OverviewPanel tasks={tasks} projects={projects} counts={counts} now={now} />
             ) : section === "insights" ? (
@@ -56,7 +57,9 @@ export default function StatsScreen() {
             ) : (
               <StreaksPanel counts={counts} now={now} />
             )
-          ) : null}
+          ) : (
+            <StatsSkeleton />
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

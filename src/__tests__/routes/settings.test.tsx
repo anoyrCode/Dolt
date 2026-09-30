@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import SettingsScreen from "../../../app/(tabs)/settings";
@@ -36,6 +36,22 @@ describe("Settings", () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
+  });
+
+  it("doesn't show '0 tasks' while tasks are still loading", async () => {
+    const getItem = AsyncStorage.getItem as jest.Mock;
+    const original = getItem.getMockImplementation()!;
+    getItem.mockImplementation((key: string) => (key === "tasks" ? new Promise(() => {}) : original(key)));
+    jest.useFakeTimers();
+    try {
+      await renderSettings();
+      await act(async () => jest.advanceTimersByTime(200));
+      expect(screen.queryByText("0 tasks")).toBeNull();
+      expect(screen.getByTestId("skeleton")).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+      getItem.mockImplementation(original);
+    }
   });
 
   it("marks the title as the screen's header", async () => {

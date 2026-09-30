@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../src/components/layout/ModalHeader";
 import { TaskForm } from "../src/components/tasks/TaskForm";
 import { LoadErrorMessage } from "../src/components/ui/LoadErrorMessage";
+import { FormSkeleton } from "../src/components/ui/Skeleton";
 import { useProjects } from "../src/hooks/useProjects";
 import { useTaskActions } from "../src/hooks/useTaskActions";
 import { useTasks } from "../src/hooks/useTasks";
@@ -29,7 +30,9 @@ export default function QuickAddScreen() {
             router.back();
           }}
         />
-      ) : null}
+      ) : (
+        <FormSkeleton />
+      )}
     </SafeAreaView>
   );
 }
