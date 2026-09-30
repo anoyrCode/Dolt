@@ -5,6 +5,8 @@
 > **Update (2026-09-28):** Referensi visual (folder `mockup/`) dipakai sebagai acuan gaya visual (warna, spacing, card style) — bukan acuan platform, karena sebagian besar mockup berupa tampilan desktop yang di luar scope. Dari mockup HP diadopsi: struktur tab Productivity (Overview/Insights/Streaks, lihat §7) termasuk fitur baru **Streaks**, dan palet warna konkret (lihat §20). Nama app di mockup ("Taskra") belum diputuskan, masih placeholder.
 >
 > **Update (2026-09-30):** Phase 3 dibagi dua: **3a** (search, filter, sorting, Upcoming, blok "Upcoming deadlines" di Today) lalu **3b** (project buatan sendiri: nama/icon/warna, icon project, daftar project di sidebar tablet, halaman Settings). Keputusan desain 3a dicatat di §4, §5, §6 dan §11 (bagian "Keputusan Phase 3a").
+>
+> **Update (2026-09-30):** Keputusan desain 3b dicatat di §3.7, §12, §21 dan §23 (bagian "Keputusan Phase 3b"). Tambahan dari diskusi: saat project dihapus, task-nya **dipindahkan** ke project lain (tidak ikut terhapus), dan Settings sekaligus mendapat pilihan tema Light/Dark/System.
 
 ## 1. Product Overview
 
@@ -274,6 +276,48 @@ Contoh:
 ```
 
 Gunakan icon dari lucide-react-native.
+
+### Keputusan Phase 3b
+
+**Kelola project** ada di tab **Settings** (HP dan tablet): tambah, ganti nama, ganti icon, ganti warna, dan hapus. Keempat project bawaan diperlakukan sama dengan project buatan sendiri (boleh diubah dan dihapus).
+
+Aturan nama:
+
+- Wajib diisi; spasi di awal/akhir diabaikan; maksimal 30 karakter.
+- Tidak boleh sama dengan nama project lain (tanpa membedakan huruf besar/kecil) — pesan: "A project with that name already exists". Saat mengedit, nama project itu sendiri tidak dianggap bentrok.
+
+Icon dan warna dipilih dari set tetap (tidak ada input hex bebas):
+
+- **Icon** — sekitar 20 icon lucide untuk kebutuhan sehari-hari, termasuk icon keempat project bawaan: User, Code, GraduationCap, Briefcase, Folder, Home, Heart, Book, ShoppingCart, Dumbbell, Plane, Music, Wallet, Utensils, Palette, Camera, Leaf, Gamepad, Wrench, Star. Nama icon yang tidak dikenal (mis. data lama) ditampilkan sebagai **Folder**. Nama `Code2` yang tersimpan di data bawaan tetap berlaku dan tampil sebagai icon Code.
+- **Warna** — 10 warna yang tetap terlihat di light dan dark mode:
+
+```
+Green   #22C55E   (Personal)
+Blue    #3B82F6   (Coding)
+Purple  #A855F7   (Kuliah)
+Orange  #F97316   (Kerja)
+Teal    #14B8A6
+Cyan    #06B6D4
+Indigo  #6366F1
+Pink    #EC4899
+Amber   #F59E0B
+Slate   #64748B
+```
+
+Project baru: icon default **Folder**, warna default = warna pertama di daftar yang belum dipakai project lain (kalau semua sudah dipakai, warna pertama). Urutan project = urutan dibuat; project baru di paling bawah. Belum ada fitur mengurutkan ulang.
+
+**Hapus project:**
+
+- Tanpa task: dialog "Delete "<nama>"? This can't be undone." → Cancel / Delete.
+- Punya task: dialog menyebut jumlahnya — "Its 5 tasks will move to:" — dengan pemilih project tujuan (default: project pertama yang tersisa) → Cancel / Delete & move. **Semua** task project itu (yang aktif maupun yang sudah selesai) dipindahkan, supaya statistik tidak berubah.
+- Minimal harus ada **satu** project. Project terakhir tidak bisa dihapus; tombol Delete diganti catatan "You need at least one project."
+- Urutan simpan: task dipindahkan dulu, baru project dihapus — sehingga tidak pernah ada task yang menunjuk ke project yang sudah hilang.
+
+Filter project yang berisi project yang sudah dihapus mengabaikan project itu (chip dan hasil filter tidak memperhitungkannya).
+
+Ganti nama/warna/icon langsung terlihat di semua task, karena task menyimpan id project, bukan namanya.
+
+**Icon project ditampilkan** (berwarna sesuai project) di: baris task (menggantikan titik warna di sebelah nama project), pemilih project di form task, sheet filter Project, daftar project di Settings, dan sidebar tablet. Blok Upcoming di Today tetap memakai titik warna (§11), dan priority tetap memakai titik. Icon selalu tampil bersama nama project, jadi warna tidak pernah menjadi satu-satunya petunjuk.
 
 ---
 
@@ -642,6 +686,15 @@ Karena tablet punya cukup ruang, daftar Projects tampil langsung di sidebar (tid
 
 Tab **Tasks** pada mode tablet dirender sebagai **two-pane**: list task di kiri, panel detail/edit task di kanan (bukan bottom sheet).
 
+### Keputusan Phase 3b
+
+- Di bawah menu Today / Tasks / Stats / Settings ada judul **PROJECTS** dan daftar project: icon berwarna, nama, dan jumlah task yang **belum selesai** di kanan.
+- Tap project → membuka tab **Tasks** yang hanya menampilkan task project itu: search, status, dan filter chip lain dikosongkan, urutan (sort) tetap. Chip Project lalu terbaca nama project tersebut dan bisa diubah dari situ.
+- Tap project yang sama lagi (setelah filter diubah) menerapkannya lagi.
+- Baris project tidak diberi tanda "terpilih"; yang tetap disorot adalah menu Tasks.
+- Menambah/mengedit project tetap lewat Settings (tidak ada tombol tambah project di sidebar).
+- Two-pane Tasks tetap di Phase 5.
+
 ---
 
 # 13. Mobile Navigation (Phone)
@@ -943,6 +996,11 @@ Pastikan contrast tetap nyaman.
 
 Ikuti system theme (`useColorScheme()`) secara default, dengan opsi override manual di Settings (disimpan di AsyncStorage).
 
+### Keputusan Phase 3b
+
+- Settings punya bagian **Appearance** dengan pilihan **Light / Dark / System** (segmented control yang sama dengan tab status di Tasks). Default: System.
+- Pilihan langsung berlaku dan tersimpan; setelah app dibuka ulang tetap sama.
+
 ---
 
 # 22. Responsive Design
@@ -991,6 +1049,36 @@ app/
 ```
 
 Project tidak punya route halaman penuh terpisah (`/project/:id`) — di HP diakses sebagai filter di dalam Tasks, di tablet diakses langsung dari sidebar yang menerapkan filter yang sama pada Tasks.
+
+### Keputusan Phase 3b
+
+Route tambahan, hanya untuk **mengedit** project (bukan halaman daftar task project):
+
+```
+app/
+  project/
+    new.tsx           → Buat project (modal presentation, seperti Quick Add)
+    [id].tsx          → Edit / hapus project (modal presentation)
+```
+
+**Halaman Settings** (satu halaman yang bisa di-scroll):
+
+1. **Appearance** — Light / Dark / System (§21).
+2. **Projects** — satu baris per project: icon berwarna, nama, dan "N tasks" (jumlah task yang belum selesai). Tap baris → editor project. Di bawah daftar ada tombol **New project**.
+
+Selama project belum selesai dimuat, daftar kosong; kalau gagal dimuat, tampil pesan error yang sama dengan task.
+
+**Editor project** (dipakai `new` dan `[id]`):
+
+- **Name** — langsung fokus saat dibuka; error tampil di bawah field seperti judul task.
+- **Icon** — grid icon (berwarna sesuai warna yang dipilih); yang terpilih diberi outline.
+- **Color** — grid 10 warna; yang terpilih diberi tanda centang.
+- Pratinjau kecil: "<icon> <nama>" seperti tampilannya di task.
+- Tombol **Save** (pada project yang ada: nonaktif selama belum ada perubahan). Tap Save berkali-kali tidak membuat project ganda.
+- Pada project yang ada: **Delete project** di bagian bawah (lihat §3.7).
+- Menutup editor tanpa Save membuang perubahan tanpa peringatan (sama seperti editor task).
+- Membuka editor untuk project yang sudah dihapus menampilkan "Project not found".
+- Aksesibilitas: pilihan icon dan warna berperilaku seperti radio button dengan label (mis. "Briefcase", "Orange, selected"); semua target sentuh ≥44pt.
 
 ---
 
@@ -1306,9 +1394,10 @@ Bottom sheet bersama untuk chip filter dan pemilih project
 **Phase 3b** — project buatan sendiri:
 
 ```
-Tambah/edit project (nama, icon, warna) di Settings
+Tambah/edit/hapus project (nama, icon, warna) di Settings (§3.7, §23)
 Menampilkan icon project
 Daftar project di sidebar tablet (§12)
+Pilihan tema Light/Dark/System di Settings (§21)
 ```
 
 ## Phase 4
