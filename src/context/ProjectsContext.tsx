@@ -56,6 +56,10 @@ export interface ProjectsContextValue {
   addProject: (input: NewProjectInput) => Project;
   updateProject: (id: string, changes: ProjectChanges) => void;
   deleteProject: (id: string) => void;
+  // Consecutive failed writes; back to 0 after a successful one (§30).
+  failedSaves: number;
+  // Queues a write of the current list, for the error toast's "Try again".
+  retrySave: () => void;
 }
 
 export const ProjectsContext = createContext<ProjectsContextValue | null>(null);
@@ -85,14 +89,29 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const [failedSaves, setFailedSaves] = useState(0);
+  const latestProjectsRef = useRef(projects);
   useEffect(() => {
-    // Same rules as TasksContext: never write back what was just loaded, and
-    // keep writes in order without letting one failure block the rest.
-    if (!isLoaded || projects === loadedProjectsRef.current) return;
+    latestProjectsRef.current = projects;
+  }, [projects]);
+
+  // Same rules as TasksContext: keep writes in order without letting one
+  // failure block the rest, and count failures for "Try again" (§30).
+  const enqueueSave = useCallback((list: Project[]) => {
     writeQueueRef.current = writeQueueRef.current
-      .then(() => saveAllProjects(projects))
-      .catch(() => {});
-  }, [projects, isLoaded]);
+      .then(() => saveAllProjects(list))
+      .then(
+        () => setFailedSaves(0),
+        () => setFailedSaves((count) => count + 1)
+      );
+  }, []);
+  const retrySave = useCallback(() => enqueueSave(latestProjectsRef.current), [enqueueSave]);
+
+  useEffect(() => {
+    // Never write back what was just loaded (or anything, if loading failed).
+    if (!isLoaded || projects === loadedProjectsRef.current) return;
+    enqueueSave(projects);
+  }, [projects, isLoaded, enqueueSave]);
 
   const addProject = useCallback((input: NewProjectInput): Project => {
     const project: Project = { id: createProjectId(), name: input.name, icon: input.icon, color: input.color };
@@ -106,7 +125,9 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const deleteProject = useCallback((id: string) => dispatch({ type: "DELETE", id }), []);
 
   return (
-    <ProjectsContext.Provider value={{ projects, isLoaded, loadError, addProject, updateProject, deleteProject }}>
+    <ProjectsContext.Provider
+      value={{ projects, isLoaded, loadError, addProject, updateProject, deleteProject, failedSaves, retrySave }}
+    >
       {children}
     </ProjectsContext.Provider>
   );

@@ -61,6 +61,27 @@ describe("ProjectsProvider", () => {
   });
 
   describe("editing", () => {
+    it("counts a failed save and writes the current list again on retrySave", async () => {
+      const setItem = AsyncStorage.setItem as jest.Mock;
+      const original = setItem.getMockImplementation()!;
+      const { result } = await renderLoaded();
+      setItem.mockImplementationOnce(async () => {
+        throw new Error("disk full");
+      });
+
+      await act(async () => {
+        result.current.addProject({ name: "Groceries", icon: "ShoppingCart", color: "#14B8A6" });
+      });
+      await waitFor(() => expect(result.current.failedSaves).toBe(1));
+
+      setItem.mockImplementation(original);
+      await act(async () => {
+        result.current.retrySave();
+      });
+      await waitFor(() => expect(result.current.failedSaves).toBe(0));
+      expect((await readStored()).map((project) => project.name)).toContain("Groceries");
+    });
+
     it("adds a project at the end with a fresh id and saves it", async () => {
       const { result } = await renderLoaded();
       let created!: Project;

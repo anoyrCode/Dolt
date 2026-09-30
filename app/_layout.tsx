@@ -1,6 +1,7 @@
 import "../global.css";
 import { Stack } from "expo-router";
 import { AppFontsGate } from "../src/components/AppFontsGate";
+import { SaveErrorWatcher } from "../src/components/SaveErrorWatcher";
 import { ThemeProvider } from "../src/hooks/useAppTheme";
 import { ThemeSync } from "../src/components/ThemeSync";
 import { ToastHost } from "../src/components/ui/ToastHost";
@@ -24,6 +25,7 @@ export default function RootLayout() {
                 <Stack.Screen name="project/[id]" options={{ presentation: "modal" }} />
               </Stack>
               <ToastHost />
+              <SaveErrorWatcher />
             </ToastProvider>
           </TasksProvider>
         </ProjectsProvider>

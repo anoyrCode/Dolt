@@ -394,6 +394,43 @@ describe("TasksProvider", () => {
     });
   });
 
+  describe("failed saves", () => {
+    it("counts a failed save and clears it once a later save succeeds", async () => {
+      const original = setItemMock.getMockImplementation()!;
+      const { result } = await renderLoaded();
+      setItemMock.mockImplementationOnce(async () => {
+        throw new Error("disk full");
+      });
+
+      await act(async () => {
+        result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await waitFor(() => expect(result.current.failedSaves).toBe(1));
+
+      setItemMock.mockImplementation(original);
+      await act(async () => {
+        result.current.addTask({ title: "B", projectId: "personal" });
+      });
+      await waitFor(() => expect(result.current.failedSaves).toBe(0));
+    });
+
+    it("writes the current list again on retrySave", async () => {
+      const { result } = await renderLoaded();
+      await act(async () => {
+        result.current.addTask({ title: "A", projectId: "personal" });
+      });
+      await settle();
+      await AsyncStorage.removeItem("tasks");
+
+      await act(async () => {
+        result.current.retrySave();
+      });
+      await settle();
+
+      expect((await readStored())?.map((task) => task.title)).toEqual(["A"]);
+    });
+  });
+
   it("throws when used outside a TasksProvider", async () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
     await expect(renderHook(() => useTasks())).rejects.toThrow(

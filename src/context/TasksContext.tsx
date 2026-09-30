@@ -83,6 +83,10 @@ export interface TasksContextValue {
   deleteTask: (id: string) => void;
   toggleComplete: (id: string) => void;
   moveTasksToProject: (fromId: string, toId: string) => void;
+  // Consecutive failed writes; back to 0 after a successful one (§30).
+  failedSaves: number;
+  // Queues a write of the current list, for the error toast's "Try again".
+  retrySave: () => void;
 }
 
 export const TasksContext = createContext<TasksContextValue | null>(null);
@@ -93,6 +97,25 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [loadError, setLoadError] = useState<Error | null>(null);
   const loadedTasksRef = useRef<Task[] | null>(null);
   const writeQueueRef = useRef(Promise.resolve());
+  const [failedSaves, setFailedSaves] = useState(0);
+  const latestTasksRef = useRef(tasks);
+  useEffect(() => {
+    latestTasksRef.current = tasks;
+  }, [tasks]);
+
+  // Serialize writes in dispatch order. A failed write must not reject the
+  // chain (that would skip every later write); each save writes the full
+  // list, so the next successful one also covers anything a failure missed.
+  // Failures are counted so the app can offer "Try again" (§30).
+  const enqueueSave = useCallback((list: Task[]) => {
+    writeQueueRef.current = writeQueueRef.current
+      .then(() => saveAllTasks(list))
+      .then(
+        () => setFailedSaves(0),
+        () => setFailedSaves((count) => count + 1)
+      );
+  }, []);
+  const retrySave = useCallback(() => enqueueSave(latestTasksRef.current), [enqueueSave]);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,13 +139,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     // Never write back what was just loaded (or anything, if loading failed):
     // that would turn a bad read into a destructive overwrite.
     if (!isLoaded || tasks === loadedTasksRef.current) return;
-    // Serialize writes in dispatch order. A failed write must not reject the
-    // chain (that would skip every later write); each save writes the full
-    // list, so the next successful one also covers anything a failure missed.
-    writeQueueRef.current = writeQueueRef.current
-      .then(() => saveAllTasks(tasks))
-      .catch(() => {});
-  }, [tasks, isLoaded]);
+    enqueueSave(tasks);
+  }, [tasks, isLoaded, enqueueSave]);
 
   const addTask = useCallback((input: NewTaskInput): Task => {
     const task: Task = {
@@ -156,7 +174,18 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   return (
     <TasksContext.Provider
-      value={{ tasks, isLoaded, loadError, addTask, updateTask, deleteTask, toggleComplete, moveTasksToProject }}
+      value={{
+        tasks,
+        isLoaded,
+        loadError,
+        addTask,
+        updateTask,
+        deleteTask,
+        toggleComplete,
+        moveTasksToProject,
+        failedSaves,
+        retrySave,
+      }}
     >
       {children}
     </TasksContext.Provider>
