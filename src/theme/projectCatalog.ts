@@ -67,17 +67,19 @@ export function getProjectIcon(name: string): IconComponent {
 export interface ProjectColorOption {
   name: string;
   hex: string;
+  // the check mark drawn on the swatch — dark on light colors (≥3:1)
+  checkColor: string;
 }
 
 export const PROJECT_COLORS: ProjectColorOption[] = [
-  { name: "Green", hex: projectColors.personal },
-  { name: "Blue", hex: projectColors.coding },
-  { name: "Purple", hex: projectColors.kuliah },
-  { name: "Orange", hex: projectColors.kerja },
-  { name: "Teal", hex: "#14B8A6" },
-  { name: "Cyan", hex: "#06B6D4" },
-  { name: "Indigo", hex: "#6366F1" },
-  { name: "Pink", hex: "#EC4899" },
-  { name: "Amber", hex: "#F59E0B" },
-  { name: "Slate", hex: "#64748B" },
+  { name: "Green", hex: projectColors.personal, checkColor: "#18181B" },
+  { name: "Blue", hex: projectColors.coding, checkColor: "#FFFFFF" },
+  { name: "Purple", hex: projectColors.kuliah, checkColor: "#FFFFFF" },
+  { name: "Orange", hex: projectColors.kerja, checkColor: "#18181B" },
+  { name: "Teal", hex: "#14B8A6", checkColor: "#18181B" },
+  { name: "Cyan", hex: "#06B6D4", checkColor: "#18181B" },
+  { name: "Indigo", hex: "#6366F1", checkColor: "#FFFFFF" },
+  { name: "Pink", hex: "#EC4899", checkColor: "#FFFFFF" },
+  { name: "Amber", hex: "#F59E0B", checkColor: "#18181B" },
+  { name: "Slate", hex: "#64748B", checkColor: "#FFFFFF" },
 ];

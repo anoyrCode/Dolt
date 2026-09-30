@@ -1,5 +1,6 @@
 import { CodeXml, Folder, House } from "lucide-react-native";
 import { defaultProjects } from "../data/seedData";
+import { contrastRatio } from "../test-utils/contrast";
 import { DEFAULT_PROJECT_ICON, PROJECT_COLORS, PROJECT_ICONS, getProjectIcon } from "./projectCatalog";
 
 describe("project catalog", () => {
@@ -23,7 +24,7 @@ describe("project catalog", () => {
   });
 
   it("offers the spec's 10 colors in order, starting with the seeded projects' colors", () => {
-    expect(PROJECT_COLORS).toEqual([
+    expect(PROJECT_COLORS.map(({ name, hex }) => ({ name, hex }))).toEqual([
       { name: "Green", hex: "#22C55E" },
       { name: "Blue", hex: "#3B82F6" },
       { name: "Purple", hex: "#A855F7" },
@@ -36,5 +37,11 @@ describe("project catalog", () => {
       { name: "Slate", hex: "#64748B" },
     ]);
     expect(defaultProjects.map((project) => project.color)).toEqual(PROJECT_COLORS.slice(0, 4).map((c) => c.hex));
+  });
+
+  it("gives every color a check mark that stands out on it (≥3:1)", () => {
+    for (const color of PROJECT_COLORS) {
+      expect(contrastRatio(color.hex, color.checkColor)).toBeGreaterThanOrEqual(3);
+    }
   });
 });

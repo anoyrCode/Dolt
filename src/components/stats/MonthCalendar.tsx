@@ -35,7 +35,7 @@ export function MonthCalendar({ weeks, selectedKey, onSelect }: MonthCalendarPro
             const day = Number(cell.dateKey.slice(8));
             const style = { backgroundColor: shades.cells[cell.level] };
             const number = (
-              <Text className={`text-sm ${cell.isToday ? "font-semibold" : ""}`} style={{ color: shades.text[cell.level] }}>
+              <Text className={`text-sm ${cell.isToday ? "font-semibold" : ""}`} style={{ color: cell.isFuture ? shades.futureText : shades.text[cell.level] }}>
                 {day}
               </Text>
             );
@@ -43,7 +43,7 @@ export function MonthCalendar({ weeks, selectedKey, onSelect }: MonthCalendarPro
               return (
                 <View
                   key={cell.dateKey}
-                  className="min-h-11 flex-1 items-center justify-center rounded-sm opacity-50"
+                  className="min-h-11 flex-1 items-center justify-center rounded-sm"
                   style={style}
                   testID={`month-day-${cell.dateKey}`}
                 >

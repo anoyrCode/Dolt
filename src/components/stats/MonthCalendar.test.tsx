@@ -33,4 +33,11 @@ describe("MonthCalendar", () => {
     expect(screen.queryByTestId("month-day-2026-08-31")).toBeNull();
     expect(screen.getAllByText(/^\d+$/)).toHaveLength(30);
   });
+
+  it("shows days still to come in a readable grey instead of fading them", async () => {
+    const midMonth = buildMonthCalendar(new Map(), new Date(2026, 8, 15, 14, 0));
+    await render(<MonthCalendar weeks={midMonth} selectedKey={null} onSelect={jest.fn()} />);
+    expect(StyleSheet.flatten(screen.getByText("16").props.style).color).toBe(contributionColors.light.futureText);
+    expect(screen.getByTestId("month-day-2026-09-16").props.className).not.toContain("opacity-50");
+  });
 });

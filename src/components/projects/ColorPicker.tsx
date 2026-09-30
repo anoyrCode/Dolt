@@ -12,7 +12,7 @@ interface ColorPickerProps {
 export function ColorPicker({ value, onChange, testID = "color-option" }: ColorPickerProps) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Color" className="flex-row flex-wrap gap-2">
-      {PROJECT_COLORS.map(({ name, hex }) => {
+      {PROJECT_COLORS.map(({ name, hex, checkColor }) => {
         const selected = hex.toUpperCase() === value.toUpperCase();
         const id = `${testID}-${name.toLowerCase()}`;
         return (
@@ -28,7 +28,7 @@ export function ColorPicker({ value, onChange, testID = "color-option" }: ColorP
             testID={id}
           >
             <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: hex }}>
-              {selected ? <Check size={16} color="#FFFFFF" testID={`${id}-check`} /> : null}
+              {selected ? <Check size={16} color={checkColor} testID={`${id}-check`} /> : null}
             </View>
           </Touchable>
         );

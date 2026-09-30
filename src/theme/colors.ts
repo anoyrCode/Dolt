@@ -36,15 +36,20 @@ export const priorityColors: Record<Priority, string> = {
 export type ThemeMode = "light" | "dark";
 export type ProjectKey = keyof typeof projectColors;
 
-// Contribution grid shades (§7.2), indexed by intensity level 0–4, plus the
-// day-number color that stays readable (≥4.5:1) on each shade.
-export const contributionColors: Record<ThemeMode, { cells: readonly string[]; text: readonly string[] }> = {
+// Contribution grid shades (§7.2), indexed by intensity level 0–4, the day-number
+// color readable (≥4.5:1) on each shade, and the grey for days still to come.
+export const contributionColors: Record<
+  ThemeMode,
+  { cells: readonly string[]; text: readonly string[]; futureText: string }
+> = {
   light: {
-    cells: ["#EEF0F3", "#DBEAFE", "#93C5FD", "#3B82F6", "#1D4ED8"],
-    text: ["#18181B", "#18181B", "#18181B", "#18181B", "#FFFFFF"],
+    cells: ["#EEF0F3", "#BFDBFE", "#60A5FA", "#2563EB", "#1E40AF"],
+    text: ["#18181B", "#18181B", "#18181B", "#FFFFFF", "#FFFFFF"],
+    futureText: "#52525B",
   },
   dark: {
-    cells: ["#27272A", "#172554", "#1E3A8A", "#1D4ED8", "#2563EB"],
-    text: ["#FAFAFA", "#FAFAFA", "#FAFAFA", "#FAFAFA", "#FAFAFA"],
+    cells: ["#27272A", "#1E3A8A", "#1D4ED8", "#3B82F6", "#93C5FD"],
+    text: ["#FAFAFA", "#FAFAFA", "#FAFAFA", "#18181B", "#18181B"],
+    futureText: "#A1A1AA",
   },
 };

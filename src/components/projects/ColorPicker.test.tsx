@@ -22,4 +22,9 @@ describe("ColorPicker", () => {
     await fireEvent.press(screen.getByTestId("color-option-teal"));
     expect(onChange).toHaveBeenCalledWith("#14B8A6");
   });
+
+  it("draws the check mark in a color that shows on the chosen swatch", async () => {
+    await render(<ColorPicker value="#F59E0B" onChange={jest.fn()} />);
+    expect(screen.getByTestId("color-option-amber-check", { includeHiddenElements: true }).props.stroke).toBe("#18181B");
+  });
 });
