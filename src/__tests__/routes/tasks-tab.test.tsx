@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import TasksScreen from "../../../app/(tabs)/tasks";
 import type { Task } from "../../types/task";
+import { toDateKey } from "../../utils/dateHelpers";
 import { useNow } from "../../hooks/useNow";
 import { renderWithProviders } from "../../test-utils/renderWithProviders";
 
@@ -22,6 +23,32 @@ function buildTask(overrides: Partial<Task>): Task {
     completedAt: null,
     ...overrides,
   };
+}
+
+function dayOffsetKey(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+}
+
+function seededTasks(): Task[] {
+  return [
+    buildTask({ id: "t1", title: "Design dashboard", projectId: "coding", priority: "high", dueDate: dayOffsetKey(2) }),
+    buildTask({ id: "t2", title: "Buy milk", projectId: "personal", priority: "low", dueDate: dayOffsetKey(1) }),
+    buildTask({ id: "t3", title: "Essay draft", projectId: "kuliah", priority: "urgent" }),
+    buildTask({
+      id: "t4",
+      title: "Old report",
+      projectId: "kerja",
+      dueDate: dayOffsetKey(0),
+      completed: true,
+      completedAt: "2026-09-20T01:00:00.000Z",
+    }),
+  ];
+}
+
+function rowIds(): string[] {
+  return screen.queryAllByTestId(/^task-item-/).map((row) => row.props.testID);
 }
 
 describe("Tasks tab", () => {
@@ -77,5 +104,60 @@ describe("Tasks tab", () => {
     expect(await screen.findByText("No tasks yet.")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("empty-state-action"));
     expect(mockPush).toHaveBeenCalledWith("/quick-add");
+  });
+
+  it("lists tasks nearest deadline first, undated after them, and completed last", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    expect(rowIds()).toEqual(["task-item-t2", "task-item-t1", "task-item-t3", "task-item-t4"]);
+  });
+
+  it("narrows the list as you type, including by project name", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    await fireEvent.changeText(screen.getByTestId("search"), "Kuliah");
+
+    expect(rowIds()).toEqual(["task-item-t3"]);
+  });
+
+  it("shows only the chosen status", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    await fireEvent.press(screen.getByTestId("status-completed"));
+
+    expect(rowIds()).toEqual(["task-item-t4"]);
+  });
+
+  it("filters by priority from the chip row", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    await fireEvent.press(screen.getByTestId("filter-priority"));
+    await fireEvent.press(screen.getByTestId("priority-option-urgent"));
+    await fireEvent.press(screen.getByTestId("filter-sheet-done"));
+
+    expect(rowIds()).toEqual(["task-item-t3"]);
+  });
+
+  it("says nothing matches, and Clear filters brings every task back", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    await fireEvent.changeText(screen.getByTestId("search"), "zzz");
+    expect(screen.getByText("No tasks match.")).toBeTruthy();
+    expect(screen.queryByText("No tasks yet.")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("empty-state-action"));
+
+    expect(rowIds()).toHaveLength(4);
+    expect(screen.getByTestId("search").props.value).toBe("");
   });
 });

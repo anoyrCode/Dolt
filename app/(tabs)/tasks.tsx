@@ -1,39 +1,80 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TaskFilterBar } from "../../src/components/tasks/TaskFilterBar";
 import { TaskList } from "../../src/components/tasks/TaskList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
-import { useProjects } from "../../src/hooks/useProjects";
+import { SearchBar } from "../../src/components/ui/SearchBar";
+import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { useNow } from "../../src/hooks/useNow";
+import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
+import {
+  DEFAULT_TASK_QUERY,
+  applyTaskQuery,
+  clearAllFilters,
+  type StatusFilter,
+  type TaskQuery,
+} from "../../src/utils/taskQuery";
+
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "completed", label: "Completed" },
+  { value: "overdue", label: "Overdue" },
+];
 
 export default function TasksScreen() {
   const router = useRouter();
   const { tasks, isLoaded, loadError, toggleComplete } = useTasks();
   const { projects } = useProjects();
   const now = useNow();
+  // Kept while switching tabs (tab screens stay mounted); reset on restart (§5).
+  const [query, setQuery] = useState<TaskQuery>(DEFAULT_TASK_QUERY);
+  const visibleTasks = applyTaskQuery(tasks, projects, query, now);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-bg px-4 pt-4 dark:bg-bg-dark">
       <Text className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">Tasks</Text>
-      <View className="mt-2 flex-1">
+      <View className="mt-3 gap-3">
+        <SearchBar value={query.search} onChangeText={(search) => setQuery((current) => ({ ...current, search }))} />
+        <SegmentedControl
+          options={STATUS_OPTIONS}
+          value={query.status}
+          onChange={(status) => setQuery((current) => ({ ...current, status }))}
+          accessibilityLabel="Task status"
+          testID="status"
+        />
+      </View>
+      <TaskFilterBar query={query} projects={projects} onChange={setQuery} />
+      <View className="flex-1">
         {loadError ? (
           <LoadErrorMessage />
         ) : isLoaded ? (
           <TaskList
-            tasks={tasks}
+            tasks={visibleTasks}
             projects={projects}
             now={now}
             onToggle={toggleComplete}
             onPressTask={(id) => router.push(`/task/${id}`)}
             emptyState={
-              <EmptyState
-                title="No tasks yet."
-                message="Create your first task to get started."
-                actionLabel="Add Task"
-                onAction={() => router.push("/quick-add")}
-              />
+              tasks.length === 0 ? (
+                <EmptyState
+                  title="No tasks yet."
+                  message="Create your first task to get started."
+                  actionLabel="Add Task"
+                  onAction={() => router.push("/quick-add")}
+                />
+              ) : (
+                <EmptyState
+                  title="No tasks match."
+                  message="Try a different search or filter."
+                  actionLabel="Clear filters"
+                  onAction={() => setQuery((current) => clearAllFilters(current))}
+                />
+              )
             }
           />
         ) : null}
