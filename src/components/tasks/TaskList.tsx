@@ -1,8 +1,12 @@
-import type { ReactElement, ReactNode } from "react";
-import { FlatList } from "react-native";
+import { useState, type ReactElement, type ReactNode } from "react";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { TaskItem } from "./TaskItem";
+
+const ROW_ENTER = FadeIn.duration(200);
+const ROW_EXIT = FadeOut.duration(150);
+const ROW_MOVE = LinearTransition.duration(200);
 
 interface TaskListProps {
   tasks: Task[];
@@ -16,23 +20,44 @@ interface TaskListProps {
   selectedId?: string | null;
 }
 
-export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now, footer, selectedId }: TaskListProps) {
+export function TaskList({
+  tasks,
+  projects,
+  onToggle,
+  onPressTask,
+  emptyState,
+  now,
+  footer,
+  selectedId,
+}: TaskListProps) {
   const projectsById = new Map(projects.map((project) => [project.id, project]));
+  // Only tasks created after the list appeared fade in. Rows there from the
+  // start, reached by scrolling, or shown again by a filter change appear
+  // without animation (§15).
+  const [shownAt] = useState(() => Date.now());
 
   return (
-    <FlatList
+    <Animated.FlatList
       data={tasks}
       keyExtractor={(task) => task.id}
       renderItem={({ item }) => (
-        <TaskItem
-          task={item}
-          project={projectsById.get(item.projectId)}
-          onToggle={onToggle}
-          onPress={onPressTask}
-          now={now}
-          selected={item.id === selectedId}
-        />
+        <Animated.View
+          entering={Date.parse(item.createdAt) > shownAt ? ROW_ENTER : undefined}
+          exiting={ROW_EXIT}
+          testID={`task-row-${item.id}`}
+        >
+          <TaskItem
+            task={item}
+            project={projectsById.get(item.projectId)}
+            onToggle={onToggle}
+            onPress={onPressTask}
+            now={now}
+            selected={item.id === selectedId}
+          />
+        </Animated.View>
       )}
+      // The rows around an added or removed one slide into place (§15).
+      itemLayoutAnimation={ROW_MOVE}
       // The empty state stays inside the list so a tall footer (Today's Upcoming block) can still scroll.
       ListEmptyComponent={<>{emptyState}</>}
       ListFooterComponent={footer}

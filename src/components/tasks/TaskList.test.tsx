@@ -125,4 +125,21 @@ describe("TaskList", () => {
     expect(list.props.keyboardShouldPersistTaps).toBe("handled");
     expect(list.props.keyboardDismissMode).toBe("on-drag");
   });
+
+  it("fades in only tasks created after the list appeared, and fades rows out when they leave", async () => {
+    const older = [buildTask({ id: "a", title: "Buy milk" }), buildTask({ id: "b", title: "Fix bug" })];
+    const props = { projects: defaultProjects, onToggle: jest.fn(), onPressTask: jest.fn(), emptyState: <Text>Nothing here</Text> };
+    const { rerender } = await render(<TaskList tasks={older} {...props} />);
+    expect(screen.getByTestId("task-row-a").props.entering).toBeUndefined();
+    expect(screen.getByTestId("task-row-a").props.exiting).toBeDefined();
+
+    // A filter hides a task and shows it again: it isn't new, so it doesn't fade in.
+    await rerender(<TaskList tasks={[older[0]]} {...props} />);
+    await rerender(<TaskList tasks={older} {...props} />);
+    expect(screen.getByTestId("task-row-b").props.entering).toBeUndefined();
+
+    const created = buildTask({ id: "c", title: "Call mom", createdAt: new Date(Date.now() + 1000).toISOString() });
+    await rerender(<TaskList tasks={[...older, created]} {...props} />);
+    expect(screen.getByTestId("task-row-c").props.entering).toBeDefined();
+  });
 });
