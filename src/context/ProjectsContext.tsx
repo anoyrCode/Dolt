@@ -90,6 +90,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const [failedSaves, setFailedSaves] = useState(0);
+  const failedSavesRef = useRef(0);
   const latestProjectsRef = useRef(projects);
   useEffect(() => {
     latestProjectsRef.current = projects;
@@ -101,8 +102,16 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     writeQueueRef.current = writeQueueRef.current
       .then(() => saveAllProjects(list))
       .then(
-        () => setFailedSaves(0),
-        () => setFailedSaves((count) => count + 1)
+        () => {
+          // Skip the no-op update when nothing had failed: it would still re-render.
+          if (failedSavesRef.current === 0) return;
+          failedSavesRef.current = 0;
+          setFailedSaves(0);
+        },
+        () => {
+          failedSavesRef.current += 1;
+          setFailedSaves(failedSavesRef.current);
+        }
       );
   }, []);
   const retrySave = useCallback(() => enqueueSave(latestProjectsRef.current), [enqueueSave]);

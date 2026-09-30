@@ -98,6 +98,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const loadedTasksRef = useRef<Task[] | null>(null);
   const writeQueueRef = useRef(Promise.resolve());
   const [failedSaves, setFailedSaves] = useState(0);
+  const failedSavesRef = useRef(0);
   const latestTasksRef = useRef(tasks);
   useEffect(() => {
     latestTasksRef.current = tasks;
@@ -111,8 +112,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     writeQueueRef.current = writeQueueRef.current
       .then(() => saveAllTasks(list))
       .then(
-        () => setFailedSaves(0),
-        () => setFailedSaves((count) => count + 1)
+        () => {
+          // Skip the no-op update when nothing had failed: it would still re-render.
+          if (failedSavesRef.current === 0) return;
+          failedSavesRef.current = 0;
+          setFailedSaves(0);
+        },
+        () => {
+          failedSavesRef.current += 1;
+          setFailedSaves(failedSavesRef.current);
+        }
       );
   }, []);
   const retrySave = useCallback(() => enqueueSave(latestTasksRef.current), [enqueueSave]);

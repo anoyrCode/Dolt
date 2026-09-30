@@ -361,7 +361,10 @@ describe("TasksProvider", () => {
         result.current.addTask({ title: "B", projectId: "personal" });
       });
 
-      await settle();
+      // Inside act: the failed write updates the provider's failedSaves count.
+      await act(async () => {
+        await settle();
+      });
       expect(await readStored()).toHaveLength(2);
     });
   });
@@ -404,14 +407,16 @@ describe("TasksProvider", () => {
 
       await act(async () => {
         result.current.addTask({ title: "A", projectId: "personal" });
+        await settle();
       });
-      await waitFor(() => expect(result.current.failedSaves).toBe(1));
+      expect(result.current.failedSaves).toBe(1);
 
       setItemMock.mockImplementation(original);
       await act(async () => {
         result.current.addTask({ title: "B", projectId: "personal" });
+        await settle();
       });
-      await waitFor(() => expect(result.current.failedSaves).toBe(0));
+      expect(result.current.failedSaves).toBe(0);
     });
 
     it("writes the current list again on retrySave", async () => {
