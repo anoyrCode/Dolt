@@ -1,6 +1,6 @@
 import type { Project } from "../types/project";
 import type { Priority, Task } from "../types/task";
-import { daysFromToday, daysLeftInWeek, isOverdue } from "./dateHelpers";
+import { dateFromKeys, daysFromToday, daysLeftInWeek, isOverdue } from "./dateHelpers";
 
 export type StatusFilter = "all" | "active" | "completed" | "overdue";
 export type DeadlineFilter = "today" | "tomorrow" | "thisWeek" | "upcoming" | "noDeadline" | "overdue";
@@ -104,4 +104,77 @@ export function clearAllFilters(query: TaskQuery): TaskQuery {
 
 export function isFiltering(query: TaskQuery): boolean {
   return query.search.trim() !== "" || query.status !== "all" || countChipFilters(query) > 0;
+}
+
+export const DEFAULT_SORT_DIRECTION: Record<SortField, SortDirection> = {
+  dueDate: "asc",
+  priority: "desc",
+  createdAt: "desc",
+  title: "asc",
+};
+
+const PRIORITY_RANK: Record<Priority, number> = { low: 0, medium: 1, high: 2, urgent: 3 };
+
+function applyDirection(diff: number, direction: SortDirection): number {
+  return direction === "asc" ? diff : -diff;
+}
+
+function dueTimestamp(task: Task): number | null {
+  if (!task.dueDate) return null;
+  const due = dateFromKeys(task.dueDate, task.dueTime);
+  // Untimed tasks are due at the end of their day, as in isOverdue.
+  if (!task.dueTime) due.setHours(23, 59, 59, 999);
+  return due.getTime();
+}
+
+function compareDue(a: Task, b: Task, direction: SortDirection): number {
+  const aDue = dueTimestamp(a);
+  const bDue = dueTimestamp(b);
+  if (aDue === null && bDue === null) return 0;
+  // Undated tasks go last whichever way the list is sorted.
+  if (aDue === null) return 1;
+  if (bDue === null) return -1;
+  return applyDirection(aDue - bDue, direction);
+}
+
+function comparePriorityRank(a: Task, b: Task, direction: SortDirection): number {
+  return applyDirection(PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority], direction);
+}
+
+function compareCreated(a: Task, b: Task, direction: SortDirection): number {
+  return applyDirection(a.createdAt.localeCompare(b.createdAt), direction);
+}
+
+function compareTitle(a: Task, b: Task, direction: SortDirection): number {
+  return applyDirection(a.title.toLowerCase().localeCompare(b.title.toLowerCase()), direction);
+}
+
+function compareBySort(a: Task, b: Task, sort: TaskSort): number {
+  switch (sort.field) {
+    case "dueDate":
+      return compareDue(a, b, sort.direction) || comparePriorityRank(a, b, "desc") || compareCreated(a, b, "asc");
+    case "priority":
+      return comparePriorityRank(a, b, sort.direction) || compareDue(a, b, "asc") || compareCreated(a, b, "asc");
+    case "createdAt":
+      return compareCreated(a, b, sort.direction);
+    case "title":
+      return compareTitle(a, b, sort.direction) || compareCreated(a, b, "asc");
+  }
+}
+
+export function sortTasks(tasks: Task[], sort: TaskSort): Task[] {
+  return [...tasks].sort((a, b) => Number(a.completed) - Number(b.completed) || compareBySort(a, b, sort));
+}
+
+export function applyTaskQuery(
+  tasks: Task[],
+  projects: Project[],
+  query: TaskQuery,
+  now: Date = new Date()
+): Task[] {
+  const projectsById = new Map(projects.map((project) => [project.id, project]));
+  return sortTasks(
+    tasks.filter((task) => matchesQuery(task, query, projectsById, now)),
+    query.sort
+  );
 }
