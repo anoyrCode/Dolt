@@ -33,4 +33,9 @@ describe("Checkbox", () => {
     await fireEvent.press(screen.getByRole("checkbox"));
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it("fades the check mark in when checked", async () => {
+    await render(<Checkbox checked onChange={jest.fn()} accessibilityLabel="Done" testID="box" />);
+    expect(screen.getByTestId("box-check").props.entering).toBeDefined();
+  });
 });

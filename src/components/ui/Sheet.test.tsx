@@ -59,4 +59,15 @@ describe("Sheet", () => {
     );
     expect(screen.getByText("Done")).toBeTruthy();
   });
+
+  it("slides its panel up from the bottom", async () => {
+    await render(
+      <Sheet visible title="Priority" onClose={jest.fn()}>
+        <Text>Body</Text>
+      </Sheet>
+    );
+    const panel = screen.getByTestId("sheet-panel");
+    expect(panel.props.entering).toBeDefined();
+    expect(StyleSheet.flatten(panel.props.style).maxHeight).toBe("70%");
+  });
 });
