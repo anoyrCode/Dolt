@@ -37,4 +37,10 @@ describe("Dropdown", () => {
     expect(onChange).toHaveBeenCalledWith("coding");
     expect(screen.queryByTestId("project-option-coding")).toBeNull();
   });
+
+  it("lists its options in a scrollable sheet, so long project lists still fit", async () => {
+    await render(<Dropdown label="Project" value="personal" options={options} onChange={jest.fn()} testID="project" />);
+    await fireEvent.press(screen.getByTestId("project"));
+    expect(screen.getByTestId("project-sheet-scroll")).toBeTruthy();
+  });
 });
