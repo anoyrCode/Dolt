@@ -11,6 +11,7 @@ import { RowsSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
 import { useAppTheme, type ThemeOverride } from "../../src/hooks/useAppTheme";
+import { useGuardedNavigation } from "../../src/hooks/useOpenTask";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
 import { colors } from "../../src/theme/colors";
@@ -35,6 +36,7 @@ function SectionHeader({ children }: { children: ReactNode }) {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const guarded = useGuardedNavigation();
   const { override, setOverride } = useAppTheme();
   const { projects, isLoaded, loadError } = useProjects();
   const { tasks, isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
@@ -75,7 +77,7 @@ export default function SettingsScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${project.name}, ${countText}`}
                     accessibilityHint="Edits this project"
-                    onPress={() => router.push(`/project/${project.id}`)}
+                    onPress={() => guarded(() => router.push(`/project/${project.id}`))}
                     className={`min-h-11 flex-row items-center gap-3 px-4 py-3 ${
                       index > 0 ? "border-t border-border dark:border-border-dark" : ""
                     }`}
@@ -93,7 +95,7 @@ export default function SettingsScreen() {
             <Touchable
               accessibilityRole="button"
               accessibilityLabel="New project"
-              onPress={() => router.push("/project/new")}
+              onPress={() => guarded(() => router.push("/project/new"))}
               className="mt-3 min-h-11 flex-row items-center justify-center gap-2 rounded-lg border border-border dark:border-border-dark"
               testID="new-project"
             >

@@ -10,12 +10,15 @@ import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTaskActions } from "../../src/hooks/useTaskActions";
 import { useNow } from "../../src/hooks/useNow";
+import { useGuardedNavigation, useOpenTask } from "../../src/hooks/useOpenTask";
 import { useTasks } from "../../src/hooks/useTasks";
 import { formatTodayHeading } from "../../src/utils/dateHelpers";
 import { getGreeting, selectTodayTasks, selectUpcomingTasks, summarizeToday } from "../../src/utils/taskSelectors";
 
 export default function TodayScreen() {
   const router = useRouter();
+  const openTask = useOpenTask();
+  const guarded = useGuardedNavigation();
   const { tasks, isLoaded, loadError } = useTasks();
   const { toggleTask } = useTaskActions();
   const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
@@ -44,13 +47,13 @@ export default function TodayScreen() {
               projects={projects}
               now={now}
               onToggle={toggleTask}
-              onPressTask={(id) => router.push(`/task/${id}`)}
+              onPressTask={openTask}
               emptyState={
                 <EmptyState
                   title="Nothing due today."
                   message="Tasks due today, and any that are overdue, show up here."
                   actionLabel="Add Task"
-                  onAction={() => router.push("/quick-add")}
+                  onAction={() => guarded(() => router.push("/quick-add"))}
                 />
               }
               footer={
@@ -58,7 +61,7 @@ export default function TodayScreen() {
                   tasks={selectUpcomingTasks(tasks, now)}
                   projects={projects}
                   now={now}
-                  onPressTask={(id) => router.push(`/task/${id}`)}
+                  onPressTask={openTask}
                 />
               }
             />

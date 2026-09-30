@@ -40,4 +40,14 @@ describe("useBreakpoint", () => {
     await rerender({});
     expect(result.current.isTablet).toBe(true);
   });
+
+  it("reports two-pane from 1000pt wide", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 999, height: 800 });
+    const narrow = await renderHook(() => useBreakpoint());
+    expect(narrow.result.current.isTwoPane).toBe(false);
+
+    mockedUseWindowDimensions.mockReturnValue({ width: 1000, height: 800 });
+    const wide = await renderHook(() => useBreakpoint());
+    expect(wide.result.current.isTwoPane).toBe(true);
+  });
 });

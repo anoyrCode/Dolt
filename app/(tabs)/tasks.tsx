@@ -11,6 +11,7 @@ import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { TaskListSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { useNow } from "../../src/hooks/useNow";
+import { useGuardedNavigation, useOpenTask } from "../../src/hooks/useOpenTask";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTaskActions } from "../../src/hooks/useTaskActions";
 import { useTasks } from "../../src/hooks/useTasks";
@@ -32,6 +33,8 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 export default function TasksScreen() {
   const router = useRouter();
+  const openTask = useOpenTask();
+  const guarded = useGuardedNavigation();
   const { tasks, isLoaded, loadError } = useTasks();
   const { toggleTask } = useTaskActions();
   const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
@@ -74,14 +77,14 @@ export default function TasksScreen() {
             projects={projects}
             now={now}
             onToggle={toggleTask}
-            onPressTask={(id) => router.push(`/task/${id}`)}
+            onPressTask={openTask}
             emptyState={
               tasks.length === 0 ? (
                 <EmptyState
                   title="No tasks yet."
                   message="Create your first task to get started."
                   actionLabel="Add Task"
-                  onAction={() => router.push("/quick-add")}
+                  onAction={() => guarded(() => router.push("/quick-add"))}
                 />
               ) : (
                 <EmptyState

@@ -63,6 +63,15 @@ describe("AppTabBar", () => {
     expect(push).toHaveBeenCalledWith("/quick-add");
   });
 
+  it("opens Quick Add once for a double tap", async () => {
+    const push = jest.fn();
+    mockedUseRouter.mockReturnValue({ push });
+    await renderWithProviders(<AppTabBar {...buildProps(0, jest.fn())} />);
+    await fireEvent.press(screen.getByTestId("quick-add-button"));
+    await fireEvent.press(screen.getByTestId("quick-add-button"));
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
   it("forwards the navigator's safe-area insets down to the rendered tab bar", async () => {
     await renderWithProviders(
       <AppTabBar {...buildProps(0, jest.fn(), { top: 44, bottom: 34, left: 0, right: 0 })} />

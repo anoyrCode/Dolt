@@ -97,13 +97,22 @@ describe("Settings", () => {
     expect(screen.getByText("2 tasks")).toBeTruthy();
   });
 
-  it("opens the editor for a project, or a blank one for New project", async () => {
+  it("opens the editor for a project", async () => {
     await renderSettings();
-
     await fireEvent.press(await screen.findByTestId("project-row-coding"));
     expect(mockPush).toHaveBeenCalledWith("/project/coding");
+  });
 
-    await fireEvent.press(screen.getByTestId("new-project"));
+  it("opens a blank editor for New project", async () => {
+    await renderSettings();
+    await fireEvent.press(await screen.findByTestId("new-project"));
     expect(mockPush).toHaveBeenCalledWith("/project/new");
+  });
+
+  it("opens one editor for a double tap", async () => {
+    await renderSettings();
+    await fireEvent.press(await screen.findByTestId("project-row-coding"));
+    await fireEvent.press(screen.getByTestId("project-row-coding"));
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 });
