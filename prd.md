@@ -9,6 +9,8 @@
 > **Update (2026-09-30):** Keputusan desain 3b dicatat di §3.7, §12, §21 dan §23 (bagian "Keputusan Phase 3b"). Tambahan dari diskusi: saat project dihapus, task-nya **dipindahkan** ke project lain (tidak ikut terhapus), dan Settings sekaligus mendapat pilihan tema Light/Dark/System.
 >
 > **Update (2026-09-30):** Keputusan desain Phase 4 dicatat di §7, §7.1, §7.2, §7.3 dan §26 (bagian "Keputusan Phase 4"). Phase 4 dikerjakan sekaligus (Overview, Insights, Streaks). Statistik dihitung dari task yang ada sekarang — task yang di-untick atau dihapus tidak lagi terhitung — dan tanggal selalu memakai zona waktu lokal perangkat.
+>
+> **Update (2026-09-30):** Keputusan desain Phase 5 (polish) dicatat di §12, §15, §19, §22, §28–§32 dan §34 (bagian "Keputusan Phase 5"). Phase 5 dikerjakan sekaligus. User memilih: 1rem = 16px, font Inter, toast tanpa Undo, sidebar tablet selalu terbuka; bagian 1–3 desain (ukuran/aksesibilitas, feedback, two-pane tablet) disetujui user. Bagian gerak (§15) dan daftar sapu bersih (§34) diputuskan executor saat user meminta pekerjaan dilanjutkan tanpa menunggu — keduanya mengikuti spec dan temuan review sebelumnya.
 
 ## 1. Product Overview
 
@@ -766,6 +768,20 @@ Tab **Tasks** pada mode tablet dirender sebagai **two-pane**: list task di kiri,
 - Menambah/mengedit project tetap lewat Settings (tidak ada tombol tambah project di sidebar).
 - Two-pane Tasks tetap di Phase 5.
 
+### Keputusan Phase 5 (two-pane Tasks)
+
+- Two-pane dipakai saat **lebar jendela ≥ 1000pt** (tablet landscape, tablet besar). Di bawah itu (iPad portrait, split-view) Tasks tetap satu kolom dan editor terbuka sebagai modal seperti di HP. Rotasi/ubah ukuran jendela langsung berpindah mode.
+- **Kiri**: isi tab Tasks yang sekarang (search, status, chip, list), lebar ±380pt. **Kanan**: editor task — komponen yang sama dengan modal di HP — mengisi sisa lebar, dipisah garis tipis.
+- Tap baris → baris terpilih (disorot, dibacakan "selected") dan editornya tampil di kanan. Checkbox tetap hanya mencentang.
+- Header panel kanan: "Edit Task" + tombol × untuk menutup (seleksi hilang).
+- Save → panel tetap terbuka dengan nilai yang tersimpan + toast "Task updated". Delete (dengan konfirmasi) → panel kembali kosong + toast "Task deleted".
+- Pindah ke task lain atau menutup panel membuang perubahan yang belum disimpan (sama seperti menutup editor di HP).
+- Task terpilih yang tersembunyi karena filter tetap terbuka sampai ditutup.
+- Belum ada yang dipilih → panel kanan: "Select a task to see its details." (kosong kalau belum ada task sama sekali).
+- Membuka task dari tempat lain di tablet two-pane (list Today, blok Upcoming) → pindah ke tab Tasks dengan task itu terbuka di panel kanan; filter Tasks tetap.
+- Quick Add dan editor project tetap modal. Stats dan Settings tetap satu kolom di tengah.
+- Lebar turun di bawah 1000pt saat task terbuka → panel hilang (perubahan yang belum disimpan hilang); lebar naik lagi → task yang sama tampil lagi.
+
 ---
 
 # 13. Mobile Navigation (Phone)
@@ -850,6 +866,19 @@ Jangan menggunakan animasi:
 - flashy entrance animation
 
 Gunakan motion yang subtle.
+
+### Keputusan Phase 5
+
+Semua animasi 150–250ms, pakai Reanimated (sudah terpasang), dan otomatis mati kalau Reduce Motion di sistem aktif:
+
+- **Press feedback** — semua tombol/baris sedikit memudar (opacity 0.7) selama ditekan.
+- **Checkbox** — tanda centang muncul dengan fade 150ms.
+- **Bottom sheet** — isi sheet naik dari bawah (±220ms), latar belakang memudar.
+- **Toast** — muncul dengan fade + geser naik sedikit (200ms), hilang dengan fade (150ms).
+- **Task muncul/hilang** — task yang baru ditambahkan memudar masuk (200ms), task yang dihapus/tersaring memudar keluar (150ms), baris lain bergeser halus. Tidak ada animasi saat list pertama kali tampil atau saat di-scroll.
+- **Panel editor tablet** — ganti task memakai crossfade 150ms.
+- **Skeleton** — denyut opacity pelan; diam kalau Reduce Motion aktif.
+- Tidak ada bounce, scale besar, atau animasi masuk yang mencolok. Sidebar tidak bisa di-collapse (keputusan user), jadi tidak ada animasi sidebar.
 
 ---
 
@@ -974,6 +1003,12 @@ Task Title
 Metadata
 Secondary Text
 ```
+
+### Keputusan Phase 5
+
+- Font: **Inter** (400 / 500 / 600), dimuat saat app mulai; konten ditahan sampai font siap. Kalau font gagal dimuat, app memakai font sistem (tidak macet).
+- Skala ukuran memakai **1rem = 16px** (bukan 14px): teks 16 / 14 / 12px, dan semua `h-11` / `min-h-11` benar-benar 44pt. Setiap layar dicek ulang untuk tata letak yang berasumsi ukuran lama.
+- Ketebalan hanya 400 (normal), 500 (medium), 600 (semibold). Di Android, ketebalan diambil dari file font Inter yang sesuai — bukan bold tiruan.
 
 ---
 
@@ -1100,6 +1135,12 @@ Two-pane layout untuk Tasks (list + detail/edit side panel)
 ```
 
 Task list harus tetap nyaman dibaca pada kedua ukuran layar, termasuk saat tablet dalam split-view/multitasking.
+
+### Keputusan Phase 5
+
+- Sidebar tetap muncul di lebar ≥ 768pt; two-pane Tasks baru muncul di lebar ≥ 1000pt (lihat §12).
+- Grid 16 minggu di Overview mengecilkan kotaknya (10–14pt) supaya muat di kartu pada layar kecil (termasuk HP 320pt dan Android dengan Display size besar).
+- Grid Year: label M / W / F tetap di tempat sementara minggu-minggunya di-scroll.
 
 ---
 
@@ -1368,6 +1409,10 @@ Create your first task to get started.
 [ Add Task ]
 ```
 
+### Keputusan Phase 5
+
+Empty state yang ada sudah sesuai pola ini ("No tasks yet.", "No tasks match.", "Nothing due today.", pesan Stats). Tambahan: panel kanan tablet two-pane — "Select a task to see its details." (§12).
+
 ---
 
 # 29. Loading State
@@ -1375,6 +1420,13 @@ Create your first task to get started.
 Gunakan skeleton sederhana (custom component) saat membaca data dari AsyncStorage pertama kali.
 
 Jangan menggunakan spinner besar di tengah layar untuk seluruh halaman.
+
+### Keputusan Phase 5
+
+- Skeleton abu-abu sederhana selama data pertama kali dibaca: Today (sapaan + 3 baris task), Tasks (5 baris di bawah search), Stats (grid + kartu), Settings (baris project), editor (garis form).
+- Skeleton baru muncul kalau loading lebih dari **150ms**, supaya load cepat biasa tidak berkedip.
+- Layar menunggu **task dan project** sama-sama selesai dimuat. Jumlah task di Settings/sidebar baru tampil setelah task dimuat (tidak ada "0 tasks" sementara).
+- Kalau loading gagal, tetap pesan error inline yang sudah ada.
 
 ---
 
@@ -1389,6 +1441,11 @@ Unable to create task.
 
 Try again.
 ```
+
+### Keputusan Phase 5
+
+- Kalau penyimpanan ke AsyncStorage gagal, muncul **toast error yang tidak hilang sendiri**: "Couldn't save your tasks." (atau "Couldn't save your projects.") dengan tombol **Try again** yang menyimpan ulang daftar saat ini. Toast hilang setelah penyimpanan berikutnya berhasil.
+- Perubahan tetap terlihat di layar selama itu — tidak ada yang hilang di depan mata user.
 
 ---
 
@@ -1411,6 +1468,14 @@ Auto dismiss sekitar:
 2-3 detik
 ```
 
+### Keputusan Phase 5
+
+- Pesan: "Task created", "Task updated", "Task deleted", "Task completed" (mencentang saja; menghapus centang tidak memunculkan toast). Untuk project: "Project created", "Project updated", "Project deleted".
+- Tanpa tombol Undo (keputusan user) — hapus tetap memakai dialog konfirmasi.
+- Kartu kecil satu baris dengan icon centang, di tengah bawah: di atas tab bar (HP) atau di bawah area konten (tablet). Warna surface + border, bukan warna mencolok.
+- Satu toast sekaligus (yang baru menggantikan yang lama), hilang setelah ±2,5 detik atau saat di-tap, tidak menghalangi tap di tempat lain.
+- Dibacakan oleh screen reader di iOS dan Android.
+
 ---
 
 # 32. Accessibility
@@ -1424,6 +1489,16 @@ Pastikan:
 - Touch target minimal 44x44pt.
 - Checkbox dapat dioperasikan lewat screen reader (state checked/unchecked terbaca).
 - Di tablet dengan keyboard eksternal, navigasi dasar via keyboard tetap berfungsi (focus state terlihat).
+
+### Keputusan Phase 5
+
+- Satu komponen **Touchable** menggantikan semua `Pressable`: target minimal 44×44pt, press feedback, garis fokus (accent) saat difokus keyboard, dan `accessibilityRole` + `accessibilityLabel` wajib. Pengecualian yang disengaja: kotak grid kontribusi (data padat) — tetap tombol berlabel.
+- Fokus keyboard bersifat best-effort: Android memberi tahu app saat fokus pindah (garis fokus app tampil); iPad dengan Full Keyboard Access menggambar ring fokus sistemnya sendiri.
+- Kontras: level 1 grid dibuat jelas berbeda dari kosong; tanggal yang belum datang di kalender bulan memakai abu-abu yang terbaca (bukan dipudarkan); tanda centang di pemilih warna jadi gelap di atas warna terang.
+- Judul layar dan judul modal ditandai sebagai header. Label M/W/F dan nama bulan di grid disembunyikan dari screen reader (tiap kotak sudah menyebut tanggalnya).
+- Dua tombol "Clear filters" dibedakan: yang di baris chip → "Clear priority, project and deadline filters".
+- Task yang selesai di hari lain terbaca "Completed · Sep 28" (bukan hanya jam).
+- Tombol Return di field judul task / nama project langsung menyimpan.
 
 ---
 
@@ -1501,6 +1576,9 @@ Accessibility
 Empty State
 Loading State
 Toast
+Font Inter + skala 1rem = 16px (§19)
+Error toast penyimpanan (§30)
+Sapu bersih sisa temuan (§34)
 ```
 
 ---
@@ -1534,6 +1612,18 @@ broken responsive layout (phone atau tablet)
 unused imports
 duplicate code
 ```
+
+### Keputusan Phase 5 (sapu bersih)
+
+Sisa temuan kecil dari phase-phase sebelumnya yang diselesaikan di Phase 5:
+
+- Task yang menunjuk ke project yang sudah tidak ada (sisa penyimpanan gagal saat hapus project) dipindahkan ke project pertama saat app dibuka — kecuali kalau daftar project baru saja dipulihkan dari data rusak (task dibiarkan supaya tidak kehilangan kaitannya).
+- Completion Rate mengabaikan task selesai yang tidak punya waktu selesai, sama seperti angka lain (§7).
+- Date picker memakai API baru (`onValueChange` / `onDismiss`, tanpa peringatan deprecated), dan picker jam tertutup saat tanggal dihapus.
+- Tap dua kali cepat pada baris task / project tidak membuka dua editor.
+- Kode mati dihapus (`isFiltering`), tipe icon dipindah ke `src/types`, data sidebar tidak dihitung ulang tiap render, chip aktif punya warna dark mode, pemilih icon menandai Folder untuk icon yang tidak dikenal.
+- Zona waktu test di-pin (Asia/Jakarta) supaya test "lewat tengah malam" selalu menguji batas UTC.
+- Pemeriksaan akhir: tidak ada console error/warning di test, `expo export` bersih, tidak ada import yang tidak dipakai.
 
 ---
 
