@@ -366,6 +366,34 @@ describe("TasksProvider", () => {
     });
   });
 
+  describe("moveTasksToProject", () => {
+    it("moves every task of a project, open and completed, and saves it", async () => {
+      const { result } = await renderLoaded();
+      let open!: Task;
+      let done!: Task;
+      let other!: Task;
+      await act(async () => {
+        open = result.current.addTask({ title: "Essay", projectId: "kuliah" });
+        done = result.current.addTask({ title: "Quiz", projectId: "kuliah" });
+        other = result.current.addTask({ title: "Refactor", projectId: "coding" });
+      });
+      await act(async () => {
+        result.current.toggleComplete(done.id);
+      });
+
+      await act(async () => {
+        result.current.moveTasksToProject("kuliah", "personal");
+      });
+
+      const byId = new Map(result.current.tasks.map((task) => [task.id, task]));
+      expect(byId.get(open.id)?.projectId).toBe("personal");
+      expect(byId.get(done.id)).toMatchObject({ projectId: "personal", completed: true });
+      expect(byId.get(other.id)?.projectId).toBe("coding");
+      await settle();
+      expect((await readStored())?.map((task) => task.projectId).sort()).toEqual(["coding", "personal", "personal"]);
+    });
+  });
+
   it("throws when used outside a TasksProvider", async () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
     await expect(renderHook(() => useTasks())).rejects.toThrow(

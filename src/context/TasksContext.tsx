@@ -24,7 +24,8 @@ type Action =
   | { type: "ADD"; task: Task }
   | { type: "UPDATE"; id: string; changes: TaskChanges }
   | { type: "DELETE"; id: string }
-  | { type: "TOGGLE_COMPLETE"; id: string; now: string };
+  | { type: "TOGGLE_COMPLETE"; id: string; now: string }
+  | { type: "MOVE_PROJECT"; fromId: string; toId: string };
 
 // Enforced at runtime too: TypeScript skips excess-property checks when a
 // variable (e.g. a whole draft task) is passed, and completion must only ever
@@ -55,6 +56,10 @@ function reducer(state: Task[], action: Action): Task[] {
           ? { ...task, completed: !task.completed, completedAt: !task.completed ? action.now : null }
           : task
       );
+    case "MOVE_PROJECT":
+      return state.map((task) =>
+        task.projectId === action.fromId ? { ...task, projectId: action.toId } : task
+      );
     default:
       return state;
   }
@@ -77,6 +82,7 @@ export interface TasksContextValue {
   updateTask: (id: string, changes: TaskChanges) => void;
   deleteTask: (id: string) => void;
   toggleComplete: (id: string) => void;
+  moveTasksToProject: (fromId: string, toId: string) => void;
 }
 
 export const TasksContext = createContext<TasksContextValue | null>(null);
@@ -143,10 +149,14 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     (id: string) => dispatch({ type: "TOGGLE_COMPLETE", id, now: new Date().toISOString() }),
     []
   );
+  const moveTasksToProject = useCallback(
+    (fromId: string, toId: string) => dispatch({ type: "MOVE_PROJECT", fromId, toId }),
+    []
+  );
 
   return (
     <TasksContext.Provider
-      value={{ tasks, isLoaded, loadError, addTask, updateTask, deleteTask, toggleComplete }}
+      value={{ tasks, isLoaded, loadError, addTask, updateTask, deleteTask, toggleComplete, moveTasksToProject }}
     >
       {children}
     </TasksContext.Provider>
