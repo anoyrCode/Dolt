@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
@@ -79,6 +79,11 @@ interface TaskFilterBarProps {
 export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps) {
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const close = () => setOpenSheet(null);
+  const open = (sheet: Exclude<OpenSheet, null>) => {
+    // On iOS the keyboard sits above RN modals and would cover the sheet.
+    Keyboard.dismiss();
+    setOpenSheet(sheet);
+  };
 
   const priorityNames = chosenPriorities(query.priorities).map(getPriorityLabel).join(", ");
   const projectNames = projects
@@ -111,7 +116,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
         <Chip
           label={priorityChipLabel(query.priorities)}
           active={query.priorities.length > 0}
-          onPress={() => setOpenSheet("priority")}
+          onPress={() => open("priority")}
           onClear={() => onChange({ ...query, priorities: [] })}
           accessibilityLabel={`Priority filter: ${priorityNames || "any"}`}
           clearAccessibilityLabel="Clear priority filter"
@@ -120,7 +125,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
         <Chip
           label={projectChipLabel(query.projectIds, projects)}
           active={query.projectIds.length > 0}
-          onPress={() => setOpenSheet("project")}
+          onPress={() => open("project")}
           onClear={() => onChange({ ...query, projectIds: [] })}
           accessibilityLabel={`Project filter: ${projectNames || "any"}`}
           clearAccessibilityLabel="Clear project filter"
@@ -129,7 +134,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
         <Chip
           label={query.deadline ? DEADLINE_LABELS[query.deadline] : "Deadline"}
           active={query.deadline !== null}
-          onPress={() => setOpenSheet("deadline")}
+          onPress={() => open("deadline")}
           onClear={() => onChange({ ...query, deadline: null })}
           accessibilityLabel={`Deadline filter: ${query.deadline ? DEADLINE_LABELS[query.deadline] : "any"}`}
           clearAccessibilityLabel="Clear deadline filter"
@@ -138,7 +143,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
         <Chip
           label={`Sort: ${sortLabel}`}
           active={false}
-          onPress={() => setOpenSheet("sort")}
+          onPress={() => open("sort")}
           accessibilityLabel={`Sort: ${sortLabel}`}
           testID="filter-sort"
         />

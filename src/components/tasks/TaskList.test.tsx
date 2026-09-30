@@ -1,5 +1,5 @@
 import { Text } from "react-native";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, within } from "@testing-library/react-native";
 import { defaultProjects } from "../../data/seedData";
 import type { Task } from "../../types/task";
 import { TaskList } from "./TaskList";
@@ -93,5 +93,36 @@ describe("TaskList", () => {
     );
     expect(screen.getByText("Nothing here")).toBeTruthy();
     expect(screen.getByText("Footer block")).toBeTruthy();
+  });
+
+  it("keeps the empty state and footer inside the scrolling list, so a tall footer can still be reached", async () => {
+    await render(
+      <TaskList
+        tasks={[]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<Text>Nothing here</Text>}
+        footer={<Text>Footer block</Text>}
+      />
+    );
+    const list = screen.getByTestId("task-list");
+    expect(within(list).getByText("Nothing here")).toBeTruthy();
+    expect(within(list).getByText("Footer block")).toBeTruthy();
+  });
+
+  it("lets the first tap on a row work while the search keyboard is open, and hides the keyboard on scroll", async () => {
+    await render(
+      <TaskList
+        tasks={[buildTask({ id: "a", title: "Buy milk" })]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<Text>Nothing here</Text>}
+      />
+    );
+    const list = screen.getByTestId("task-list");
+    expect(list.props.keyboardShouldPersistTaps).toBe("handled");
+    expect(list.props.keyboardDismissMode).toBe("on-drag");
   });
 });

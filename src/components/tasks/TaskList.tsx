@@ -15,14 +15,6 @@ interface TaskListProps {
 }
 
 export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now, footer }: TaskListProps) {
-  if (tasks.length === 0) {
-    return (
-      <>
-        {emptyState}
-        {footer}
-      </>
-    );
-  }
   const projectsById = new Map(projects.map((project) => [project.id, project]));
 
   return (
@@ -38,7 +30,13 @@ export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, n
           now={now}
         />
       )}
+      // The empty state stays inside the list so a tall footer (Today's Upcoming block) can still scroll.
+      ListEmptyComponent={<>{emptyState}</>}
       ListFooterComponent={footer}
+      // After a search, the first tap on a row should act on it instead of only closing the keyboard.
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      testID="task-list"
     />
   );
 }

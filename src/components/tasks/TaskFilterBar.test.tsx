@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Keyboard } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { defaultProjects } from "../../data/seedData";
 import { DEFAULT_TASK_QUERY, type TaskQuery } from "../../utils/taskQuery";
@@ -131,5 +132,26 @@ describe("TaskFilterBar", () => {
     await fireEvent.press(screen.getByTestId("filter-sheet-done"));
 
     expect(screen.queryByTestId("priority-sheet")).toBeNull();
+  });
+
+  it("closes the keyboard before opening any sheet, so the sheet isn't hidden behind it", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    try {
+      await renderBar();
+      const chips = [
+        ["filter-priority", "priority-sheet"],
+        ["filter-project", "project-sheet"],
+        ["filter-deadline", "deadline-sheet"],
+        ["filter-sort", "sort-sheet"],
+      ];
+      for (const [chip, sheet] of chips) {
+        dismiss.mockClear();
+        await fireEvent.press(screen.getByTestId(chip));
+        expect(dismiss).toHaveBeenCalled();
+        await fireEvent.press(screen.getByTestId(`${sheet}-backdrop`));
+      }
+    } finally {
+      dismiss.mockRestore();
+    }
   });
 });
