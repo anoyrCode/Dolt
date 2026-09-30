@@ -6,6 +6,9 @@ import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 import type { AppShellProps, NavItem, SidebarProject } from "./types";
 
+// Fixed, so the toast can centre beside it (§31).
+export const SIDEBAR_WIDTH = 256;
+
 export function TabletSidebar({
   items,
   activeKey,
@@ -17,8 +20,8 @@ export function TabletSidebar({
 }: AppShellProps) {
   return (
     <View
-      className="w-64 border-r border-border bg-surface px-3 py-4 dark:border-border-dark dark:bg-surface-dark"
-      style={{ paddingTop: insets.top }}
+      className="border-r border-border bg-surface px-3 py-4 dark:border-border-dark dark:bg-surface-dark"
+      style={{ width: SIDEBAR_WIDTH, paddingTop: insets.top }}
       testID="tablet-sidebar"
     >
       <Touchable

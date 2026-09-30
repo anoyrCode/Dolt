@@ -1,12 +1,19 @@
 import type { ReactElement, ReactNode } from "react";
 import { render } from "@testing-library/react-native";
+import { ToastHost } from "../components/ui/ToastHost";
 import { ProjectsProvider } from "../context/ProjectsContext";
 import { TasksProvider } from "../context/TasksContext";
+import { ToastProvider } from "../context/ToastContext";
 
 function Providers({ children }: { children: ReactNode }) {
   return (
     <ProjectsProvider>
-      <TasksProvider>{children}</TasksProvider>
+      <TasksProvider>
+        <ToastProvider>
+          {children}
+          <ToastHost />
+        </ToastProvider>
+      </TasksProvider>
     </ProjectsProvider>
   );
 }

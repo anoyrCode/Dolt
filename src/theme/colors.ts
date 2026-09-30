@@ -8,6 +8,7 @@ export const colors = {
     textPrimary: "#18181B",
     textSecondary: "#71717A",
     accent: "#2563EB",
+    danger: "#DC2626",
   },
   dark: {
     background: "#0F0F10",
@@ -16,6 +17,7 @@ export const colors = {
     textPrimary: "#FAFAFA",
     textSecondary: "#A1A1AA",
     accent: "#3B82F6",
+    danger: "#F87171",
   },
 } as const;
 

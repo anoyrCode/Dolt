@@ -3,8 +3,10 @@ import { Stack } from "expo-router";
 import { AppFontsGate } from "../src/components/AppFontsGate";
 import { ThemeProvider } from "../src/hooks/useAppTheme";
 import { ThemeSync } from "../src/components/ThemeSync";
+import { ToastHost } from "../src/components/ui/ToastHost";
 import { ProjectsProvider } from "../src/context/ProjectsContext";
 import { TasksProvider } from "../src/context/TasksContext";
+import { ToastProvider } from "../src/context/ToastContext";
 
 export default function RootLayout() {
   return (
@@ -13,13 +15,16 @@ export default function RootLayout() {
         <ThemeSync />
         <ProjectsProvider>
           <TasksProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="task/[id]" options={{ presentation: "modal" }} />
-              <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
-              <Stack.Screen name="project/new" options={{ presentation: "modal" }} />
-              <Stack.Screen name="project/[id]" options={{ presentation: "modal" }} />
-            </Stack>
+            <ToastProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="task/[id]" options={{ presentation: "modal" }} />
+                <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
+                <Stack.Screen name="project/new" options={{ presentation: "modal" }} />
+                <Stack.Screen name="project/[id]" options={{ presentation: "modal" }} />
+              </Stack>
+              <ToastHost />
+            </ToastProvider>
           </TasksProvider>
         </ProjectsProvider>
       </ThemeProvider>
