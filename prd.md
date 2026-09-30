@@ -3,6 +3,8 @@
 > **Catatan revisi (2026-09-28):** Rencana awal dokumen ini berbasis web (React + Vite). Setelah diskusi, arah proyek diubah menjadi **aplikasi native mobile & tablet** (React Native + Expo), supaya bisa dipakai langsung dari HP/tablet tanpa browser, jalan offline, dan terasa seperti aplikasi asli sehari-hari. Bagian tech stack, navigasi, dan responsive design di bawah sudah disesuaikan dengan arah ini. Fitur, prinsip desain, dan data structure inti tidak berubah.
 >
 > **Update (2026-09-28):** Referensi visual (folder `mockup/`) dipakai sebagai acuan gaya visual (warna, spacing, card style) — bukan acuan platform, karena sebagian besar mockup berupa tampilan desktop yang di luar scope. Dari mockup HP diadopsi: struktur tab Productivity (Overview/Insights/Streaks, lihat §7) termasuk fitur baru **Streaks**, dan palet warna konkret (lihat §20). Nama app di mockup ("Taskra") belum diputuskan, masih placeholder.
+>
+> **Update (2026-09-30):** Phase 3 dibagi dua: **3a** (search, filter, sorting, Upcoming, blok "Upcoming deadlines" di Today) lalu **3b** (project buatan sendiri: nama/icon/warna, icon project, daftar project di sidebar tablet, halaman Settings). Keputusan desain 3a dicatat di §4, §5, §6 dan §11 (bagian "Keputusan Phase 3a").
 
 ## 1. Product Overview
 
@@ -299,7 +301,15 @@ Shortcut opsional (hanya berlaku di tablet dengan keyboard eksternal terpasang):
 Cmd/Ctrl + K
 ```
 
-untuk fokus ke search. Di HP, akses search cukup lewat tap icon search.
+untuk fokus ke search.
+
+### Keputusan Phase 3a
+
+- Search bar selalu tampil di bagian atas tab **Tasks** (HP dan tablet), dengan tombol × untuk mengosongkan.
+- Pencarian tidak membedakan huruf besar/kecil dan mengabaikan spasi di awal/akhir.
+- Task cocok jika teks pencarian muncul di **title**, **description**, atau **nama project**-nya.
+- Search kosong = tidak memfilter apa pun.
+- Search digabung dengan filter lain (§5) memakai AND.
 
 ---
 
@@ -356,6 +366,42 @@ Status = Active
 
 Catatan: karena bottom nav di HP hanya punya 5 slot, halaman **Upcoming** dan **Projects** tidak berdiri sendiri sebagai tab — keduanya diakses sebagai filter/segmented control di dalam tab **Tasks** (lihat §13). Di tablet, Projects tetap tampil sebagai daftar terpisah di sidebar (§12) karena ruang tersedia.
 
+### Keputusan Phase 3a
+
+**Aturan filter**
+
+- **Status** (segmented control): All = semua; Active = belum selesai; Completed = sudah selesai; Overdue = belum selesai dan deadline-nya sudah lewat (aturan yang sama dengan label "Overdue" di §3.5).
+- **Priority** dan **Project**: boleh pilih lebih dari satu. Di dalam satu jenis digabung dengan OR (mis. High *atau* Urgent). Tidak memilih apa pun = semua.
+- **Deadline**: satu pilihan saja:
+  - Today, Tomorrow, No Deadline.
+  - **This Week** = hari ini sampai hari Minggu minggu ini (minggu dimulai hari Senin).
+  - **Upcoming** = tanggal deadline setelah hari ini, berapa pun jauhnya. Di HP, inilah tempat "Upcoming" (§13).
+  - **Overdue** = sama dengan status Overdue (belum selesai dan lewat deadline).
+  - Selain Overdue, filter deadline hanya melihat tanggal. Sudah selesai atau belum diatur lewat filter Status.
+- Antar jenis (search, status, priority, project, deadline) digabung dengan AND.
+
+**Tampilan di tab Tasks**
+
+```
+[ Search tasks...                        x ]
+
+| All | Active | Completed | Overdue |
+
+(Priority: High x) (Project v) (Deadline v) (Sort: Nearest deadline v)  Clear
+```
+
+- Baris chip bisa digeser ke samping: **Priority**, **Project**, **Deadline**, **Sort**.
+- Tap chip membuka bottom sheet khusus untuk setelan itu: checklist untuk Priority dan Project, satu pilihan untuk Deadline, pilihan urutan + arah untuk Sort.
+- Chip yang aktif menampilkan pilihannya (mis. "High", "High +1", "2 projects") dan tombol × untuk menghapusnya, sehingga baris chip sekaligus menjadi ringkasan filter yang aktif.
+- **Clear** di baris chip muncul kalau ada filter Priority/Project/Deadline yang aktif, dan hanya menghapus ketiganya.
+- Kalau filter membuat daftar kosong, tampilkan "No tasks match." dengan tombol **Clear filters** yang mengosongkan search, status (kembali ke All) dan semua chip, tapi tidak mengubah Sort. Ini berbeda dari empty state §28 ("No tasks yet.") yang hanya muncul kalau memang belum ada task sama sekali.
+- Filter semua cukup 1–2 tap (§27): status 1 tap; priority/project/deadline = tap chip lalu tap pilihan.
+
+**Penyimpanan filter**
+
+- Filter tetap ada saat pindah-pindah tab, tapi kembali ke default saat aplikasi ditutup dan dibuka lagi (tidak disimpan).
+- Tujuannya supaya user tidak bingung melihat daftar yang "hilang" karena filter lama yang terlupa.
+
 ---
 
 # 6. Sorting
@@ -381,6 +427,28 @@ Default sorting:
 ```
 Nearest Deadline
 ```
+
+### Keputusan Phase 3a
+
+Arti arah (Ascending/Descending) untuk tiap pilihan, dan arah default-nya:
+
+| Urutan | Ascending | Descending | Default |
+|---|---|---|---|
+| Due Date | terdekat dulu | terjauh dulu | Ascending ("Nearest deadline") |
+| Priority | Low dulu | Urgent dulu | Descending |
+| Created Date | terlama dulu | terbaru dulu | Descending |
+| Alphabetical | A→Z | Z→A | Ascending |
+
+Di sheet Sort, arah ditulis dengan bahasa biasa (mis. "Nearest first / Latest first", "Highest first / Lowest first", "Newest first / Oldest first", "A–Z / Z–A").
+
+Aturan tambahan:
+
+- Task tanpa deadline selalu di paling bawah untuk urutan Due Date, ke arah mana pun.
+- Due Date dengan tanggal sama: task yang punya jam diurutkan menurut jamnya; task tanpa jam dianggap jatuh tempo di akhir hari.
+- Kalau masih sama, urutkan menurut priority (Urgent dulu), lalu created date (terlama dulu).
+- Priority yang sama diurutkan menurut deadline terdekat.
+- Alphabetical tidak membedakan huruf besar/kecil.
+- **Task yang sudah selesai selalu di bawah task yang belum selesai**, di semua tampilan; masing-masing kelompok diurutkan dengan aturan yang sama.
 
 ---
 
@@ -524,6 +592,26 @@ TODAY
 
 ✓ Fix login bug
   Coding
+```
+
+### Keputusan Phase 3a
+
+- Daftar **Today** diurutkan dengan urutan default (deadline terdekat dulu, task selesai di bawah; lihat §6).
+- Di bawah daftar Today ada blok **Upcoming**:
+  - Isinya maksimal 5 task yang **belum selesai** dengan deadline **setelah hari ini**, deadline terdekat dulu.
+  - Dikelompokkan per hari dengan label: "Tomorrow" untuk besok, selain itu "Thu, 2 Oct".
+  - Tiap baris: jam (kalau ada) · titik warna project · judul task. Tap membuka task tersebut.
+  - Kalau tidak ada task seperti itu, blok ini tidak ditampilkan.
+
+```
+UPCOMING
+
+Tomorrow
+09:00  ● Revise database schema
+11:00  ● Bimbingan skripsi
+
+Thu, 2 Oct
+       ● Design mobile app
 ```
 
 ---
@@ -1203,15 +1291,24 @@ TasksContext + useReducer
 
 ## Phase 3
 
-Implementasikan:
+Dibagi dua bagian.
+
+**Phase 3a** — mencari dan mengatur task:
 
 ```
-Priority
-Deadline
-Project (ProjectsContext + storage/projectStorage.ts)
-Search
-Filter (termasuk Upcoming & Project filter di dalam Tasks)
-Sorting
+Search (§4)
+Filter: status, priority, project, deadline termasuk Upcoming (§5)
+Sorting (§6)
+Blok "Upcoming" di Today (§11)
+Bottom sheet bersama untuk chip filter dan pemilih project
+```
+
+**Phase 3b** — project buatan sendiri:
+
+```
+Tambah/edit project (nama, icon, warna) di Settings
+Menampilkan icon project
+Daftar project di sidebar tablet (§12)
 ```
 
 ## Phase 4
