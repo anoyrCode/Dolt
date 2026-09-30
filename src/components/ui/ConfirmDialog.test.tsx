@@ -1,3 +1,4 @@
+import { Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -38,5 +39,10 @@ describe("ConfirmDialog", () => {
     const props = await renderDialog();
     await fireEvent.press(screen.getByTestId("confirm-dialog-confirm"));
     expect(props.onConfirm).toHaveBeenCalled();
+  });
+
+  it("shows extra content between the message and the buttons", async () => {
+    await renderDialog({ children: <Text>Pick a project</Text> });
+    expect(screen.getByText("Pick a project")).toBeTruthy();
   });
 });

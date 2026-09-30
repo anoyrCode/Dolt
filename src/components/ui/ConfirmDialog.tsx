@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 
 interface ConfirmDialogProps {
@@ -9,6 +10,7 @@ interface ConfirmDialogProps {
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: ReactNode;
 }
 
 export function ConfirmDialog({
@@ -20,6 +22,7 @@ export function ConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -27,6 +30,7 @@ export function ConfirmDialog({
         <View className="w-full max-w-sm rounded-lg bg-surface p-5 dark:bg-surface-dark">
           <Text className="text-base font-semibold text-text-primary dark:text-text-primary-dark">{title}</Text>
           <Text className="mt-2 text-sm text-text-secondary dark:text-text-secondary-dark">{message}</Text>
+          {children ? <View className="mt-3">{children}</View> : null}
           <View className="mt-5 flex-row justify-end gap-2">
             <Pressable
               accessibilityRole="button"
