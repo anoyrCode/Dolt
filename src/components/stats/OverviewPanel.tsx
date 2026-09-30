@@ -26,7 +26,7 @@ export function OverviewPanel({ tasks, projects, counts, now }: OverviewPanelPro
   return (
     <View className="gap-4">
       <StatsCard title="Task Activity">
-        <ContributionGrid weeks={weeks} selectedKey={selectedKey} onSelect={setSelectedKey} testID="activity-grid" />
+        <ContributionGrid weeks={weeks} selectedKey={selectedKey} onSelect={setSelectedKey} fit testID="activity-grid" />
         <CellCaption dateKey={selectedKey} count={selectedKey ? counts.get(selectedKey) ?? 0 : 0} />
         <View className="mt-3 flex-row items-center justify-between">
           <Text className="flex-1 text-sm text-text-primary dark:text-text-primary-dark">

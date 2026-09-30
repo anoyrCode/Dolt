@@ -60,6 +60,18 @@ describe("ContributionGrid", () => {
     expect(screen.queryByText("Jan")).toBeNull();
     expect(screen.queryByText("M")).toBeNull();
   });
+
+  it("shrinks its squares to fit a narrow card when asked to fit", async () => {
+    await render(<ContributionGrid weeks={buildRecentWeeks(counts, now)} selectedKey={null} onSelect={jest.fn()} fit testID="grid" />);
+    await fireEvent(screen.getByTestId("grid"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 250, height: 120 } } });
+    expect(StyleSheet.flatten(screen.getByTestId("grid-2026-09-28").props.style).width).toBe(11);
+  });
+
+  it("keeps its full size when it isn't asked to fit", async () => {
+    await render(<ContributionGrid weeks={buildRecentWeeks(counts, now)} selectedKey={null} onSelect={jest.fn()} testID="grid" />);
+    await fireEvent(screen.getByTestId("grid"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 250, height: 120 } } });
+    expect(StyleSheet.flatten(screen.getByTestId("grid-2026-09-28").props.style).width).toBe(14);
+  });
 });
 
 describe("CellCaption", () => {

@@ -16,7 +16,13 @@ import { allTimeSummary, countInCurrentPeriod, monthSummary, type BestDay } from
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Text } from "../ui/Text";
 import { CellCaption } from "./CellCaption";
-import { ContributionGrid, ContributionLegend, GRID_COLUMN_PITCH, GRID_LEADING_INSET } from "./ContributionGrid";
+import {
+  ContributionGrid,
+  ContributionLegend,
+  ContributionRowLabels,
+  GRID_COLUMN_PITCH,
+  MONTH_LABEL_HEIGHT,
+} from "./ContributionGrid";
 import { HourBars } from "./HourBars";
 import { MonthCalendar } from "./MonthCalendar";
 import { StatsCard } from "./StatsCard";
@@ -155,7 +161,7 @@ function YearSection({ counts, now, selectedKey, selectedCount, onSelect }: Sect
     // back every minute while the user is scrolling through the year.
     if (viewportWidth > 0) {
       scrollRef.current?.scrollTo({
-        x: yearScrollOffset(weeks, GRID_COLUMN_PITCH, viewportWidth, GRID_LEADING_INSET),
+        x: yearScrollOffset(weeks, GRID_COLUMN_PITCH, viewportWidth),
         animated: false,
       });
     }
@@ -163,20 +169,26 @@ function YearSection({ counts, now, selectedKey, selectedCount, onSelect }: Sect
 
   return (
     <StatsCard title={String(year)}>
-      <ScrollView
-        ref={scrollRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
-      >
-        <ContributionGrid
-          weeks={weeks}
-          selectedKey={selectedKey}
-          onSelect={onSelect}
-          monthLabels={monthLabelsForWeeks(weeks)}
-          testID="year-grid"
-        />
-      </ScrollView>
+      {/* The M/W/F labels sit outside the scroll, so they stay put while the year scrolls (§22). */}
+      <View className="flex-row">
+        <ContributionRowLabels topInset={MONTH_LABEL_HEIGHT} testID="year-grid-row-labels" />
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
+          testID="year-scroll"
+        >
+          <ContributionGrid
+            weeks={weeks}
+            selectedKey={selectedKey}
+            onSelect={onSelect}
+            monthLabels={monthLabelsForWeeks(weeks)}
+            rowLabels={false}
+            testID="year-grid"
+          />
+        </ScrollView>
+      </View>
       <CellCaption dateKey={selectedKey} count={selectedCount} />
       <View className="mt-3 flex-row items-center justify-between">
         <Text className="flex-1 text-sm text-text-primary dark:text-text-primary-dark">

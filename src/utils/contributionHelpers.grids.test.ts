@@ -5,6 +5,7 @@ import {
   buildWeekdayBars,
   buildYearWeeks,
   countByHour,
+  fitCellSize,
   monthLabelsForWeeks,
   summarizeCells,
   yearScrollOffset,
@@ -140,5 +141,14 @@ describe("yearScrollOffset with the weekday-label column", () => {
     const lastColumnEnd = 20 + 53 * 17 - 3;
     expect(offset + 302).toBeGreaterThanOrEqual(lastColumnEnd);
     expect(offset).toBe(20 + 53 * 17 - 302);
+  });
+});
+
+describe("fitCellSize", () => {
+  it("shrinks squares to fit the width, between 10 and 14pt", () => {
+    expect(fitCellSize(286, 16, 3, 20)).toBe(13);
+    expect(fitCellSize(400, 16, 3, 20)).toBe(14);
+    expect(fitCellSize(200, 16, 3, 20)).toBe(10);
+    expect(fitCellSize(0, 16, 3, 20)).toBe(10);
   });
 });

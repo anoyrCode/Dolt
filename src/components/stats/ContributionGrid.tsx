@@ -1,8 +1,8 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { colors, contributionColors } from "../../theme/colors";
-import { describeDay, type GridWeek } from "../../utils/contributionHelpers";
+import { describeDay, fitCellSize, type GridWeek } from "../../utils/contributionHelpers";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 
@@ -14,37 +14,89 @@ export const GRID_COLUMN_PITCH = CELL_SIZE + CELL_GAP;
 // Fixed pixel sizes (not rem classes) so scrolling math can rely on them.
 const ROW_LABEL_WIDTH = 16;
 const ROW_LABEL_GAP = 4;
-export const GRID_LEADING_INSET = ROW_LABEL_WIDTH + ROW_LABEL_GAP;
+const GRID_LEADING_INSET = ROW_LABEL_WIDTH + ROW_LABEL_GAP;
+export const MONTH_LABEL_HEIGHT = 16;
 const ROW_LABELS = ["M", "", "W", "", "F", "", ""];
+
+// The M/W/F column. Hidden from screen readers: every square names its own date.
+export function ContributionRowLabels({
+  cellSize = CELL_SIZE,
+  topInset = 0,
+  testID,
+}: {
+  cellSize?: number;
+  topInset?: number;
+  testID: string;
+}) {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: ROW_LABEL_WIDTH, marginRight: ROW_LABEL_GAP, marginTop: topInset, gap: CELL_GAP }}
+      testID={testID}
+    >
+      {ROW_LABELS.map((label, index) => (
+        <Text
+          key={index}
+          className="text-[10px] text-text-secondary dark:text-text-secondary-dark"
+          style={{ height: cellSize, lineHeight: cellSize }}
+        >
+          {label}
+        </Text>
+      ))}
+    </View>
+  );
+}
 
 interface ContributionGridProps {
   weeks: GridWeek[];
   selectedKey: string | null;
   onSelect: (dateKey: string) => void;
   monthLabels?: { weekIndex: number; label: string }[];
+  // Measure the available width and shrink the squares (10–14pt) to fit it (§22).
+  fit?: boolean;
+  // Off when the caller draws ContributionRowLabels itself, outside a scroll view.
+  rowLabels?: boolean;
   testID: string;
 }
 
-export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, testID }: ContributionGridProps) {
+export function ContributionGrid({
+  weeks,
+  selectedKey,
+  onSelect,
+  monthLabels,
+  fit = false,
+  rowLabels = true,
+  testID,
+}: ContributionGridProps) {
   const { colorScheme } = useColorScheme();
   const scheme = colorScheme === "dark" ? "dark" : "light";
   const shades = contributionColors[scheme].cells;
   const outline = colors[scheme].textPrimary;
+  const [cellSize, setCellSize] = useState(CELL_SIZE);
+  const leadingInset = rowLabels ? GRID_LEADING_INSET : 0;
+  const pitch = cellSize + CELL_GAP;
 
   return (
-    <View testID={testID}>
+    <View
+      onLayout={
+        fit
+          ? (event) => setCellSize(fitCellSize(event.nativeEvent.layout.width, weeks.length, CELL_GAP, leadingInset))
+          : undefined
+      }
+      testID={testID}
+    >
       {monthLabels ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          className="h-4"
-          style={{ marginLeft: GRID_LEADING_INSET, width: weeks.length * GRID_COLUMN_PITCH }}
+          style={{ marginLeft: leadingInset, height: MONTH_LABEL_HEIGHT, width: weeks.length * pitch }}
         >
           {monthLabels.map(({ weekIndex, label }) => (
             <Text
               key={label}
               className="absolute text-[10px] text-text-secondary dark:text-text-secondary-dark"
-              style={{ left: weekIndex * GRID_COLUMN_PITCH }}
+              style={{ left: weekIndex * pitch }}
             >
               {label}
             </Text>
@@ -52,21 +104,7 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
         </View>
       ) : null}
       <View className="flex-row">
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ width: ROW_LABEL_WIDTH, marginRight: ROW_LABEL_GAP, gap: CELL_GAP }}
-        >
-          {ROW_LABELS.map((label, index) => (
-            <Text
-              key={index}
-              className="text-[10px] text-text-secondary dark:text-text-secondary-dark"
-              style={{ height: CELL_SIZE, lineHeight: CELL_SIZE }}
-            >
-              {label}
-            </Text>
-          ))}
-        </View>
+        {rowLabels ? <ContributionRowLabels cellSize={cellSize} testID={`${testID}-row-labels`} /> : null}
         <View className="flex-row" style={{ gap: CELL_GAP }}>
           {weeks.map((week, weekIndex) => (
             <View key={weekIndex} style={{ gap: CELL_GAP }}>
@@ -78,13 +116,14 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
                     count={cell.count}
                     isFuture={cell.isFuture}
                     color={shades[cell.level]}
+                    cellSize={cellSize}
                     outline={outline}
                     selected={cell.dateKey === selectedKey}
                     onSelect={onSelect}
                     testID={`${testID}-${cell.dateKey}`}
                   />
                 ) : (
-                  <View key={`empty-${dayIndex}`} style={{ width: CELL_SIZE, height: CELL_SIZE }} />
+                  <View key={`empty-${dayIndex}`} style={{ width: cellSize, height: cellSize }} />
                 )
               )}
             </View>
@@ -100,6 +139,7 @@ interface GridSquareProps {
   count: number;
   isFuture: boolean;
   color: string;
+  cellSize: number;
   outline: string;
   selected: boolean;
   onSelect: (dateKey: string) => void;
@@ -113,12 +153,13 @@ const GridSquare = memo(function GridSquare({
   count,
   isFuture,
   color,
+  cellSize,
   outline,
   selected,
   onSelect,
   testID,
 }: GridSquareProps) {
-  const style = { width: CELL_SIZE, height: CELL_SIZE, borderRadius: 3, backgroundColor: color };
+  const style = { width: cellSize, height: cellSize, borderRadius: 3, backgroundColor: color };
   // Days that haven't happened yet are drawn but can't be picked.
   if (isFuture) return <View style={style} testID={testID} />;
   return (

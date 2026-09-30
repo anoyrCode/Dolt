@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import type { Task } from "../../types/task";
 import { buildDailyCounts } from "../../utils/contributionHelpers";
 import { InsightsPanel, type InsightPeriod } from "./InsightsPanel";
@@ -75,5 +75,14 @@ describe("InsightsPanel", () => {
     expect(screen.getByTestId("summary-average").props.accessibilityLabel).toBe("Average / Day, 0.0");
     expect(screen.getByTestId("summary-best").props.accessibilityLabel).toBe("Best Day, 3, Sep 28");
     expect(screen.getByTestId("summary-rate").props.accessibilityLabel).toBe("Completion Rate, 88%, of all tasks");
+  });
+
+  it("keeps the weekday labels in place while the year scrolls", async () => {
+    await render(<Harness />);
+    await fireEvent.press(screen.getByTestId("insights-period-year"));
+    expect(screen.getByTestId("year-grid-row-labels", { includeHiddenElements: true })).toBeTruthy();
+    expect(
+      within(screen.getByTestId("year-scroll")).queryByTestId("year-grid-row-labels", { includeHiddenElements: true })
+    ).toBeNull();
   });
 });

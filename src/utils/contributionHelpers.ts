@@ -179,3 +179,17 @@ export function yearScrollOffset(
   const maxOffset = Math.max(0, leadingInset + weeks.length * columnPitch - viewportWidth);
   return Math.min(maxOffset, Math.max(0, leadingInset + (currentWeek + 2) * columnPitch - viewportWidth));
 }
+
+// The largest square size (clamped) at which `weekCount` columns, their gaps and
+// the weekday-label column fit in `availableWidth` (§22).
+export function fitCellSize(
+  availableWidth: number,
+  weekCount: number,
+  gap: number,
+  leadingInset: number,
+  min = 10,
+  max = 14
+): number {
+  const size = Math.floor((availableWidth - leadingInset - (weekCount - 1) * gap) / weekCount);
+  return Math.max(min, Math.min(max, size));
+}
