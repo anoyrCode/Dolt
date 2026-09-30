@@ -1,6 +1,7 @@
+import type { Project } from "../types/project";
 import type { Task } from "../types/task";
 import { completionDate, type DailyCounts } from "./contributionHelpers";
-import { addDays, startOfWeek, toDateKey } from "./dateHelpers";
+import { addDays, daysFromToday, startOfWeek, toDateKey } from "./dateHelpers";
 
 export type StatPeriod = "day" | "week" | "month";
 
@@ -90,4 +91,82 @@ export function describeChange(change: Change, period: StatPeriod): string | nul
     case "none":
       return null;
   }
+}
+
+export interface ProjectCount {
+  project: Project;
+  count: number;
+}
+
+export function projectBreakdown(tasks: Task[], projects: Project[], now: Date): ProjectCount[] {
+  const monthPrefix = toDateKey(now).slice(0, 7);
+  const counts = new Map<string, number>();
+  for (const task of tasks) {
+    const done = completionDate(task);
+    if (done && toDateKey(done).startsWith(monthPrefix)) {
+      counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
+    }
+  }
+  return projects
+    .map((project, index) => ({ project, count: counts.get(project.id) ?? 0, index }))
+    .sort((a, b) => b.count - a.count || a.index - b.index)
+    .map(({ project, count }) => ({ project, count }));
+}
+
+export interface BestDay {
+  dateKey: string;
+  count: number;
+}
+
+function bestDayOf(entries: Iterable<[string, number]>): BestDay | null {
+  let best: BestDay | null = null;
+  for (const [dateKey, count] of entries) {
+    if (count <= 0) continue;
+    // On a tie the most recent day wins (§7.2).
+    if (!best || count > best.count || (count === best.count && dateKey > best.dateKey)) best = { dateKey, count };
+  }
+  return best;
+}
+
+function roundToOneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+export interface MonthSummary {
+  total: number;
+  averagePerDay: number;
+  bestDay: BestDay | null;
+}
+
+export function monthSummary(counts: DailyCounts, now: Date): MonthSummary {
+  const todayKey = toDateKey(now);
+  const monthPrefix = todayKey.slice(0, 7);
+  const entries = [...counts].filter(([key]) => key.startsWith(monthPrefix) && key <= todayKey);
+  const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  return { total, averagePerDay: roundToOneDecimal(total / now.getDate()), bestDay: bestDayOf(entries) };
+}
+
+export interface AllTimeSummary {
+  total: number;
+  averagePerDay: number | null;
+  bestDay: BestDay | null;
+  completionRate: number | null;
+}
+
+export function allTimeSummary(tasks: Task[], counts: DailyCounts, now: Date): AllTimeSummary {
+  let total = 0;
+  let firstKey: string | null = null;
+  for (const [key, count] of counts) {
+    total += count;
+    if (firstKey === null || key < firstKey) firstKey = key;
+  }
+  // Days from the first completion through today, counting both ends.
+  const days = firstKey === null ? 0 : Math.max(1, 1 - daysFromToday(firstKey, now));
+  const completed = tasks.filter((task) => task.completed).length;
+  return {
+    total,
+    averagePerDay: firstKey === null ? null : roundToOneDecimal(total / days),
+    bestDay: bestDayOf(counts),
+    completionRate: tasks.length === 0 ? null : Math.round((completed / tasks.length) * 100),
+  };
 }
