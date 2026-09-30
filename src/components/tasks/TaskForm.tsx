@@ -4,6 +4,7 @@ import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { colors, priorityColors } from "../../theme/colors";
+import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
@@ -177,7 +178,12 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
           <Dropdown
             label="Project"
             value={projectId}
-            options={projects.map((project) => ({ value: project.id, label: project.name, color: project.color }))}
+            options={projects.map((project) => ({
+              value: project.id,
+              label: project.name,
+              color: project.color,
+              icon: getProjectIcon(project.icon),
+            }))}
             onChange={setProjectId}
             testID="task-project"
           />

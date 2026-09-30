@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
-import { Check, ChevronDown } from "lucide-react-native";
+import { ChevronDown } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { OptionList, type ListOption } from "./OptionList";
 import { Sheet } from "./Sheet";
 
-export interface DropdownOption {
-  value: string;
-  label: string;
-  color?: string;
-}
+export type DropdownOption = ListOption;
 
 interface DropdownProps {
   label: string;
@@ -24,6 +21,7 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const selected = options.find((option) => option.value === value);
+  const SelectedIcon = selected?.icon;
 
   return (
     <>
@@ -38,7 +36,9 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
         className="min-h-11 flex-row items-center gap-2 rounded-sm border border-border px-3 dark:border-border-dark"
         testID={testID}
       >
-        {selected?.color ? (
+        {SelectedIcon ? (
+          <SelectedIcon size={16} color={selected?.color ?? palette.textSecondary} testID={`${testID}-icon`} />
+        ) : selected?.color ? (
           <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: selected.color }} />
         ) : null}
         <Text className="flex-1 text-base text-text-primary dark:text-text-primary-dark">
@@ -47,29 +47,16 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
         <ChevronDown size={16} color={palette.textSecondary} />
       </Pressable>
       <Sheet visible={open} title={label} onClose={() => setOpen(false)} testID={`${testID}-sheet`}>
-        {options.map((option) => {
-          const isSelected = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="button"
-              accessibilityLabel={option.label}
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => {
-                onChange(option.value);
-                setOpen(false);
-              }}
-              className="min-h-11 flex-row items-center gap-3 px-4"
-              testID={`${testID}-option-${option.value}`}
-            >
-              {option.color ? (
-                <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: option.color }} />
-              ) : null}
-              <Text className="flex-1 text-base text-text-primary dark:text-text-primary-dark">{option.label}</Text>
-              {isSelected ? <Check size={18} color={palette.accent} /> : null}
-            </Pressable>
-          );
-        })}
+        <OptionList
+          mode="single"
+          options={options}
+          selected={[value]}
+          onSelect={(next) => {
+            onChange(next);
+            setOpen(false);
+          }}
+          testID={`${testID}-option`}
+        />
       </Sheet>
     </>
   );

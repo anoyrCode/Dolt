@@ -1,3 +1,4 @@
+import { Folder } from "lucide-react-native";
 import { Keyboard } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Dropdown } from "./Dropdown";
@@ -42,5 +43,18 @@ describe("Dropdown", () => {
     await render(<Dropdown label="Project" value="personal" options={options} onChange={jest.fn()} testID="project" />);
     await fireEvent.press(screen.getByTestId("project"));
     expect(screen.getByTestId("project-sheet-scroll")).toBeTruthy();
+  });
+
+  it("shows option icons, on the button and in the list, and marks the chosen option as checked", async () => {
+    const withIcons = options.map((option) => ({ ...option, icon: Folder }));
+    await render(<Dropdown label="Project" value="personal" options={withIcons} onChange={jest.fn()} testID="project" />);
+    expect(screen.getByTestId("project-icon", { includeHiddenElements: true }).props.stroke).toBe("#22C55E");
+
+    await fireEvent.press(screen.getByTestId("project"));
+
+    expect(screen.getByTestId("project-option-coding-icon", { includeHiddenElements: true }).props.stroke).toBe("#3B82F6");
+    const chosen = screen.getByTestId("project-option-personal");
+    expect(chosen.props.accessibilityRole).toBe("radio");
+    expect(chosen.props.accessibilityState).toMatchObject({ checked: true });
   });
 });

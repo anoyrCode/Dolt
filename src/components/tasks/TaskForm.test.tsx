@@ -125,4 +125,10 @@ describe("TaskForm", () => {
     await renderForm({ footer: <Text>Footer content</Text> });
     expect(screen.getByText("Footer content")).toBeTruthy();
   });
+
+  it("shows each project's icon in the project picker", async () => {
+    await renderForm();
+    await fireEvent.press(screen.getByTestId("task-project"));
+    expect(screen.getByTestId("task-project-option-kuliah-icon", { includeHiddenElements: true }).props.className).toContain("lucide-graduation-cap");
+  });
 });

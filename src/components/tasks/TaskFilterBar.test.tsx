@@ -154,4 +154,10 @@ describe("TaskFilterBar", () => {
       dismiss.mockRestore();
     }
   });
+
+  it("shows each project's icon in the Project sheet", async () => {
+    await renderBar();
+    await fireEvent.press(screen.getByTestId("filter-project"));
+    expect(screen.getByTestId("project-option-kuliah-icon", { includeHiddenElements: true }).props.className).toContain("lucide-graduation-cap");
+  });
 });

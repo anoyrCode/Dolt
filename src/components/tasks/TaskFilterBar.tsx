@@ -3,6 +3,7 @@ import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
+import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import {
   DEFAULT_SORT_DIRECTION,
@@ -177,7 +178,12 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
       <Sheet visible={openSheet === "project"} title="Project" onClose={close} footer={doneButton} testID="project-sheet">
         <OptionList
           mode="multiple"
-          options={projects.map((project) => ({ value: project.id, label: project.name, color: project.color }))}
+          options={projects.map((project) => ({
+            value: project.id,
+            label: project.name,
+            color: project.color,
+            icon: getProjectIcon(project.icon),
+          }))}
           selected={query.projectIds}
           onSelect={(value) => onChange({ ...query, projectIds: toggleValue(query.projectIds, value) })}
           testID="project-option"
