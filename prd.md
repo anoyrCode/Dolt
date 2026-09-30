@@ -629,14 +629,14 @@ Completion Rate
 - **Month** — tiga angka compact:
   - Total Completed bulan ini.
   - Average / Day = total ÷ jumlah hari bulan ini sampai hari ini, 1 desimal.
-  - Best Day = jumlah tertinggi dalam sehari bulan ini beserta tanggalnya ("5 · Sep 14"); "—" kalau belum ada.
+  - Best Day = jumlah tertinggi dalam sehari bulan ini beserta tanggalnya ("5 · Sep 14"; kalau seri, tanggal terbaru); "—" kalau belum ada.
 
   Lalu kalender bulan: kolom Senin–Minggu, angka tanggal di dalam kotak yang diwarnai sesuai intensity. Tap tanggal → baris keterangan yang sama seperti grid.
 - **Year** — grid kontribusi penuh tahun berjalan: baris Senin–Minggu, ±53 kolom minggu, label bulan di atas. Di HP grid di-scroll ke samping dan saat dibuka langsung menampilkan minggu berjalan. Hari setelah hari ini kosong. Tap kotak → "September 28, 2026 · 5 tasks completed". Dengan legenda "Less ▢▢▢▢▢ More".
 - **Productivity Summary** — sama untuk semua periode, dihitung **sepanjang waktu**, grid 2×2 compact:
   - **Total Completed** — semua task yang selesai.
   - **Average / Day** — total ÷ jumlah hari dari completion pertama sampai hari ini, 1 desimal.
-  - **Best Day** — jumlah tertinggi dalam sehari beserta tanggalnya.
+  - **Best Day** — jumlah tertinggi dalam sehari beserta tanggalnya (kalau seri, tanggal terbaru); "—" kalau belum ada.
   - **Completion Rate** — task selesai ÷ semua task saat ini, persen dibulatkan ("78%", keterangan "of all tasks"); "—" kalau belum ada task.
 - Aksesibilitas: setiap kotak grid adalah tombol berlabel ("September 28, 2026, 5 tasks completed"); setiap grid punya ringkasan satu baris (mis. "2026: 312 tasks completed on 140 days"); setiap bar berlabel ("Wednesday, 3 tasks completed").
 
