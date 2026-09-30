@@ -14,10 +14,20 @@ export interface SafeAreaInsets {
   right: number;
 }
 
+export interface SidebarProject {
+  id: string;
+  name: string;
+  color: string;
+  icon: ComponentType<LucideProps>;
+  openCount: number;
+}
+
 export interface AppShellProps {
   items: NavItem[];
   activeKey: string;
   onNavigate: (key: string) => void;
   onQuickAdd: () => void;
   insets: SafeAreaInsets;
+  projects?: SidebarProject[];
+  onOpenProject?: (id: string) => void;
 }

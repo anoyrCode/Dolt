@@ -1,8 +1,12 @@
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useRouter } from "expo-router";
 import { Home, ListTodo, BarChart3, Settings } from "lucide-react-native";
+import { useProjects } from "../../hooks/useProjects";
+import { useTasks } from "../../hooks/useTasks";
+import { getProjectIcon } from "../../theme/projectCatalog";
+import { countOpenTasksByProject } from "../../utils/projectRules";
 import { AppShell } from "./AppShell";
-import type { NavItem } from "./types";
+import type { NavItem, SidebarProject } from "./types";
 
 const ICONS: Record<string, NavItem["icon"]> = {
   index: Home,
@@ -29,6 +33,17 @@ export function AppTabBar({ state, navigation, insets }: BottomTabBarProps) {
 
   const activeKey = state.routes[state.index].name;
 
+  const { projects } = useProjects();
+  const { tasks } = useTasks();
+  const openCounts = countOpenTasksByProject(tasks);
+  const sidebarProjects: SidebarProject[] = projects.map((project) => ({
+    id: project.id,
+    name: project.name,
+    color: project.color,
+    icon: getProjectIcon(project.icon),
+    openCount: openCounts.get(project.id) ?? 0,
+  }));
+
   return (
     <AppShell
       items={items}
@@ -36,6 +51,9 @@ export function AppTabBar({ state, navigation, insets }: BottomTabBarProps) {
       onNavigate={(key) => navigation.navigate(key)}
       onQuickAdd={() => router.push("/quick-add")}
       insets={insets}
+      projects={sidebarProjects}
+      // `at` changes on every tap so the Tasks screen re-applies the project even if it is already chosen (§12).
+      onOpenProject={(id) => navigation.navigate("tasks", { project: id, at: String(Date.now()) })}
     />
   );
 }

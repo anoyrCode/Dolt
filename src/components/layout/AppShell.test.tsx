@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
 import { useWindowDimensions } from "react-native";
 import { Home } from "lucide-react-native";
 import { AppShell } from "./AppShell";
-import type { NavItem } from "./types";
+import type { NavItem, SidebarProject } from "./types";
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions");
 
@@ -16,6 +16,11 @@ const items: NavItem[] = [
 ];
 
 const zeroInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+
+const sidebarProjects: SidebarProject[] = [
+  { id: "coding", name: "Coding", color: "#3B82F6", icon: Home, openCount: 2 },
+  { id: "kuliah", name: "Kuliah", color: "#A855F7", icon: Home, openCount: 1 },
+];
 
 describe("AppShell", () => {
   it("renders the phone tab bar below the tablet breakpoint", async () => {
@@ -102,5 +107,44 @@ describe("AppShell", () => {
     const style = screen.getByTestId("tablet-sidebar").props.style;
     const flat = Array.isArray(style) ? Object.assign({}, ...style) : style;
     expect(flat.paddingTop).toBe(44);
+  });
+
+  it("lists projects with their open-task counts in the tablet sidebar and opens one when tapped", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    const onOpenProject = jest.fn();
+    await render(
+      <AppShell
+        items={items}
+        activeKey="index"
+        onNavigate={jest.fn()}
+        onQuickAdd={jest.fn()}
+        insets={zeroInsets}
+        projects={sidebarProjects}
+        onOpenProject={onOpenProject}
+      />
+    );
+    expect(screen.getByText("Projects")).toBeTruthy();
+    expect(screen.getByTestId("sidebar-project-coding").props.accessibilityLabel).toBe("Coding, 2 open tasks");
+    expect(screen.getByTestId("sidebar-project-kuliah").props.accessibilityLabel).toBe("Kuliah, 1 open task");
+
+    await fireEvent.press(screen.getByTestId("sidebar-project-kuliah"));
+
+    expect(onOpenProject).toHaveBeenCalledWith("kuliah");
+  });
+
+  it("keeps the project list out of the phone tab bar", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    await render(
+      <AppShell
+        items={items}
+        activeKey="index"
+        onNavigate={jest.fn()}
+        onQuickAdd={jest.fn()}
+        insets={zeroInsets}
+        projects={sidebarProjects}
+        onOpenProject={jest.fn()}
+      />
+    );
+    expect(screen.queryByTestId("sidebar-project-coding")).toBeNull();
   });
 });

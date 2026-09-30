@@ -2,9 +2,17 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
-import type { AppShellProps, NavItem } from "./types";
+import type { AppShellProps, NavItem, SidebarProject } from "./types";
 
-export function TabletSidebar({ items, activeKey, onNavigate, onQuickAdd, insets }: AppShellProps) {
+export function TabletSidebar({
+  items,
+  activeKey,
+  onNavigate,
+  onQuickAdd,
+  insets,
+  projects = [],
+  onOpenProject,
+}: AppShellProps) {
   return (
     <View
       className="w-64 border-r border-border bg-surface px-3 py-4 dark:border-border-dark dark:bg-surface-dark"
@@ -25,6 +33,19 @@ export function TabletSidebar({ items, activeKey, onNavigate, onQuickAdd, insets
         {items.map((item) => (
           <SidebarButton key={item.key} item={item} active={item.key === activeKey} onPress={() => onNavigate(item.key)} />
         ))}
+        {projects.length > 0 ? (
+          <>
+            <Text
+              accessibilityRole="header"
+              className="mb-1 mt-6 px-3 text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark"
+            >
+              Projects
+            </Text>
+            {projects.map((project) => (
+              <SidebarProjectButton key={project.id} project={project} onPress={() => onOpenProject?.(project.id)} />
+            ))}
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -52,6 +73,27 @@ function SidebarButton({ item, active, onPress }: { item: NavItem; active: boole
       >
         {item.label}
       </Text>
+    </Pressable>
+  );
+}
+
+function SidebarProjectButton({ project, onPress }: { project: SidebarProject; onPress: () => void }) {
+  const Icon = project.icon;
+  const countText = `${project.openCount} open ${project.openCount === 1 ? "task" : "tasks"}`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${project.name}, ${countText}`}
+      accessibilityHint="Shows this project's tasks"
+      onPress={onPress}
+      className="mb-1 min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2"
+      testID={`sidebar-project-${project.id}`}
+    >
+      <Icon size={18} color={project.color} />
+      <Text numberOfLines={1} className="flex-1 text-text-primary dark:text-text-primary-dark">
+        {project.name}
+      </Text>
+      <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{project.openCount}</Text>
     </Pressable>
   );
 }
