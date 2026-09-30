@@ -65,4 +65,33 @@ describe("TaskList", () => {
     );
     expect(screen.getByText("Nothing here")).toBeTruthy();
   });
+
+  it("renders a footer after the rows", async () => {
+    await render(
+      <TaskList
+        tasks={[buildTask({ id: "a", title: "Buy milk" })]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<Text>Nothing here</Text>}
+        footer={<Text>Footer block</Text>}
+      />
+    );
+    expect(screen.getByText("Footer block")).toBeTruthy();
+  });
+
+  it("still renders the footer when the list is empty", async () => {
+    await render(
+      <TaskList
+        tasks={[]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<Text>Nothing here</Text>}
+        footer={<Text>Footer block</Text>}
+      />
+    );
+    expect(screen.getByText("Nothing here")).toBeTruthy();
+    expect(screen.getByText("Footer block")).toBeTruthy();
+  });
 });

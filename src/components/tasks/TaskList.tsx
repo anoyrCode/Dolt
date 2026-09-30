@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { FlatList } from "react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
@@ -11,10 +11,18 @@ interface TaskListProps {
   onPressTask: (id: string) => void;
   emptyState: ReactNode;
   now?: Date;
+  footer?: ReactElement;
 }
 
-export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now }: TaskListProps) {
-  if (tasks.length === 0) return <>{emptyState}</>;
+export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, now, footer }: TaskListProps) {
+  if (tasks.length === 0) {
+    return (
+      <>
+        {emptyState}
+        {footer}
+      </>
+    );
+  }
   const projectsById = new Map(projects.map((project) => [project.id, project]));
 
   return (
@@ -30,6 +38,7 @@ export function TaskList({ tasks, projects, onToggle, onPressTask, emptyState, n
           now={now}
         />
       )}
+      ListFooterComponent={footer}
     />
   );
 }
