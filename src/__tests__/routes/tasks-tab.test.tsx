@@ -1,13 +1,15 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { Pressable } from "react-native";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import TasksScreen from "../../../app/(tabs)/tasks";
 import type { Task } from "../../types/task";
 import { toDateKey } from "../../utils/dateHelpers";
 import { useNow } from "../../hooks/useNow";
+import { useProjects } from "../../hooks/useProjects";
 import { renderWithProviders } from "../../test-utils/renderWithProviders";
 
-jest.mock("expo-router", () => ({ useRouter: jest.fn() }));
+jest.mock("expo-router", () => ({ useRouter: jest.fn(), useLocalSearchParams: jest.fn() }));
 jest.mock("../../hooks/useNow", () => ({ useNow: jest.fn(() => new Date()) }));
 
 const mockPush = jest.fn();
@@ -51,12 +53,25 @@ function rowIds(): string[] {
   return screen.queryAllByTestId(/^task-item-/).map((row) => row.props.testID);
 }
 
+function DeleteProjectButton({ id }: { id: string }) {
+  const { deleteProject } = useProjects();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Delete project (test helper)"
+      onPress={() => deleteProject(id)}
+      testID="test-delete-project"
+    />
+  );
+}
+
 describe("Tasks tab", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     (useNow as jest.Mock).mockImplementation(() => new Date());
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush, back: jest.fn() });
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
   });
 
   it("labels due times against useNow, so rows turn overdue as the day goes on", async () => {
@@ -159,5 +174,59 @@ describe("Tasks tab", () => {
 
     expect(rowIds()).toHaveLength(4);
     expect(screen.getByTestId("search").props.value).toBe("");
+  });
+
+  it("shows only a project's tasks when opened from the sidebar, clearing other filters but keeping the sort", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    const { rerender } = await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+    await fireEvent.press(screen.getByTestId("filter-sort"));
+    await fireEvent.press(screen.getByTestId("sort-field-title"));
+    await fireEvent.press(screen.getByTestId("filter-sheet-done"));
+    await fireEvent.changeText(screen.getByTestId("search"), "milk");
+
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ project: "kuliah", at: "1" });
+    await rerender(<TasksScreen />);
+
+    expect(rowIds()).toEqual(["task-item-t3"]);
+    expect(screen.getByTestId("search").props.value).toBe("");
+    expect(within(screen.getByTestId("filter-project")).getByText("Kuliah")).toBeTruthy();
+    expect(screen.getByText("Sort: A–Z")).toBeTruthy();
+  });
+
+  it("re-applies a project from the sidebar when it is tapped again", async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ project: "kuliah", at: "1" });
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    const { rerender } = await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Essay draft");
+    expect(rowIds()).toEqual(["task-item-t3"]);
+
+    await fireEvent.press(screen.getByTestId("filter-project-clear"));
+    expect(rowIds()).toHaveLength(4);
+
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ project: "kuliah", at: "2" });
+    await rerender(<TasksScreen />);
+
+    expect(rowIds()).toEqual(["task-item-t3"]);
+  });
+
+  it("ignores a project filter once that project has been deleted", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(
+      <>
+        <TasksScreen />
+        <DeleteProjectButton id="kerja" />
+      </>
+    );
+    await screen.findByText("Buy milk");
+    await fireEvent.press(screen.getByTestId("filter-project"));
+    await fireEvent.press(screen.getByTestId("project-option-kerja"));
+    await fireEvent.press(screen.getByTestId("filter-sheet-done"));
+    expect(rowIds()).toEqual(["task-item-t4"]);
+
+    await fireEvent.press(screen.getByTestId("test-delete-project"));
+
+    expect(rowIds()).toHaveLength(4);
+    expect(within(screen.getByTestId("filter-project")).getByText("Project")).toBeTruthy();
   });
 });

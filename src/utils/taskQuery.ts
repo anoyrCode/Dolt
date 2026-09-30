@@ -178,3 +178,9 @@ export function applyTaskQuery(
     query.sort
   );
 }
+
+export function pruneMissingProjects(query: TaskQuery, projects: Project[]): TaskQuery {
+  const known = new Set(projects.map((project) => project.id));
+  const projectIds = query.projectIds.filter((id) => known.has(id));
+  return projectIds.length === query.projectIds.length ? query : { ...query, projectIds };
+}

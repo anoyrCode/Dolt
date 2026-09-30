@@ -7,6 +7,7 @@ import {
   countChipFilters,
   isFiltering,
   matchesQuery,
+  pruneMissingProjects,
   toggleValue,
   type TaskQuery,
 } from "./taskQuery";
@@ -202,5 +203,17 @@ describe("query helpers", () => {
     expect(isFiltering({ ...DEFAULT_TASK_QUERY, search: "a" })).toBe(true);
     expect(isFiltering({ ...DEFAULT_TASK_QUERY, status: "overdue" })).toBe(true);
     expect(isFiltering({ ...DEFAULT_TASK_QUERY, deadline: "today" })).toBe(true);
+  });
+});
+
+describe("pruneMissingProjects", () => {
+  it("drops project ids whose project no longer exists", () => {
+    const query: TaskQuery = { ...DEFAULT_TASK_QUERY, projectIds: ["coding", "deleted"] };
+    expect(pruneMissingProjects(query, defaultProjects).projectIds).toEqual(["coding"]);
+  });
+
+  it("returns the same query when every project still exists", () => {
+    const query: TaskQuery = { ...DEFAULT_TASK_QUERY, projectIds: ["coding"] };
+    expect(pruneMissingProjects(query, defaultProjects)).toBe(query);
   });
 });
