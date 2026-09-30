@@ -2,13 +2,14 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TaskList } from "../../src/components/tasks/TaskList";
+import { UpcomingList } from "../../src/components/tasks/UpcomingList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useNow } from "../../src/hooks/useNow";
 import { useTasks } from "../../src/hooks/useTasks";
 import { formatTodayHeading } from "../../src/utils/dateHelpers";
-import { getGreeting, selectTodayTasks, summarizeToday } from "../../src/utils/taskSelectors";
+import { getGreeting, selectTodayTasks, selectUpcomingTasks, summarizeToday } from "../../src/utils/taskSelectors";
 
 export default function TodayScreen() {
   const router = useRouter();
@@ -44,6 +45,14 @@ export default function TodayScreen() {
                   message="Tasks due today, and any that are overdue, show up here."
                   actionLabel="Add Task"
                   onAction={() => router.push("/quick-add")}
+                />
+              }
+              footer={
+                <UpcomingList
+                  tasks={selectUpcomingTasks(tasks, now)}
+                  projects={projects}
+                  now={now}
+                  onPressTask={(id) => router.push(`/task/${id}`)}
                 />
               }
             />

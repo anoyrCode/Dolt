@@ -29,6 +29,10 @@ function dayOffsetKey(days: number): string {
   return toDateKey(date);
 }
 
+function rowIds(): string[] {
+  return screen.queryAllByTestId(/^task-item-/).map((row) => row.props.testID);
+}
+
 const doneAt = new Date().toISOString();
 
 describe("Today tab", () => {
@@ -52,13 +56,9 @@ describe("Today tab", () => {
 
   it("lists today's tasks and open overdue ones only", async () => {
     await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
 
-    expect(await screen.findByText("Study Python")).toBeTruthy();
-    expect(screen.getByText("Fix login bug")).toBeTruthy();
-    expect(screen.getByText("Revise schema")).toBeTruthy();
-    expect(screen.queryByText("Old done")).toBeNull();
-    expect(screen.queryByText("Tomorrow task")).toBeNull();
-    expect(screen.queryByText("Someday")).toBeNull();
+    expect(rowIds().sort()).toEqual(["task-item-a", "task-item-b", "task-item-c"]);
   });
 
   it("summarizes today's progress", async () => {
@@ -81,5 +81,33 @@ describe("Today tab", () => {
     await renderWithProviders(<TodayScreen />);
     expect(await screen.findByText(formatTodayHeading(new Date()))).toBeTruthy();
     expect(screen.getByText(/^Good (morning|afternoon|evening)\.$/)).toBeTruthy();
+  });
+
+  it("orders today's list nearest deadline first, with done tasks last", async () => {
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+
+    expect(rowIds()).toEqual(["task-item-c", "task-item-a", "task-item-b"]);
+  });
+
+  it("shows open tasks due later in Upcoming, never in the Today list", async () => {
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+
+    expect(screen.getByTestId("upcoming-e")).toBeTruthy();
+    expect(screen.getByText("Tomorrow")).toBeTruthy();
+    expect(screen.queryByTestId("task-item-e")).toBeNull();
+    for (const id of ["a", "b", "c", "d", "f"]) {
+      expect(screen.queryByTestId(`upcoming-${id}`)).toBeNull();
+    }
+  });
+
+  it("shows the Upcoming block even when nothing is due today", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify([buildTask({ id: "e", title: "Tomorrow task", dueDate: dayOffsetKey(1) })]));
+
+    await renderWithProviders(<TodayScreen />);
+
+    expect(await screen.findByText("Nothing due today.")).toBeTruthy();
+    expect(screen.getByTestId("upcoming-e")).toBeTruthy();
   });
 });
