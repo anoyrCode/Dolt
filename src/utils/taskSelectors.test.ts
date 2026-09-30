@@ -1,5 +1,5 @@
 import type { Task } from "../types/task";
-import { getGreeting, selectTodayTasks, summarizeToday } from "./taskSelectors";
+import { getGreeting, groupByDueDate, selectTodayTasks, selectUpcomingTasks, summarizeToday } from "./taskSelectors";
 
 function task(overrides: Partial<Task>): Task {
   return {
@@ -59,5 +59,53 @@ describe("getGreeting", () => {
     expect(getGreeting(new Date(2026, 8, 28, 12, 0))).toBe("Good afternoon.");
     expect(getGreeting(new Date(2026, 8, 28, 17, 59))).toBe("Good afternoon.");
     expect(getGreeting(new Date(2026, 8, 28, 18, 0))).toBe("Good evening.");
+  });
+});
+
+const ids = (tasks: Task[]) => tasks.map((t) => t.id);
+
+describe("selectTodayTasks — order", () => {
+  it("orders today's tasks nearest deadline first, with done tasks last", () => {
+    const tasks = [
+      task({ id: "done", dueDate: "2026-09-28", completed: true, completedAt: doneAt }),
+      task({ id: "evening", dueDate: "2026-09-28", dueTime: "20:00" }),
+      task({ id: "late", dueDate: "2026-09-20" }),
+    ];
+    expect(ids(selectTodayTasks(tasks, now))).toEqual(["late", "evening", "done"]);
+  });
+});
+
+describe("selectUpcomingTasks", () => {
+  it("lists open tasks due after today, nearest first", () => {
+    const tasks = [
+      task({ id: "later", dueDate: "2026-10-03" }),
+      task({ id: "today", dueDate: "2026-09-28" }),
+      task({ id: "soon", dueDate: "2026-09-29" }),
+      task({ id: "done", dueDate: "2026-09-29", completed: true, completedAt: doneAt }),
+      task({ id: "undated" }),
+      task({ id: "late", dueDate: "2026-09-20" }),
+    ];
+    expect(ids(selectUpcomingTasks(tasks, now))).toEqual(["soon", "later"]);
+  });
+
+  it("shows at most five by default, the nearest ones", () => {
+    const tasks = [1, 2, 3, 4, 5, 6, 7].map((day) =>
+      task({ id: `day${day}`, dueDate: `2026-10-0${day}` })
+    );
+    expect(ids(selectUpcomingTasks(tasks, now))).toEqual(["day1", "day2", "day3", "day4", "day5"]);
+  });
+});
+
+describe("groupByDueDate", () => {
+  it("groups consecutive tasks that share a due date, keeping their order", () => {
+    const tasks = [
+      task({ id: "a", dueDate: "2026-09-29" }),
+      task({ id: "b", dueDate: "2026-09-29" }),
+      task({ id: "c", dueDate: "2026-10-02" }),
+    ];
+    expect(groupByDueDate(tasks).map((group) => [group.dateKey, ids(group.tasks)])).toEqual([
+      ["2026-09-29", ["a", "b"]],
+      ["2026-10-02", ["c"]],
+    ]);
   });
 });
