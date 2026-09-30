@@ -1,0 +1,34 @@
+import { Pressable, View } from "react-native";
+import { PROJECT_ICONS } from "../../theme/projectCatalog";
+
+interface IconPickerProps {
+  value: string;
+  color: string;
+  onChange: (name: string) => void;
+  testID?: string;
+}
+
+export function IconPicker({ value, color, onChange, testID = "icon-option" }: IconPickerProps) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Icon" className="flex-row flex-wrap gap-2">
+      {PROJECT_ICONS.map(({ name, label, Icon }) => {
+        const selected = name === value;
+        return (
+          <Pressable
+            key={name}
+            accessibilityRole="radio"
+            accessibilityLabel={label}
+            accessibilityState={{ checked: selected }}
+            onPress={() => onChange(name)}
+            className={`h-11 w-11 items-center justify-center rounded-lg border-2 ${
+              selected ? "border-accent dark:border-accent-dark" : "border-transparent"
+            }`}
+            testID={`${testID}-${name}`}
+          >
+            <Icon size={20} color={color} testID={`${testID}-${name}-icon`} />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
