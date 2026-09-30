@@ -19,7 +19,10 @@ export function ModalHeader({ title, onClose }: { title: string; onClose: () => 
       >
         <X size={20} color={palette.textPrimary} />
       </Touchable>
-      <Text className="flex-1 text-center text-base font-semibold text-text-primary dark:text-text-primary-dark">
+      <Text
+        accessibilityRole="header"
+        className="flex-1 text-center text-base font-semibold text-text-primary dark:text-text-primary-dark"
+      >
         {title}
       </Text>
       <View className="h-11 w-11" />

@@ -38,6 +38,11 @@ describe("Settings", () => {
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
   });
 
+  it("marks the title as the screen's header", async () => {
+    await renderSettings();
+    expect(await screen.findByRole("header", { name: "Settings" })).toBeTruthy();
+  });
+
   it("follows the system theme until another is chosen, and saves the choice", async () => {
     await renderSettings();
     expect(screen.getByTestId("theme-system").props.accessibilityState).toMatchObject({ selected: true });

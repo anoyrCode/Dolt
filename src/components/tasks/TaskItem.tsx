@@ -3,7 +3,8 @@ import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
 import { getProjectIcon } from "../../theme/projectCatalog";
-import { getDueLabel, toTimeKey } from "../../utils/dateHelpers";
+import { completionDate } from "../../utils/contributionHelpers";
+import { formatMonthDay, getDueLabel, toDateKey, toTimeKey } from "../../utils/dateHelpers";
 import { getPriorityLabel } from "../../utils/priorityHelpers";
 import { Badge } from "../ui/Badge";
 import { Checkbox } from "../ui/Checkbox";
@@ -22,7 +23,13 @@ export function TaskItem({ task, project, onToggle, onPress, now }: TaskItemProp
   const dueLabel = getDueLabel(task.dueDate, task.dueTime, now);
   const overdue = !task.completed && dueLabel === "Overdue";
   const dueText = dueLabel ? `${dueLabel}${task.dueTime ? ` · ${task.dueTime}` : ""}` : null;
-  const completedText = task.completedAt ? `Completed · ${toTimeKey(new Date(task.completedAt))}` : "Completed";
+  const doneAt = completionDate(task);
+  // Same day: the time. An earlier day: its date, so old tasks don't look finished today (§32).
+  const completedText = doneAt
+    ? `Completed · ${
+        toDateKey(doneAt) === toDateKey(now ?? new Date()) ? toTimeKey(doneAt) : formatMonthDay(toDateKey(doneAt))
+      }`
+    : "Completed";
   const priorityLabel = getPriorityLabel(task.priority);
 
   // The row's label replaces its children for screen readers, so it has to

@@ -95,6 +95,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
             placeholderTextColor={palette.textSecondary}
             autoFocus={autoFocusTitle}
             returnKeyType="done"
+            onSubmitEditing={handleSubmit}
             accessibilityLabel="Title"
             className={`min-h-11 ${inputClass}`}
             style={fontStyle}

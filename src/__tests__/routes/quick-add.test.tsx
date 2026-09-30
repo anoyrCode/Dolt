@@ -24,6 +24,11 @@ describe("Quick Add route", () => {
     (useRouter as jest.Mock).mockReturnValue({ back: mockBack, push: jest.fn() });
   });
 
+  it("marks the modal title as a header", async () => {
+    await renderWithProviders(<QuickAddScreen />);
+    expect(await screen.findByRole("header", { name: "Add Task" })).toBeTruthy();
+  });
+
   it("creates the task and closes", async () => {
     await renderWithProviders(<QuickAddScreen />);
     await fireEvent.changeText(await screen.findByTestId("task-title-input"), "Buy milk");

@@ -131,4 +131,11 @@ describe("TaskForm", () => {
     await fireEvent.press(screen.getByTestId("task-project"));
     expect(screen.getByTestId("task-project-option-kuliah-icon", { includeHiddenElements: true }).props.className).toContain("lucide-graduation-cap");
   });
+
+  it("saves when Return is pressed in the title", async () => {
+    const onSubmit = await renderForm();
+    await typeTitle("Buy milk");
+    await fireEvent(screen.getByTestId("task-title-input"), "submitEditing");
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: "Buy milk" }));
+  });
 });

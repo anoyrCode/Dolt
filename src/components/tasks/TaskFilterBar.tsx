@@ -153,7 +153,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
         {countChipFilters(query) > 0 ? (
           <Touchable
             accessibilityRole="button"
-            accessibilityLabel="Clear filters"
+            accessibilityLabel="Clear priority, project and deadline filters"
             onPress={() => onChange(clearChipFilters(query))}
             className="min-h-11 justify-center px-2"
             testID="filter-clear"

@@ -49,13 +49,16 @@ describe("ContributionGrid", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("shows month labels above a year grid", async () => {
+  it("shows month and weekday labels, hidden from screen readers since each square names its date", async () => {
     const weeks = buildYearWeeks(counts, 2026, now);
     await render(
       <ContributionGrid weeks={weeks} selectedKey={null} onSelect={jest.fn()} monthLabels={monthLabelsForWeeks(weeks)} testID="grid" />
     );
-    expect(screen.getByText("Jan")).toBeTruthy();
-    expect(screen.getByText("Dec")).toBeTruthy();
+    expect(screen.getByText("Jan", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText("Dec", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText("M", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText("Jan")).toBeNull();
+    expect(screen.queryByText("M")).toBeNull();
   });
 });
 

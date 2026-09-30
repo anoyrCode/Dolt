@@ -77,6 +77,7 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
             maxLength={PROJECT_NAME_MAX_LENGTH}
             autoFocus
             returnKeyType="done"
+            onSubmitEditing={handleSubmit}
             accessibilityLabel="Name"
             className="min-h-11 rounded-sm border border-border px-3 text-base text-text-primary dark:border-border-dark dark:text-text-primary-dark"
             style={fontStyle}

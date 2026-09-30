@@ -56,6 +56,7 @@ describe("TaskItem", () => {
         project={project}
         onToggle={jest.fn()}
         onPress={jest.fn()}
+        now={new Date(2026, 8, 28, 18, 0)}
       />
     );
     expect(screen.getByText("Completed · 09:20")).toBeTruthy();
@@ -118,5 +119,20 @@ describe("TaskItem", () => {
     const icon = screen.getByTestId("task-project-t1-icon", { includeHiddenElements: true });
     expect(icon.props.className).toContain("lucide-code-xml");
     expect(icon.props.stroke).toBe("#3B82F6");
+  });
+
+  it("shows the date instead of the time for a task finished on an earlier day", async () => {
+    const completedAt = new Date(2026, 8, 28, 9, 20).toISOString();
+    await render(
+      <TaskItem
+        task={buildTask({ completed: true, completedAt })}
+        project={project}
+        onToggle={jest.fn()}
+        onPress={jest.fn()}
+        now={new Date(2026, 8, 30, 10, 0)}
+      />
+    );
+    expect(screen.getByText("Completed · Sep 28")).toBeTruthy();
+    expect(screen.getByTestId("task-open-t1").props.accessibilityLabel).toContain("Completed · Sep 28");
   });
 });

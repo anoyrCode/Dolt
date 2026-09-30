@@ -54,6 +54,11 @@ describe("Today tab", () => {
     );
   });
 
+  it("marks the greeting as the screen's header", async () => {
+    await renderWithProviders(<TodayScreen />);
+    expect(await screen.findByRole("header", { name: /^Good (morning|afternoon|evening)\.$/ })).toBeTruthy();
+  });
+
   it("lists today's tasks and open overdue ones only", async () => {
     await renderWithProviders(<TodayScreen />);
     await screen.findByText("Study Python");

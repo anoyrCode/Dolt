@@ -28,6 +28,11 @@ async function renderBar(initial: Partial<TaskQuery> = {}) {
 const lastQuery = (onChange: jest.Mock): TaskQuery => onChange.mock.calls[onChange.mock.calls.length - 1][0];
 
 describe("TaskFilterBar", () => {
+  it("names the chip-row Clear apart from the empty state's Clear filters", async () => {
+    await renderBar({ priorities: ["high"] });
+    expect(screen.getByTestId("filter-clear").props.accessibilityLabel).toBe("Clear priority, project and deadline filters");
+  });
+
   it("shows neutral chips and the default sort when nothing is filtered", async () => {
     await renderBar();
     expect(screen.getByText("Priority")).toBeTruthy();

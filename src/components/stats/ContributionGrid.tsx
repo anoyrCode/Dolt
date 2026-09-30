@@ -34,7 +34,12 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
   return (
     <View testID={testID}>
       {monthLabels ? (
-        <View className="h-4" style={{ marginLeft: GRID_LEADING_INSET, width: weeks.length * GRID_COLUMN_PITCH }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          className="h-4"
+          style={{ marginLeft: GRID_LEADING_INSET, width: weeks.length * GRID_COLUMN_PITCH }}
+        >
           {monthLabels.map(({ weekIndex, label }) => (
             <Text
               key={label}
@@ -47,7 +52,11 @@ export function ContributionGrid({ weeks, selectedKey, onSelect, monthLabels, te
         </View>
       ) : null}
       <View className="flex-row">
-        <View style={{ width: ROW_LABEL_WIDTH, marginRight: ROW_LABEL_GAP, gap: CELL_GAP }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: ROW_LABEL_WIDTH, marginRight: ROW_LABEL_GAP, gap: CELL_GAP }}
+        >
           {ROW_LABELS.map((label, index) => (
             <Text
               key={index}

@@ -112,4 +112,11 @@ describe("ProjectForm", () => {
     await renderEditingCoding(<Text>Footer content</Text>);
     expect(screen.getByText("Footer content")).toBeTruthy();
   });
+
+  it("saves when Return is pressed in the name", async () => {
+    const onSubmit = await renderNew();
+    await typeName("Groceries");
+    await fireEvent(screen.getByTestId("project-name-input"), "submitEditing");
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Groceries", icon: "Folder", color: "#14B8A6" });
+  });
 });

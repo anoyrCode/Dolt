@@ -64,7 +64,7 @@ describe("InsightsPanel", () => {
   it("shows the whole year with month labels and a one-line summary on Year", async () => {
     await render(<Harness />);
     await fireEvent.press(screen.getByTestId("insights-period-year"));
-    expect(screen.getByText("Jan")).toBeTruthy();
+    expect(screen.getByText("Jan", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText("2026: 7 tasks completed on 4 days")).toBeTruthy();
     expect(screen.getByTestId("year-grid-2026-03-03")).toBeTruthy();
   });

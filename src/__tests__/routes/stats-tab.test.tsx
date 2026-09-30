@@ -23,6 +23,11 @@ describe("Stats tab", () => {
     await AsyncStorage.clear();
   });
 
+  it("marks the title as the screen's header", async () => {
+    await renderWithProviders(<StatsScreen />);
+    expect(await screen.findByRole("header", { name: "Productivity" })).toBeTruthy();
+  });
+
   it("opens on Overview with numbers from the stored tasks", async () => {
     await AsyncStorage.setItem(
       "tasks",

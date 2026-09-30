@@ -74,6 +74,11 @@ describe("Tasks tab", () => {
     (useLocalSearchParams as jest.Mock).mockReturnValue({});
   });
 
+  it("marks the title as the screen's header", async () => {
+    await renderWithProviders(<TasksScreen />);
+    expect(await screen.findByRole("header", { name: "Tasks" })).toBeTruthy();
+  });
+
   it("labels due times against useNow, so rows turn overdue as the day goes on", async () => {
     // A far-future date: overdue only by the injected time, never by the real clock.
     (useNow as jest.Mock).mockReturnValue(new Date(2099, 0, 1, 11, 0));
