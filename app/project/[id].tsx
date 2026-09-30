@@ -9,6 +9,7 @@ import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { OptionList } from "../../src/components/ui/OptionList";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
+import { useProjectActions } from "../../src/hooks/useProjectActions";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
 import { getProjectIcon } from "../../src/theme/projectCatalog";
@@ -16,9 +17,9 @@ import { getProjectIcon } from "../../src/theme/projectCatalog";
 export default function EditProjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { projects, isLoaded: projectsLoaded, loadError: projectsError, updateProject, deleteProject } =
-    useProjects();
-  const { tasks, isLoaded: tasksLoaded, loadError: tasksError, moveTasksToProject } = useTasks();
+  const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
+  const { tasks, isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
+  const { saveProject, removeProject } = useProjectActions();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [chosenTargetId, setChosenTargetId] = useState<string | null>(null);
   // Hides the body once a delete is confirmed, so the closing modal doesn't
@@ -34,9 +35,7 @@ export default function EditProjectScreen() {
     if (!project) return;
     setConfirmingDelete(false);
     setClosing(true);
-    // Move first, so no task ever points at a project that no longer exists (§3.7).
-    if (taskCount > 0 && targetId) moveTasksToProject(project.id, targetId);
-    deleteProject(project.id);
+    removeProject(project.id, taskCount > 0 ? targetId : undefined);
     router.back();
   }
 
@@ -68,7 +67,7 @@ export default function EditProjectScreen() {
         editingId={project.id}
         submitLabel="Save"
         onSubmit={(values) => {
-          updateProject(project.id, values);
+          saveProject(project.id, values);
           router.back();
         }}
         footer={

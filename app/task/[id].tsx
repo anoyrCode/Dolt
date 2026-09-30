@@ -9,12 +9,14 @@ import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { Text } from "../../src/components/ui/Text";
 import { Touchable } from "../../src/components/ui/Touchable";
 import { useProjects } from "../../src/hooks/useProjects";
+import { useTaskActions } from "../../src/hooks/useTaskActions";
 import { useTasks } from "../../src/hooks/useTasks";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { tasks, isLoaded: tasksLoaded, loadError: tasksError, updateTask, deleteTask } = useTasks();
+  const { tasks, isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
+  const { saveTask, removeTask } = useTaskActions();
   const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Hides the body once a delete is confirmed, so the closing modal doesn't
@@ -57,7 +59,7 @@ export default function TaskDetailScreen() {
         }}
         submitLabel="Save"
         onSubmit={(values) => {
-          updateTask(task.id, values);
+          saveTask(task.id, values);
           router.back();
         }}
         footer={
@@ -90,7 +92,7 @@ export default function TaskDetailScreen() {
           if (!task) return;
           setConfirmingDelete(false);
           setClosing(true);
-          deleteTask(task.id);
+          removeTask(task.id);
           router.back();
         }}
       />

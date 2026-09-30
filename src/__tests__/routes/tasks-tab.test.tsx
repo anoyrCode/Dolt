@@ -74,6 +74,18 @@ describe("Tasks tab", () => {
     (useLocalSearchParams as jest.Mock).mockReturnValue({});
   });
 
+  it("says 'Task completed' when a task is ticked, and nothing when it is unticked", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+
+    await fireEvent.press(screen.getByTestId("task-checkbox-t4"));
+    expect(screen.queryByText("Task completed")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("task-checkbox-t2"));
+    expect(screen.getByText("Task completed")).toBeTruthy();
+  });
+
   it("marks the title as the screen's header", async () => {
     await renderWithProviders(<TasksScreen />);
     expect(await screen.findByRole("header", { name: "Tasks" })).toBeTruthy();

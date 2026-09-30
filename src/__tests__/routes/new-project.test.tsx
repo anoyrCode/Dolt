@@ -20,6 +20,13 @@ describe("New project screen", () => {
     (useRouter as jest.Mock).mockReturnValue({ back: mockBack, push: jest.fn() });
   });
 
+  it("confirms with a 'Project created' toast", async () => {
+    await renderWithProviders(<NewProjectScreen />);
+    await fireEvent.changeText(await screen.findByTestId("project-name-input"), "Groceries");
+    await fireEvent.press(screen.getByTestId("project-submit"));
+    expect(screen.getByText("Project created")).toBeTruthy();
+  });
+
   it("creates a project with the Folder icon and the first unused color, then closes", async () => {
     await renderWithProviders(<NewProjectScreen />);
 

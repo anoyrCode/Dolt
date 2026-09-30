@@ -11,6 +11,7 @@ import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { Text } from "../../src/components/ui/Text";
 import { useNow } from "../../src/hooks/useNow";
 import { useProjects } from "../../src/hooks/useProjects";
+import { useTaskActions } from "../../src/hooks/useTaskActions";
 import { useTasks } from "../../src/hooks/useTasks";
 import {
   DEFAULT_TASK_QUERY,
@@ -30,7 +31,8 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 export default function TasksScreen() {
   const router = useRouter();
-  const { tasks, isLoaded, loadError, toggleComplete } = useTasks();
+  const { tasks, isLoaded, loadError } = useTasks();
+  const { toggleTask } = useTaskActions();
   const { projects, isLoaded: projectsLoaded } = useProjects();
   const now = useNow();
   // Kept while switching tabs (tab screens stay mounted); reset on restart (§5).
@@ -70,7 +72,7 @@ export default function TasksScreen() {
             tasks={visibleTasks}
             projects={projects}
             now={now}
-            onToggle={toggleComplete}
+            onToggle={toggleTask}
             onPressTask={(id) => router.push(`/task/${id}`)}
             emptyState={
               tasks.length === 0 ? (

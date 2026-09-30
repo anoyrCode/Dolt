@@ -7,6 +7,7 @@ import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
+import { useTaskActions } from "../../src/hooks/useTaskActions";
 import { useNow } from "../../src/hooks/useNow";
 import { useTasks } from "../../src/hooks/useTasks";
 import { formatTodayHeading } from "../../src/utils/dateHelpers";
@@ -14,7 +15,8 @@ import { getGreeting, selectTodayTasks, selectUpcomingTasks, summarizeToday } fr
 
 export default function TodayScreen() {
   const router = useRouter();
-  const { tasks, isLoaded, loadError, toggleComplete } = useTasks();
+  const { tasks, isLoaded, loadError } = useTasks();
+  const { toggleTask } = useTaskActions();
   const { projects } = useProjects();
   const now = useNow();
   const { dueToday, completedToday } = summarizeToday(tasks, now);
@@ -40,7 +42,7 @@ export default function TodayScreen() {
               tasks={selectTodayTasks(tasks, now)}
               projects={projects}
               now={now}
-              onToggle={toggleComplete}
+              onToggle={toggleTask}
               onPressTask={(id) => router.push(`/task/${id}`)}
               emptyState={
                 <EmptyState

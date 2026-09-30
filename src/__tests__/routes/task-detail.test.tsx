@@ -52,6 +52,20 @@ describe("Task detail route", () => {
     (useRouter as jest.Mock).mockReturnValue({ back: mockBack, push: jest.fn() });
   });
 
+  it("confirms a save with a toast", async () => {
+    await openRoute("t1");
+    await fireEvent.changeText(await screen.findByDisplayValue("Design dashboard"), "Design dashboard v2");
+    await fireEvent.press(screen.getByTestId("task-submit"));
+    expect(screen.getByText("Task updated")).toBeTruthy();
+  });
+
+  it("confirms a delete with a toast", async () => {
+    await openRoute("t1");
+    await fireEvent.press(await screen.findByTestId("task-delete"));
+    await fireEvent.press(screen.getByTestId("confirm-dialog-confirm"));
+    expect(screen.getByText("Task deleted")).toBeTruthy();
+  });
+
   it("prefills the task and saves edits", async () => {
     await openRoute("t1");
     const title = await screen.findByDisplayValue("Design dashboard");

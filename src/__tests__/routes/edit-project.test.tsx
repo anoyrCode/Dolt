@@ -43,6 +43,20 @@ describe("Edit project screen", () => {
     (useRouter as jest.Mock).mockReturnValue({ back: mockBack, push: jest.fn() });
   });
 
+  it("confirms a save with a toast", async () => {
+    await openEditor("coding");
+    await fireEvent.changeText(await screen.findByTestId("project-name-input"), "Code");
+    await fireEvent.press(screen.getByTestId("project-submit"));
+    expect(screen.getByText("Project updated")).toBeTruthy();
+  });
+
+  it("confirms a deleted project with a toast", async () => {
+    await openEditor("kerja");
+    await fireEvent.press(await screen.findByTestId("project-delete"));
+    await fireEvent.press(screen.getByTestId("confirm-dialog-confirm"));
+    expect(screen.getByText("Project deleted")).toBeTruthy();
+  });
+
   it("saves a renamed project and closes", async () => {
     await openEditor("coding");
 

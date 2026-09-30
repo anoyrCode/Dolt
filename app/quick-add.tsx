@@ -4,11 +4,13 @@ import { ModalHeader } from "../src/components/layout/ModalHeader";
 import { TaskForm } from "../src/components/tasks/TaskForm";
 import { LoadErrorMessage } from "../src/components/ui/LoadErrorMessage";
 import { useProjects } from "../src/hooks/useProjects";
+import { useTaskActions } from "../src/hooks/useTaskActions";
 import { useTasks } from "../src/hooks/useTasks";
 
 export default function QuickAddScreen() {
   const router = useRouter();
-  const { addTask, isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
+  const { isLoaded: tasksLoaded, loadError: tasksError } = useTasks();
+  const { createTask } = useTaskActions();
   const { projects, isLoaded: projectsLoaded, loadError: projectsError } = useProjects();
   const loadError = tasksError ?? projectsError;
 
@@ -23,7 +25,7 @@ export default function QuickAddScreen() {
           submitLabel="Create Task"
           autoFocusTitle
           onSubmit={(values) => {
-            addTask(values);
+            createTask(values);
             router.back();
           }}
         />
