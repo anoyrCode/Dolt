@@ -138,4 +138,14 @@ describe("TaskForm", () => {
     await fireEvent(screen.getByTestId("task-title-input"), "submitEditing");
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: "Buy milk" }));
   });
+
+  it("closes the time picker when the date is cleared", async () => {
+    await renderForm({ initialValues: { dueDate: "2026-09-30" } });
+    await fireEvent.press(screen.getByTestId("task-due-time"));
+    expect(screen.getByTestId("task-due-time-picker")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("task-due-date-clear"));
+
+    expect(screen.queryByTestId("task-due-time-picker")).toBeNull();
+  });
 });

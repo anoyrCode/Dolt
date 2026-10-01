@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, Platform, View } from "react-native";
-import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { useColorScheme } from "nativewind";
 import { Calendar, Clock, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
@@ -38,14 +38,17 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
     );
   }
 
-  function handlePickerChange(event: DateTimePickerEvent, selected?: Date) {
+  function handleValueChange(_event: unknown, selected: Date) {
     // Android shows a one-shot dialog; iOS keeps the inline spinner until Done.
     if (Platform.OS === "android") setDraft(null);
-    if (event.type === "set" && selected) {
-      if (Platform.OS !== "android") setDraft(selected);
-      onChange(toKey(selected));
-    }
+    else setDraft(selected);
+    onChange(toKey(selected));
   }
+
+  // A field that becomes disabled (the time, once the date is cleared) closes its picker.
+  useEffect(() => {
+    if (disabled) setDraft(null);
+  }, [disabled]);
 
   function handleDone() {
     // The iOS spinner only reports a value after it's scrolled, so pressing
@@ -100,7 +103,8 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
             mode={mode}
             is24Hour
             display={Platform.OS === "ios" ? "spinner" : "default"}
-            onChange={handlePickerChange}
+            onValueChange={handleValueChange}
+            onDismiss={() => setDraft(null)}
             testID={`${testID}-picker`}
           />
           {Platform.OS === "ios" ? (

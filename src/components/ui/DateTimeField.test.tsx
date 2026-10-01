@@ -80,6 +80,7 @@ describe("DateTimeField", () => {
     await fireEvent.press(screen.getByTestId("due"));
     await fireEvent(screen.getByTestId("due-picker"), "longPress");
     expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("due-picker")).toBeNull();
   });
 
   it("clears a set value", async () => {

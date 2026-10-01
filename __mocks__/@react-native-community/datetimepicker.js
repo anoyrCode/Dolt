@@ -1,6 +1,7 @@
 // Jest picks this up automatically in place of the native picker, which can't
-// run outside a device. Pressing the fake picks Sep 30 2026, 20:05;
-// long-pressing it simulates the user dismissing it.
+// run outside a device. Pressing the fake picks Sep 30 2026, 20:05 via
+// onValueChange; long-pressing it dismisses it via onDismiss — the component
+// must not rely on the deprecated onChange.
 const React = require("react");
 const { Pressable } = require("react-native");
 
@@ -9,8 +10,8 @@ function MockDateTimePicker(props) {
     testID: props.testID,
     accessibilityRole: "button",
     accessibilityLabel: "Date picker",
-    onPress: () => props.onChange({ type: "set" }, new Date(2026, 8, 30, 20, 5)),
-    onLongPress: () => props.onChange({ type: "dismissed" }, undefined),
+    onPress: () => props.onValueChange({ type: "set" }, new Date(2026, 8, 30, 20, 5)),
+    onLongPress: () => props.onDismiss(),
   });
 }
 
