@@ -107,4 +107,18 @@ describe("AppTabBar", () => {
 
     expect(navigate).toHaveBeenCalledWith("tasks", { project: "coding", at: expect.any(String) });
   });
+
+  it("shows project counts in the sidebar only once tasks have loaded", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    const getItem = AsyncStorage.getItem as jest.Mock;
+    const original = getItem.getMockImplementation()!;
+    getItem.mockImplementation((key: string) => (key === "tasks" ? new Promise(() => {}) : original(key)));
+    try {
+      await renderWithProviders(<AppTabBar {...buildProps(0, jest.fn())} />);
+      const coding = await screen.findByTestId("sidebar-project-coding");
+      expect(coding.props.accessibilityLabel).toBe("Coding");
+    } finally {
+      getItem.mockImplementation(original);
+    }
+  });
 });

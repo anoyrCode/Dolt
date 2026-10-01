@@ -102,10 +102,6 @@ export function clearAllFilters(query: TaskQuery): TaskQuery {
   return { ...DEFAULT_TASK_QUERY, sort: query.sort };
 }
 
-export function isFiltering(query: TaskQuery): boolean {
-  return query.search.trim() !== "" || query.status !== "all" || countChipFilters(query) > 0;
-}
-
 export const DEFAULT_SORT_DIRECTION: Record<SortField, SortDirection> = {
   dueDate: "asc",
   priority: "desc",

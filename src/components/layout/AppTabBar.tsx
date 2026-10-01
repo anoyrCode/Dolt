@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useRouter } from "expo-router";
 import { Home, ListTodo, BarChart3, Settings } from "lucide-react-native";
@@ -36,15 +37,18 @@ export function AppTabBar({ state, navigation, insets }: BottomTabBarProps) {
   const activeKey = state.routes[state.index].name;
 
   const { projects } = useProjects();
-  const { tasks } = useTasks();
-  const openCounts = countOpenTasksByProject(tasks);
-  const sidebarProjects: SidebarProject[] = projects.map((project) => ({
-    id: project.id,
-    name: project.name,
-    color: project.color,
-    icon: getProjectIcon(project.icon),
-    openCount: openCounts.get(project.id) ?? 0,
-  }));
+  const { tasks, isLoaded: tasksLoaded } = useTasks();
+  // Rebuilt only when projects or tasks change, not on every navigation render.
+  const sidebarProjects = useMemo<SidebarProject[]>(() => {
+    const openCounts = countOpenTasksByProject(tasks);
+    return projects.map((project) => ({
+      id: project.id,
+      name: project.name,
+      color: project.color,
+      icon: getProjectIcon(project.icon),
+      openCount: tasksLoaded ? openCounts.get(project.id) ?? 0 : null,
+    }));
+  }, [projects, tasks, tasksLoaded]);
 
   return (
     <AppShell

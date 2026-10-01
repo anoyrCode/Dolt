@@ -5,7 +5,6 @@ import {
   clearAllFilters,
   clearChipFilters,
   countChipFilters,
-  isFiltering,
   matchesQuery,
   pruneMissingProjects,
   toggleValue,
@@ -194,15 +193,6 @@ describe("query helpers", () => {
       sort: { field: "title", direction: "desc" },
     };
     expect(clearAllFilters(query)).toEqual({ ...DEFAULT_TASK_QUERY, sort: { field: "title", direction: "desc" } });
-  });
-
-  it("isFiltering is true only when something can hide tasks", () => {
-    expect(isFiltering(DEFAULT_TASK_QUERY)).toBe(false);
-    expect(isFiltering({ ...DEFAULT_TASK_QUERY, sort: { field: "title", direction: "asc" } })).toBe(false);
-    expect(isFiltering({ ...DEFAULT_TASK_QUERY, search: "  " })).toBe(false);
-    expect(isFiltering({ ...DEFAULT_TASK_QUERY, search: "a" })).toBe(true);
-    expect(isFiltering({ ...DEFAULT_TASK_QUERY, status: "overdue" })).toBe(true);
-    expect(isFiltering({ ...DEFAULT_TASK_QUERY, deadline: "today" })).toBe(true);
   });
 });
 

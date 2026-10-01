@@ -1,4 +1,3 @@
-import type { ComponentType } from "react";
 import {
   Book,
   Briefcase,
@@ -20,11 +19,9 @@ import {
   Utensils,
   Wallet,
   Wrench,
-  type LucideProps,
 } from "lucide-react-native";
+import type { IconComponent } from "../types/icon";
 import { projectColors } from "./colors";
-
-export type IconComponent = ComponentType<LucideProps>;
 
 export interface ProjectIconOption {
   name: string; // what a project stores in `icon`

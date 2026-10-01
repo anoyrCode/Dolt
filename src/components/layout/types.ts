@@ -1,10 +1,9 @@
-import type { ComponentType } from "react";
-import type { LucideProps } from "lucide-react-native";
+import type { IconComponent } from "../../types/icon";
 
 export interface NavItem {
   key: string;
   label: string;
-  icon: ComponentType<LucideProps>;
+  icon: IconComponent;
 }
 
 export interface SafeAreaInsets {
@@ -18,8 +17,9 @@ export interface SidebarProject {
   id: string;
   name: string;
   color: string;
-  icon: ComponentType<LucideProps>;
-  openCount: number;
+  icon: IconComponent;
+  // null until tasks have loaded, so the sidebar never shows a false 0 (§29)
+  openCount: number | null;
 }
 
 export interface AppShellProps {

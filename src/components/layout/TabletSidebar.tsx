@@ -84,11 +84,12 @@ function SidebarButton({ item, active, onPress }: { item: NavItem; active: boole
 
 function SidebarProjectButton({ project, onPress }: { project: SidebarProject; onPress: () => void }) {
   const Icon = project.icon;
-  const countText = `${project.openCount} open ${project.openCount === 1 ? "task" : "tasks"}`;
+  const countText =
+    project.openCount === null ? null : `${project.openCount} open ${project.openCount === 1 ? "task" : "tasks"}`;
   return (
     <Touchable
       accessibilityRole="button"
-      accessibilityLabel={`${project.name}, ${countText}`}
+      accessibilityLabel={countText ? `${project.name}, ${countText}` : project.name}
       accessibilityHint="Shows this project's tasks"
       onPress={onPress}
       className="mb-1 min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2"
@@ -98,7 +99,9 @@ function SidebarProjectButton({ project, onPress }: { project: SidebarProject; o
       <Text numberOfLines={1} className="flex-1 text-text-primary dark:text-text-primary-dark">
         {project.name}
       </Text>
-      <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{project.openCount}</Text>
+      {project.openCount === null ? null : (
+        <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{project.openCount}</Text>
+      )}
     </Touchable>
   );
 }

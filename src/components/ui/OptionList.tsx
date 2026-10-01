@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Check } from "lucide-react-native";
 import { colors } from "../../theme/colors";
-import type { IconComponent } from "../../theme/projectCatalog";
+import type { IconComponent } from "../../types/icon";
 import { Text } from "./Text";
 import { Touchable } from "./Touchable";
 
