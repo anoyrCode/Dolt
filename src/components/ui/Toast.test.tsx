@@ -103,4 +103,19 @@ describe("toasts", () => {
       paddingBottom: 24,
     });
   });
+
+  it("brings a sticky error back once a passing message over it is gone", async () => {
+    await renderToasts(
+      { options: { message: "Couldn't save your tasks.", kind: "error", sticky: true }, testID: "error" },
+      { options: { message: "Project updated" }, testID: "passing" }
+    );
+    await fireEvent.press(screen.getByTestId("error"));
+    await fireEvent.press(screen.getByTestId("passing"));
+    expect(screen.getByText("Project updated")).toBeTruthy();
+    expect(screen.queryByText("Couldn't save your tasks.")).toBeNull();
+
+    await act(async () => jest.advanceTimersByTime(TOAST_DURATION_MS));
+
+    expect(screen.getByText("Couldn't save your tasks.")).toBeTruthy();
+  });
 });
