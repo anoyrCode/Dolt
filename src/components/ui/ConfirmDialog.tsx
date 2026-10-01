@@ -38,7 +38,8 @@ export function ConfirmDialog({
           <Text className="text-base font-semibold text-text-primary dark:text-text-primary-dark">{title}</Text>
           <Text className="mt-2 text-sm text-text-secondary dark:text-text-secondary-dark">{message}</Text>
           {children ? <View className="mt-3">{children}</View> : null}
-          <View className="mt-5 flex-row justify-end gap-2">
+          {/* Wraps, so a long confirm label ("Delete & move") never pushes Cancel off the card. */}
+          <View className="mt-5 flex-row flex-wrap justify-end gap-2" testID="confirm-dialog-actions">
             <Touchable
               accessibilityRole="button"
               accessibilityLabel={cancelLabel}

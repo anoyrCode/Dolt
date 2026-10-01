@@ -72,6 +72,15 @@ describe("ContributionGrid", () => {
     await fireEvent(screen.getByTestId("grid"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 250, height: 120 } } });
     expect(StyleSheet.flatten(screen.getByTestId("grid-2026-09-28").props.style).width).toBe(14);
   });
+
+  it("keeps its tiny labels at a fixed size, so large system text can't push them out of line with the squares", async () => {
+    const weeks = buildYearWeeks(counts, 2026, now);
+    await render(
+      <ContributionGrid weeks={weeks} selectedKey={null} onSelect={jest.fn()} monthLabels={monthLabelsForWeeks(weeks)} testID="grid" />
+    );
+    expect(screen.getByText("M", { includeHiddenElements: true }).props.allowFontScaling).toBe(false);
+    expect(screen.getByText("Jan", { includeHiddenElements: true }).props.allowFontScaling).toBe(false);
+  });
 });
 
 describe("CellCaption", () => {

@@ -49,6 +49,9 @@ function TabButton({ item, active, onPress }: { item: NavItem; active: boolean; 
     >
       <Icon size={20} color={active ? palette.accent : palette.textSecondary} />
       <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
         className={active ? "text-xs text-accent dark:text-accent-dark" : "text-xs text-text-secondary dark:text-text-secondary-dark"}
       >
         {item.label}

@@ -23,4 +23,17 @@ describe("SegmentedControl", () => {
     await fireEvent.press(screen.getByTestId("status-active"));
     expect(onChange).toHaveBeenCalledWith("active");
   });
+
+  it("keeps each label on one line, shrinking it on a narrow screen instead of breaking a word", async () => {
+    await render(
+      <SegmentedControl
+        options={[...options, { value: "completed", label: "Completed" }]}
+        value="completed"
+        onChange={jest.fn()}
+        accessibilityLabel="Status"
+        testID="status"
+      />
+    );
+    expect(screen.getByText("Completed").props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+  });
 });

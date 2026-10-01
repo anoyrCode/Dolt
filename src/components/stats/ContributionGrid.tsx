@@ -38,6 +38,8 @@ export function ContributionRowLabels({
       {ROW_LABELS.map((label, index) => (
         <Text
           key={index}
+          // Sized to the squares, so it stays fixed while large system text scales the rest.
+          allowFontScaling={false}
           className="text-[10px] text-text-secondary dark:text-text-secondary-dark"
           style={{ height: cellSize, lineHeight: cellSize }}
         >
@@ -95,6 +97,8 @@ export function ContributionGrid({
           {monthLabels.map(({ weekIndex, label }) => (
             <Text
               key={label}
+              // Sized to the squares, so it stays fixed while large system text scales the rest.
+              allowFontScaling={false}
               className="absolute text-[10px] text-text-secondary dark:text-text-secondary-dark"
               style={{ left: weekIndex * pitch }}
             >

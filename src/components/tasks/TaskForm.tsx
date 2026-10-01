@@ -166,7 +166,12 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
                   testID={`priority-${choice}`}
                 >
                   <View className="h-2 w-2 rounded-full" style={{ backgroundColor: priorityColors[choice] }} />
+                  {/* Four across must fit a 320pt phone: the name shrinks instead of overflowing its cell. */}
                   <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={{ flexShrink: 1 }}
                     className={
                       selected
                         ? "text-sm font-medium text-text-primary dark:text-text-primary-dark"

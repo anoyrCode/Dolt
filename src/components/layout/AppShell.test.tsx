@@ -147,4 +147,12 @@ describe("AppShell", () => {
     );
     expect(screen.queryByTestId("sidebar-project-coding")).toBeNull();
   });
+
+  it("keeps tab labels on one line, shrinking them with large system text", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 320, height: 640 });
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    expect(screen.getByText("Settings").props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+  });
 });

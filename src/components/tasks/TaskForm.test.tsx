@@ -148,4 +148,9 @@ describe("TaskForm", () => {
 
     expect(screen.queryByTestId("task-due-time-picker")).toBeNull();
   });
+
+  it("keeps each priority name on one line, shrinking it on a narrow screen", async () => {
+    await renderForm();
+    expect(screen.getByText("Medium").props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+  });
 });

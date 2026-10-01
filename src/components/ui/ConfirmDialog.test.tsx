@@ -59,4 +59,9 @@ describe("ConfirmDialog", () => {
       dismiss.mockRestore();
     }
   });
+
+  it("lets its buttons wrap onto a new line instead of running off a narrow card", async () => {
+    await renderDialog();
+    expect(screen.getByTestId("confirm-dialog-actions").props.className).toContain("flex-wrap");
+  });
 });

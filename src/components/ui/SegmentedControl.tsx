@@ -35,7 +35,11 @@ export function SegmentedControl<T extends string>({
             className={`min-h-11 flex-1 items-center justify-center rounded-sm ${selected ? "bg-accent" : ""}`}
             testID={`${testID}-${option.value}`}
           >
+            {/* Shrinks rather than breaking "Completed" mid-word on 320pt phones or with large text. */}
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               className={
                 selected ? "text-sm font-medium text-white" : "text-sm text-text-secondary dark:text-text-secondary-dark"
               }
