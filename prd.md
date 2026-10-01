@@ -11,6 +11,8 @@
 > **Update (2026-09-30):** Keputusan desain Phase 4 dicatat di §7, §7.1, §7.2, §7.3 dan §26 (bagian "Keputusan Phase 4"). Phase 4 dikerjakan sekaligus (Overview, Insights, Streaks). Statistik dihitung dari task yang ada sekarang — task yang di-untick atau dihapus tidak lagi terhitung — dan tanggal selalu memakai zona waktu lokal perangkat.
 >
 > **Update (2026-09-30):** Keputusan desain Phase 5 (polish) dicatat di §12, §15, §19, §22, §28–§32 dan §34 (bagian "Keputusan Phase 5"). Phase 5 dikerjakan sekaligus. User memilih: 1rem = 16px, font Inter, toast tanpa Undo, sidebar tablet selalu terbuka; bagian 1–3 desain (ukuran/aksesibilitas, feedback, two-pane tablet) disetujui user. Bagian gerak (§15) dan daftar sapu bersih (§34) diputuskan executor saat user meminta pekerjaan dilanjutkan tanpa menunggu — keduanya mengikuti spec dan temuan review sebelumnya.
+>
+> **Update (2026-10-01):** Phase 5 selesai dibangun dan direview. Keputusan kecil selama implementasi dan perbaikan hasil review dicatat di §34 ("Catatan implementasi Phase 5").
 
 ## 1. Product Overview
 
@@ -1624,6 +1626,19 @@ Sisa temuan kecil dari phase-phase sebelumnya yang diselesaikan di Phase 5:
 - Kode mati dihapus (`isFiltering`), tipe icon dipindah ke `src/types`, data sidebar tidak dihitung ulang tiap render, chip aktif punya warna dark mode, pemilih icon menandai Folder untuk icon yang tidak dikenal.
 - Zona waktu test di-pin (Asia/Jakarta) supaya test "lewat tengah malam" selalu menguji batas UTC.
 - Pemeriksaan akhir: tidak ada console error/warning di test, `expo export` bersih, tidak ada import yang tidak dipakai.
+
+### Catatan implementasi Phase 5 (2026-10-01)
+
+Keputusan kecil yang diambil saat Phase 5 dibangun dan direview — melengkapi keputusan di atas:
+
+- Tap dua kali cepat juga tidak membuka Quick Add atau editor project dua kali (jeda 600ms).
+- Pane kanan Tasks hanya menampilkan "Select a task to see its details." kalau memang ada task; kalau belum ada task sama sekali, daftar kiri sudah menampilkan "No tasks yet.".
+- Layar yang menunggu task dan project sekaligus juga menampilkan pesan gagal memuat kalau salah satunya gagal dimuat (supaya skeleton tidak tampil selamanya).
+- Toast di tablet berada di tengah area konten (di sebelah sidebar), bukan di tengah layar penuh.
+- Error penyimpanan yang menetap ("Couldn't save your tasks.") tidak hilang kalau tertimpa toast biasa: setelah toast biasa selesai, error muncul lagi sampai penyimpanan berhasil.
+- Baris task hanya fade-in kalau task-nya dibuat setelah daftar tampil — berganti filter atau scroll tidak memicu animasi masuk.
+- Di layar sempit (320pt) atau dengan ukuran teks sistem besar: label segmented control, prioritas dan tab mengecil agar tetap satu baris, tombol dialog boleh turun ke baris baru, dan label kecil grid aktivitas tidak ikut membesar.
+- Form task dan project menghitung jarak keyboard dari posisi form yang sebenarnya di layar (termasuk di pane tablet dan di sheet modal iOS), supaya tombol Save tidak tertutup keyboard.
 
 ---
 
