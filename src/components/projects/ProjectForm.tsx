@@ -1,10 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import { colors } from "../../theme/colors";
 import { useFontStyle } from "../../theme/fonts";
 import { PROJECT_NAME_MAX_LENGTH, validateProjectName } from "../../utils/projectRules";
+import { KeyboardAvoider } from "../ui/KeyboardAvoider";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 import { ColorPicker } from "./ColorPicker";
@@ -60,7 +61,7 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+    <KeyboardAvoider>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-4" keyboardShouldPersistTaps="handled">
         <View>
           <FieldLabel>
@@ -130,6 +131,6 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
         </Touchable>
         {footer}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }

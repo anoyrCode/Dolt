@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
@@ -9,6 +9,7 @@ import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
+import { KeyboardAvoider } from "../ui/KeyboardAvoider";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 
@@ -79,7 +80,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
     "rounded-sm border border-border px-3 text-base text-text-primary dark:border-border-dark dark:text-text-primary-dark";
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+    <KeyboardAvoider>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-4" keyboardShouldPersistTaps="handled">
         <View>
           <FieldLabel>
@@ -207,6 +208,6 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
         </Touchable>
         {footer}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }
