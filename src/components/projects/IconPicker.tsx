@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { PROJECT_ICONS } from "../../theme/projectCatalog";
+import { DEFAULT_PROJECT_ICON, PROJECT_ICONS } from "../../theme/projectCatalog";
 import { Touchable } from "../ui/Touchable";
 
 interface IconPickerProps {
@@ -10,10 +10,12 @@ interface IconPickerProps {
 }
 
 export function IconPicker({ value, color, onChange, testID = "icon-option" }: IconPickerProps) {
+  // An icon name the catalog doesn't know is shown as Folder (§3.7), so Folder is the one marked.
+  const selectedName = PROJECT_ICONS.some((option) => option.name === value) ? value : DEFAULT_PROJECT_ICON;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Icon" className="flex-row flex-wrap gap-2">
       {PROJECT_ICONS.map(({ name, label, Icon }) => {
-        const selected = name === value;
+        const selected = name === selectedName;
         return (
           <Touchable
             key={name}

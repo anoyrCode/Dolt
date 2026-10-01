@@ -32,4 +32,9 @@ describe("Chip", () => {
     );
     expect(screen.queryByTestId("chip-clear")).toBeNull();
   });
+
+  it("tints an active chip in both themes", async () => {
+    await render(<Chip label="High" active onPress={jest.fn()} accessibilityLabel="Priority filter" testID="chip" />);
+    expect(screen.getByTestId("chip-frame").props.className).toContain("dark:bg-accent-dark/20");
+  });
 });

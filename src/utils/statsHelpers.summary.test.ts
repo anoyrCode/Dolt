@@ -58,6 +58,15 @@ describe("monthSummary", () => {
 });
 
 describe("allTimeSummary", () => {
+  it("leaves finished tasks without a completion time out of the rate entirely", () => {
+    const tasks = [
+      doneOn("a", "coding", new Date(2026, 8, 27, 9)),
+      task({ id: "legacy", completed: true, completedAt: null }),
+      task({ id: "open" }),
+    ];
+    expect(allTimeSummary(tasks, buildDailyCounts(tasks), now).completionRate).toBe(50);
+  });
+
   it("summarizes all history: total, average since the first completion, best day and completion rate", () => {
     const tasks = [
       doneOn("a", "coding", new Date(2026, 8, 27, 9)),

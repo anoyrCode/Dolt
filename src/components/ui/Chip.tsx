@@ -31,8 +31,11 @@ export function Chip({
   return (
     <View
       className={`min-h-11 flex-row items-center rounded-lg border ${
-        active ? "border-accent bg-accent/10 dark:border-accent-dark" : "border-border dark:border-border-dark"
+        active
+          ? "border-accent bg-accent/10 dark:border-accent-dark dark:bg-accent-dark/20"
+          : "border-border dark:border-border-dark"
       }`}
+      testID={`${testID}-frame`}
     >
       <Touchable
         accessibilityRole="button"

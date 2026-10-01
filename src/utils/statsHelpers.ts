@@ -162,11 +162,14 @@ export function allTimeSummary(tasks: Task[], counts: DailyCounts, now: Date): A
   }
   // Days from the first completion through today, counting both ends.
   const days = firstKey === null ? 0 : Math.max(1, 1 - daysFromToday(firstKey, now));
-  const completed = tasks.filter((task) => task.completed).length;
+  // Finished tasks without a valid completion time are ignored everywhere in
+  // the stats (§7), so they count in neither part of the rate.
+  const counted = tasks.filter((task) => !task.completed || completionDate(task) !== null);
+  const completed = counted.filter((task) => task.completed).length;
   return {
     total,
     averagePerDay: firstKey === null ? null : roundToOneDecimal(total / days),
     bestDay: bestDayOf(counts),
-    completionRate: tasks.length === 0 ? null : Math.round((completed / tasks.length) * 100),
+    completionRate: counted.length === 0 ? null : Math.round((completed / counted.length) * 100),
   };
 }

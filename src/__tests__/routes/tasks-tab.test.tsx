@@ -77,6 +77,23 @@ describe("Tasks tab", () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
   });
 
+  it("keeps the chosen sort when Clear filters brings every task back", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
+    await renderWithProviders(<TasksScreen />);
+    await screen.findByText("Buy milk");
+    await fireEvent.press(screen.getByTestId("filter-sort"));
+    await fireEvent.press(screen.getByTestId("sort-field-title"));
+    await fireEvent.press(screen.getByTestId("sort-direction-desc"));
+    await fireEvent.press(screen.getByTestId("filter-sheet-done"));
+    const sortedOrder = rowIds();
+    await fireEvent.changeText(screen.getByTestId("search"), "zzz");
+
+    await fireEvent.press(screen.getByTestId("empty-state-action"));
+
+    expect(rowIds()).toEqual(sortedOrder);
+    expect(screen.getByText("Sort: Z–A")).toBeTruthy();
+  });
+
   it("says 'Task completed' when a task is ticked, and nothing when it is unticked", async () => {
     await AsyncStorage.setItem("tasks", JSON.stringify(seededTasks()));
     await renderWithProviders(<TasksScreen />);

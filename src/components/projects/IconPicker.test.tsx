@@ -23,4 +23,9 @@ describe("IconPicker", () => {
     await fireEvent.press(screen.getByTestId("icon-option-Code2"));
     expect(onChange).toHaveBeenCalledWith("Code2");
   });
+
+  it("marks the Folder icon for a stored icon it doesn't know, matching what the app shows", async () => {
+    await render(<IconPicker value="Mystery" color="#22C55E" onChange={jest.fn()} />);
+    expect(screen.getByTestId("icon-option-Folder").props.accessibilityState).toMatchObject({ checked: true });
+  });
 });
