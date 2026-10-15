@@ -26,6 +26,12 @@ module.exports = {
         DEFAULT: "10px",
         lg: "12px",
       },
+      // Tightened tracking for Inter at display sizes (visual refresh §4.1).
+      letterSpacing: {
+        title: "-0.6px",
+        number: "-0.5px",
+        brand: "-0.3px",
+      },
     },
   },
   // Weight comes from the app Text component, which picks the matching Inter

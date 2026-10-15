@@ -11,11 +11,13 @@ describe("Text", () => {
   it("uses Inter at the weight its class names once the fonts are ready", async () => {
     await render(
       <FontsReadyContext.Provider value={true}>
+        <Text className="text-3xl font-bold">Bold</Text>
         <Text className="text-base font-semibold">Semibold</Text>
         <Text className="text-sm font-medium">Medium</Text>
         <Text className="text-sm">Regular</Text>
       </FontsReadyContext.Provider>
     );
+    expect(flatStyle("Bold").fontFamily).toBe("Inter_700Bold");
     expect(flatStyle("Semibold").fontFamily).toBe("Inter_600SemiBold");
     expect(flatStyle("Medium").fontFamily).toBe("Inter_500Medium");
     expect(flatStyle("Regular").fontFamily).toBe("Inter_400Regular");
@@ -28,6 +30,11 @@ describe("Text", () => {
     expect(flatStyle("Medium").fontFamily).toBeUndefined();
   });
 
+  it("falls back to a 700 system weight for bold while Inter isn't available", async () => {
+    await render(<Text className="font-bold">Bold</Text>);
+    expect(flatStyle("Bold")).toMatchObject({ fontWeight: "700" });
+  });
+
   it("lets styles passed in win over the defaults", async () => {
     await render(
       <FontsReadyContext.Provider value={true}>
@@ -38,8 +45,10 @@ describe("Text", () => {
   });
 
   it("reads the weight from whole class names only", () => {
+    expect(weightFromClassName("text-3xl font-bold")).toBe("bold");
     expect(weightFromClassName("font-semibold text-xs")).toBe("semibold");
     expect(weightFromClassName("text-xs font-medium")).toBe("medium");
+    expect(weightFromClassName("text-font-boldish")).toBe("regular");
     expect(weightFromClassName("text-font-mediumish")).toBe("regular");
     expect(weightFromClassName(undefined)).toBe("regular");
   });

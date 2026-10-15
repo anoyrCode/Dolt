@@ -9,6 +9,7 @@ jest.mock("@expo-google-fonts/inter", () => ({
   Inter_400Regular: "inter-400.ttf",
   Inter_500Medium: "inter-500.ttf",
   Inter_600SemiBold: "inter-600.ttf",
+  Inter_700Bold: "inter-700.ttf",
 }));
 
 const mockedUseFonts = useFonts as jest.Mock;
@@ -26,13 +27,14 @@ async function renderGate() {
 }
 
 describe("AppFontsGate", () => {
-  it("loads the three Inter weights under the names the app uses", async () => {
+  it("loads the four Inter weights under the names the app uses", async () => {
     mockedUseFonts.mockReturnValue([false, null]);
     await renderGate();
     expect(mockedUseFonts).toHaveBeenCalledWith({
       Inter_400Regular: "inter-400.ttf",
       Inter_500Medium: "inter-500.ttf",
       Inter_600SemiBold: "inter-600.ttf",
+      Inter_700Bold: "inter-700.ttf",
     });
   });
 
