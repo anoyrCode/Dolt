@@ -738,7 +738,7 @@ Thu, 2 Oct
 - Di atas judul: logo + nama **Taskra** (di HP; di tablet pindah ke atas sidebar).
 - Ringkasan berupa tiga kartu berikon: **tasks today** (jatuh tempo hari ini), **completed** (dari task hari ini), **overdue** (task belum selesai yang sudah lewat tenggat, termasuk task hari ini yang jamnya lewat).
 - Di atas daftar ada tab **All (N) / To Do (N) / Completed (N)** menggantikan label "TODAY". Default All; bertahan saat pindah tab, kembali ke All saat app dibuka ulang. Tab tidak tampil kalau daftar Today kosong.
-- Pesan kosong: To Do → "All done for today." / "Completed tasks are under Completed."; Completed → "Nothing completed yet today." / "Tasks you finish today show up here."
+- Pesan kosong: To Do → "All done for today." / "Finished tasks due today are under Completed."; Completed → "Nothing completed yet today." / "Tasks due today show up here once you finish them." (Task overdue dari hari sebelumnya yang diselesaikan keluar dari daftar Today, jadi pesannya hanya menjanjikan task yang jatuh tempo hari ini.)
 - Blok Upcoming disembunyikan di tab Completed.
 - Judul, kartu, dan tab ikut ter-scroll bersama daftar.
 - Rincian: `docs/superpowers/specs/2026-10-15-visual-refresh-design.md`.

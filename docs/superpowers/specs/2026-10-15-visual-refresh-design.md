@@ -143,8 +143,9 @@ Tiga kartu berjajar (gap 8px) menggantikan baris teks "N tasks today · N comple
 - State `useState` di layar Today, default `all`: bertahan saat pindah tab, kembali ke `all` saat app dibuka ulang (pola yang sama dengan periode Insights).
 - Kalau daftar Today kosong: tab **tidak ditampilkan**, empty state lama tetap ("Nothing due today." + Add Task).
 - Daftar tidak kosong tapi tab terpilih kosong:
-  - To Do: "All done for today." / "Completed tasks are under Completed." (tanpa tombol)
-  - Completed: "Nothing completed yet today." / "Tasks you finish today show up here." (tanpa tombol)
+  - To Do: "All done for today." / "Finished tasks due today are under Completed." (tanpa tombol)
+  - Completed: "Nothing completed yet today." / "Tasks due today show up here once you finish them." (tanpa tombol)
+  - (Diubah setelah review: task overdue dari hari sebelumnya yang diselesaikan keluar dari daftar Today sesuai PRD §11, jadi kalimat awal "Completed tasks are under Completed." tidak benar untuk task itu.)
 - Blok Upcoming tampil di `all` dan `todo`, disembunyikan di `completed`.
 - Jumlah di "All" boleh lebih besar dari kartu "tasks today" karena daftar Today ikut menampilkan task overdue dari hari sebelumnya (PRD §11).
 

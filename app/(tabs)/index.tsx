@@ -87,9 +87,10 @@ export default function TodayScreen() {
                 onAction={() => guarded(() => router.push("/quick-add"))}
               />
             ) : filter === "todo" ? (
-              <EmptyState title="All done for today." message="Completed tasks are under Completed." />
+              // A finished task from an earlier day leaves Today (§11), so the copy only promises today's.
+              <EmptyState title="All done for today." message="Finished tasks due today are under Completed." />
             ) : (
-              <EmptyState title="Nothing completed yet today." message="Tasks you finish today show up here." />
+              <EmptyState title="Nothing completed yet today." message="Tasks due today show up here once you finish them." />
             )
           }
           // Upcoming lists open tasks, so it has no place on Completed (§6.3).

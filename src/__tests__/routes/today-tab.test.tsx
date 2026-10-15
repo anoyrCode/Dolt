@@ -128,7 +128,28 @@ describe("Today tab", () => {
     await screen.findByText("Study Python");
     await fireEvent.press(screen.getByTestId("today-filter-completed"));
     expect(screen.getByText("Nothing completed yet today.")).toBeTruthy();
-    expect(screen.getByText("Tasks you finish today show up here.")).toBeTruthy();
+    expect(screen.getByText("Tasks due today show up here once you finish them.")).toBeTruthy();
+  });
+
+  // A finished task from an earlier day leaves Today (§11), so the copy must
+  // not promise it is under Completed.
+  it("keeps its promise when an overdue task from an earlier day is finished on To Do", async () => {
+    await AsyncStorage.setItem(
+      "tasks",
+      JSON.stringify([
+        buildTask({ id: "c", title: "Revise schema", dueDate: dayOffsetKey(-1) }),
+        buildTask({ id: "b", title: "Fix login bug", dueDate: dayOffsetKey(0), completed: true, completedAt: doneAt }),
+      ])
+    );
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Revise schema");
+    await fireEvent.press(screen.getByTestId("today-filter-todo"));
+
+    await fireEvent.press(screen.getByTestId("task-checkbox-c"));
+
+    expect(await screen.findByText("All done for today.")).toBeTruthy();
+    expect(screen.getByText("Finished tasks due today are under Completed.")).toBeTruthy();
+    expect(screen.queryByText("Completed tasks are under Completed.")).toBeNull();
   });
 
   it("switches To Do to 'All done for today.' when its last task is ticked", async () => {
@@ -146,7 +167,7 @@ describe("Today tab", () => {
     await fireEvent.press(screen.getByTestId("task-checkbox-a"));
 
     expect(await screen.findByText("All done for today.")).toBeTruthy();
-    expect(screen.getByText("Completed tasks are under Completed.")).toBeTruthy();
+    expect(screen.getByText("Finished tasks due today are under Completed.")).toBeTruthy();
     expect(rowIds()).toEqual([]);
     expect(screen.getByText("Completed (2)")).toBeTruthy();
   });
