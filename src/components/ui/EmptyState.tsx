@@ -1,6 +1,6 @@
 import { View } from "react-native";
+import { Button } from "./Button";
 import { Text } from "./Text";
-import { Touchable } from "./Touchable";
 
 interface EmptyStateProps {
   title: string;
@@ -15,15 +15,7 @@ export function EmptyState({ title, message, actionLabel, onAction }: EmptyState
       <Text className="text-base font-medium text-text-primary dark:text-text-primary-dark">{title}</Text>
       <Text className="mt-1 text-center text-sm text-text-secondary dark:text-text-secondary-dark">{message}</Text>
       {actionLabel && onAction ? (
-        <Touchable
-          accessibilityRole="button"
-          accessibilityLabel={actionLabel}
-          onPress={onAction}
-          className="mt-4 min-h-11 justify-center rounded-lg bg-accent px-4"
-          testID="empty-state-action"
-        >
-          <Text className="font-medium text-white">{actionLabel}</Text>
-        </Touchable>
+        <Button label={actionLabel} onPress={onAction} className="mt-4" testID="empty-state-action" />
       ) : null}
     </View>
   );

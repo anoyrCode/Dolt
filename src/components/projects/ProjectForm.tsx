@@ -2,10 +2,10 @@ import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import type { Project } from "../../types/project";
 import { PROJECT_NAME_MAX_LENGTH, validateProjectName } from "../../utils/projectRules";
+import { Button } from "../ui/Button";
 import { KeyboardAvoider } from "../ui/KeyboardAvoider";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
-import { Touchable } from "../ui/Touchable";
 import { ColorPicker } from "./ColorPicker";
 import { IconPicker } from "./IconPicker";
 import { ProjectIcon } from "./ProjectIcon";
@@ -111,16 +111,7 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
           </View>
         </View>
 
-        <Touchable
-          accessibilityRole="button"
-          accessibilityLabel={submitLabel}
-          disabled={unchanged}
-          onPress={handleSubmit}
-          className={`min-h-11 items-center justify-center rounded-lg bg-accent ${unchanged ? "opacity-50" : ""}`}
-          testID="project-submit"
-        >
-          <Text className="text-base font-medium text-white">{submitLabel}</Text>
-        </Touchable>
+        <Button label={submitLabel} onPress={handleSubmit} disabled={unchanged} testID="project-submit" />
         {footer}
       </ScrollView>
     </KeyboardAvoider>

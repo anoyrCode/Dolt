@@ -5,6 +5,7 @@ import type { Priority } from "../../types/task";
 import { priorityColors } from "../../theme/colors";
 import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
+import { Button } from "../ui/Button";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
 import { KeyboardAvoider } from "../ui/KeyboardAvoider";
@@ -191,15 +192,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
           />
         </View>
 
-        <Touchable
-          accessibilityRole="button"
-          accessibilityLabel={submitLabel}
-          onPress={handleSubmit}
-          className="min-h-11 items-center justify-center rounded-lg bg-accent"
-          testID="task-submit"
-        >
-          <Text className="text-base font-medium text-white">{submitLabel}</Text>
-        </Touchable>
+        <Button label={submitLabel} onPress={handleSubmit} testID="task-submit" />
         {footer}
       </ScrollView>
     </KeyboardAvoider>

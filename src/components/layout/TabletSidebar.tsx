@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { Button } from "../ui/Button";
 import { SectionTitle } from "../ui/SectionTitle";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
@@ -25,16 +26,7 @@ export function TabletSidebar({
       style={{ width: SIDEBAR_WIDTH, paddingTop: insets.top }}
       testID="tablet-sidebar"
     >
-      <Touchable
-        accessibilityRole="button"
-        accessibilityLabel="Quick add task"
-        onPress={onQuickAdd}
-        className="mb-4 min-h-11 flex-row items-center gap-2 rounded-lg bg-accent px-3 py-2"
-        testID="quick-add-button"
-      >
-        <Plus color="#FFFFFF" size={18} />
-        <Text className="font-medium text-white">Add task</Text>
-      </Touchable>
+      <Button label="Add task" accessibilityLabel="Quick add task" icon={Plus} onPress={onQuickAdd} className="mb-4" testID="quick-add-button" />
       <ScrollView>
         {items.map((item) => (
           <SidebarButton key={item.key} item={item} active={item.key === activeKey} onPress={() => onNavigate(item.key)} />
