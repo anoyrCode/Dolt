@@ -22,7 +22,8 @@ export function PhoneTabBar({ items, activeKey, onNavigate, onQuickAdd, insets }
   return (
     <View
       className="flex-row items-center justify-between border-t border-border bg-surface px-2 py-2 dark:border-border-dark dark:bg-surface-dark"
-      style={{ paddingBottom: insets.bottom }}
+      // The inline padding replaces py-2's bottom half, so keep its 8pt where there is no inset.
+      style={{ paddingBottom: Math.max(insets.bottom, 8) }}
       testID="phone-tab-bar"
     >
       {firstHalf.map((item) => (

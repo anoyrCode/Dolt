@@ -42,6 +42,24 @@ describe("AppShell", () => {
     expect(StyleSheet.flatten(screen.getByText("Today").props.style)).toMatchObject({ fontWeight: "500" });
   });
 
+  it("keeps the phone tab bar's bottom padding on devices without a bottom inset", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    const { rerender } = await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    expect(StyleSheet.flatten(screen.getByTestId("phone-tab-bar").props.style).paddingBottom).toBe(8);
+    await rerender(
+      <AppShell
+        items={items}
+        activeKey="index"
+        onNavigate={jest.fn()}
+        onQuickAdd={jest.fn()}
+        insets={{ ...zeroInsets, bottom: 34 }}
+      />
+    );
+    expect(StyleSheet.flatten(screen.getByTestId("phone-tab-bar").props.style).paddingBottom).toBe(34);
+  });
+
   it("puts the Taskra mark at the top of the tablet sidebar only", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
     const { rerender } = await render(
