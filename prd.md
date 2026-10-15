@@ -733,6 +733,16 @@ Thu, 2 Oct
        ● Design mobile app
 ```
 
+### Keputusan Phase 6 (visual refresh)
+
+- Di atas judul: logo + nama **Taskra** (di HP; di tablet pindah ke atas sidebar).
+- Ringkasan berupa tiga kartu berikon: **tasks today** (jatuh tempo hari ini), **completed** (dari task hari ini), **overdue** (task belum selesai yang sudah lewat tenggat, termasuk task hari ini yang jamnya lewat).
+- Di atas daftar ada tab **All (N) / To Do (N) / Completed (N)** menggantikan label "TODAY". Default All; bertahan saat pindah tab, kembali ke All saat app dibuka ulang. Tab tidak tampil kalau daftar Today kosong.
+- Pesan kosong: To Do → "All done for today." / "Completed tasks are under Completed."; Completed → "Nothing completed yet today." / "Tasks you finish today show up here."
+- Blok Upcoming disembunyikan di tab Completed.
+- Judul, kartu, dan tab ikut ter-scroll bersama daftar.
+- Rincian: `docs/superpowers/specs/2026-10-15-visual-refresh-design.md`.
+
 ---
 
 # 12. Tablet Sidebar Navigation
@@ -783,6 +793,10 @@ Tab **Tasks** pada mode tablet dirender sebagai **two-pane**: list task di kiri,
 - Membuka task dari tempat lain di tablet two-pane (list Today, blok Upcoming) → pindah ke tab Tasks dengan task itu terbuka di panel kanan; filter Tasks tetap.
 - Quick Add dan editor project tetap modal. Stats dan Settings tetap satu kolom di tengah.
 - Lebar turun di bawah 1000pt saat task terbuka → panel hilang (perubahan yang belum disimpan hilang); lebar naik lagi → task yang sama tampil lagi.
+
+### Keputusan Phase 6 (visual refresh)
+
+- Logo + nama **Taskra** di atas sidebar, di atas tombol "Add task".
 
 ---
 
@@ -1012,6 +1026,11 @@ Secondary Text
 - Skala ukuran memakai **1rem = 16px** (bukan 14px): teks 16 / 14 / 12px, dan semua `h-11` / `min-h-11` benar-benar 44pt. Setiap layar dicek ulang untuk tata letak yang berasumsi ukuran lama.
 - Ketebalan hanya 400 (normal), 500 (medium), 600 (semibold). Di Android, ketebalan diambil dari file font Inter yang sesuai — bukan bold tiruan.
 
+### Keputusan Phase 6 (visual refresh)
+
+- Inter **700** ditambahkan, **hanya** untuk judul halaman (30px, letter-spacing −0.6), angka besar (−0.5), dan wordmark "Taskra" (18px, −0.3).
+- Judul section/kartu: 16px semibold, huruf biasa (tidak KAPITAL). Judul task: medium. Metadata: 13px.
+
 ---
 
 # 20. Color System
@@ -1072,6 +1091,12 @@ Urgent  → merah
 ```
 
 Warna-warna ini hanya dipakai sebagai accent kecil (dot, badge, bar chart, left indicator) — bukan mewarnai seluruh card task, konsisten dengan §3.6.
+
+### Keputusan Phase 6 (visual refresh)
+
+- Latar terang `#F7F8FA`. Token baru (terang / gelap): `muted` #F1F3F6 / #1F1F23, `accent-soft` #E0EAFF / #1C3360 dengan teks `#1D4ED8` / `#93C5FD`, `success-soft` #E8F7EE / #12261A (ikon #15803D / #4ADE80), `danger-soft` #FDECEC / #2A1515 (ikon #DC2626 / #F87171).
+- Pilihan aktif (segmented control, chip, priority, sidebar, task terpilih) memakai latar biru muda + teks biru, bukan blok biru penuh.
+- Tombol utama `#2563EB` di kedua mode.
 
 ---
 
