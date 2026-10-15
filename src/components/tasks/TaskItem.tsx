@@ -70,7 +70,7 @@ export function TaskItem({ task, project, onToggle, onPress, now, selected = fal
           className={
             task.completed
               ? "text-base text-text-secondary line-through dark:text-text-secondary-dark"
-              : "text-base text-text-primary dark:text-text-primary-dark"
+              : "text-base font-medium text-text-primary dark:text-text-primary-dark"
           }
         >
           {task.title}
@@ -85,7 +85,7 @@ export function TaskItem({ task, project, onToggle, onPress, now, selected = fal
             />
           ) : null}
           {task.completed ? (
-            <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{completedText}</Text>
+            <Text className="text-[13px] text-text-secondary dark:text-text-secondary-dark">{completedText}</Text>
           ) : (
             <>
               <Badge label={priorityLabel} color={priorityColors[task.priority]} />
@@ -93,8 +93,8 @@ export function TaskItem({ task, project, onToggle, onPress, now, selected = fal
                 <Text
                   className={
                     overdue
-                      ? "text-xs font-medium text-red-600 dark:text-red-400"
-                      : "text-xs text-text-secondary dark:text-text-secondary-dark"
+                      ? "text-[13px] font-medium text-red-600 dark:text-red-400"
+                      : "text-[13px] text-text-secondary dark:text-text-secondary-dark"
                   }
                 >
                   {dueText}

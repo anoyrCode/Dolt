@@ -21,7 +21,7 @@ export function Badge({ label, color, icon: Icon, testID }: BadgeProps) {
           testID={testID ? `${testID}-dot` : undefined}
         />
       )}
-      <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{label}</Text>
+      <Text className="text-[13px] text-text-secondary dark:text-text-secondary-dark">{label}</Text>
     </View>
   );
 }

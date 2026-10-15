@@ -76,7 +76,7 @@ export function InsightsPanel({ tasks, counts, now, period, onPeriodChange }: In
 
       {period === "day" ? (
         <StatsCard title="Today">
-          <Text className="text-3xl font-semibold text-text-primary dark:text-text-primary-dark" testID="day-total">
+          <Text className="text-3xl font-bold tracking-number text-text-primary dark:text-text-primary-dark" testID="day-total">
             {plural(countInCurrentPeriod(counts, "day", now), "task")}
           </Text>
           <Text className="mb-3 text-sm text-text-secondary dark:text-text-secondary-dark">Completed today</Text>

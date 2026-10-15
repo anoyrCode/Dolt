@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { render, screen } from "@testing-library/react-native";
 import { ChangeBadge } from "./ChangeBadge";
 import { StatCard } from "./StatCard";
@@ -21,6 +22,13 @@ describe("ChangeBadge", () => {
 });
 
 describe("StatCard", () => {
+  it("draws the count bold with tightened tracking", async () => {
+    await render(<StatCard label="Today" period="day" stat={{ count: 3, change: { kind: "none" } }} testID="stat" />);
+    const count = screen.getByText("3");
+    expect(StyleSheet.flatten(count.props.style)).toMatchObject({ fontWeight: "700" });
+    expect(count.props.className).toContain("tracking-number");
+  });
+
   it("shows the count and reads the whole card as one sentence", async () => {
     await render(
       <StatCard label="This Week" period="week" stat={{ count: 12, change: { kind: "up", percent: 33 } }} testID="card" />

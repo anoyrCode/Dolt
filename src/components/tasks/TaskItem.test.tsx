@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { Project } from "../../types/project";
 import type { Task } from "../../types/task";
@@ -134,6 +135,20 @@ describe("TaskItem", () => {
     );
     expect(screen.getByText("Completed · Sep 28")).toBeTruthy();
     expect(screen.getByTestId("task-open-t1").props.accessibilityLabel).toContain("Completed · Sep 28");
+  });
+
+  it("draws an open task's title at medium weight and a done one at regular", async () => {
+    const { rerender } = await render(<TaskItem task={buildTask()} project={project} onToggle={jest.fn()} onPress={jest.fn()} />);
+    expect(StyleSheet.flatten(screen.getByText("Design dashboard").props.style)).toMatchObject({ fontWeight: "500" });
+    await rerender(
+      <TaskItem
+        task={buildTask({ completed: true, completedAt: "2026-09-28T01:00:00.000Z" })}
+        project={project}
+        onToggle={jest.fn()}
+        onPress={jest.fn()}
+      />
+    );
+    expect(StyleSheet.flatten(screen.getByText("Design dashboard").props.style)).toMatchObject({ fontWeight: "400" });
   });
 
   it("marks the row selected when it is open in the tablet pane", async () => {

@@ -19,7 +19,7 @@ export function SummaryGrid({ items, columns = 2 }: { items: SummaryItem[]; colu
           className={`${columns === 3 ? "w-1/3" : "w-1/2"} py-2 pr-2`}
           testID={item.testID}
         >
-          <Text className="text-xl font-semibold text-text-primary dark:text-text-primary-dark">{item.value}</Text>
+          <Text className="text-xl font-bold tracking-number text-text-primary dark:text-text-primary-dark">{item.value}</Text>
           <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{item.label}</Text>
           {item.detail ? (
             <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{item.detail}</Text>

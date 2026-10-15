@@ -20,7 +20,7 @@ export function StatCard({ label, period, stat, testID }: StatCardProps) {
       testID={testID}
     >
       <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">{label}</Text>
-      <Text className="mt-1 text-2xl font-semibold text-text-primary dark:text-text-primary-dark">{stat.count}</Text>
+      <Text className="mt-1 text-2xl font-bold tracking-number text-text-primary dark:text-text-primary-dark">{stat.count}</Text>
       <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">completed</Text>
       <View className="mt-1 min-h-4">
         <ChangeBadge change={stat.change} testID={`${testID}-change`} />

@@ -34,7 +34,7 @@ export function StreaksPanel({ counts, now }: { counts: DailyCounts; now: Date }
           testID="current-streak"
         >
           <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">Current streak</Text>
-          <Text className="text-4xl font-semibold text-text-primary dark:text-text-primary-dark">{current}</Text>
+          <Text className="text-4xl font-bold tracking-number text-text-primary dark:text-text-primary-dark">{current}</Text>
           <Text className="text-sm text-text-secondary dark:text-text-secondary-dark">{dayWord(current)}</Text>
         </View>
         <View
@@ -44,7 +44,7 @@ export function StreaksPanel({ counts, now }: { counts: DailyCounts; now: Date }
           testID="longest-streak"
         >
           <Text className="text-xs text-text-secondary dark:text-text-secondary-dark">Longest streak</Text>
-          <Text className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">{longestLength}</Text>
+          <Text className="text-2xl font-bold tracking-number text-text-primary dark:text-text-primary-dark">{longestLength}</Text>
           <Text className="text-sm text-text-secondary dark:text-text-secondary-dark">
             {range ? `${dayWord(longestLength)} · ${range}` : dayWord(longestLength)}
           </Text>
