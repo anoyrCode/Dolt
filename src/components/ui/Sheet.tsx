@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Modal, ScrollView, View } from "react-native";
 import Animated, { SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "./Text";
+import { SectionTitle } from "./SectionTitle";
 import { Touchable } from "./Touchable";
 
 interface SheetProps {
@@ -35,12 +35,7 @@ export function Sheet({ visible, title, onClose, children, footer, testID = "she
             style={{ paddingBottom: insets.bottom + 16, flexShrink: 1 }}
             testID={testID}
           >
-            <Text
-              accessibilityRole="header"
-              className="px-4 py-3 text-xs font-medium uppercase text-text-secondary dark:text-text-secondary-dark"
-            >
-              {title}
-            </Text>
+            <SectionTitle className="px-4 py-3">{title}</SectionTitle>
             <ScrollView testID={`${testID}-scroll`}>{children}</ScrollView>
             {footer}
           </View>

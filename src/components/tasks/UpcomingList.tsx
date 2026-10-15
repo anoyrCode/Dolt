@@ -5,6 +5,7 @@ import type { Task } from "../../types/task";
 import { colors } from "../../theme/colors";
 import { formatDayHeading } from "../../utils/dateHelpers";
 import { groupByDueDate } from "../../utils/taskSelectors";
+import { SectionTitle } from "../ui/SectionTitle";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 
@@ -23,12 +24,7 @@ export function UpcomingList({ tasks, projects, now, onPressTask }: UpcomingList
 
   return (
     <View className="mt-6 pb-6" testID="upcoming">
-      <Text
-        accessibilityRole="header"
-        className="text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark"
-      >
-        Upcoming
-      </Text>
+      <SectionTitle>Upcoming</SectionTitle>
       {groupByDueDate(tasks).map((group) => {
         const heading = formatDayHeading(group.dateKey, now);
         return (

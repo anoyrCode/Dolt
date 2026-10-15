@@ -1,10 +1,12 @@
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ScreenHeader } from "../../src/components/layout/ScreenHeader";
 import { TaskList } from "../../src/components/tasks/TaskList";
 import { UpcomingList } from "../../src/components/tasks/UpcomingList";
 import { EmptyState } from "../../src/components/ui/EmptyState";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { SectionTitle } from "../../src/components/ui/SectionTitle";
 import { TaskListSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
 import { useProjects } from "../../src/hooks/useProjects";
@@ -27,10 +29,7 @@ export default function TodayScreen() {
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-bg px-4 pt-4 dark:bg-bg-dark">
-      <Text accessibilityRole="header" className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">
-        {getGreeting(now)}
-      </Text>
-      <Text className="mt-1 text-base text-text-secondary dark:text-text-secondary-dark">{formatTodayHeading(now)}</Text>
+      <ScreenHeader title={getGreeting(now)} subtitle={formatTodayHeading(now)} />
       {loadError || projectsError ? (
         <LoadErrorMessage />
       ) : isLoaded && projectsLoaded ? (
@@ -38,9 +37,7 @@ export default function TodayScreen() {
           <Text className="mt-4 text-sm text-text-secondary dark:text-text-secondary-dark">
             {`${dueToday} ${dueToday === 1 ? "task" : "tasks"} today · ${completedToday} completed`}
           </Text>
-          <Text className="mt-6 text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark">
-            Today
-          </Text>
+          <SectionTitle className="mt-6">Today</SectionTitle>
           <View className="mt-1 flex-1">
             <TaskList
               tasks={selectTodayTasks(tasks, now)}

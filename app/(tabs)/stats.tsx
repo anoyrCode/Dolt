@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ScreenHeader } from "../../src/components/layout/ScreenHeader";
 import { InsightsPanel, type InsightPeriod } from "../../src/components/stats/InsightsPanel";
 import { OverviewPanel } from "../../src/components/stats/OverviewPanel";
 import { StreaksPanel } from "../../src/components/stats/StreaksPanel";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { StatsSkeleton } from "../../src/components/ui/Skeleton";
-import { Text } from "../../src/components/ui/Text";
 import { useContributionData } from "../../src/hooks/useContributionData";
 import { useProjects } from "../../src/hooks/useProjects";
 import { useTasks } from "../../src/hooks/useTasks";
@@ -32,12 +32,7 @@ export default function StatsScreen() {
     <SafeAreaView edges={["top"]} className="flex-1 bg-bg dark:bg-bg-dark">
       <ScrollView contentContainerClassName="px-4 pb-8 pt-4">
         <View className="w-full max-w-2xl self-center">
-          <Text accessibilityRole="header" className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">
-            Productivity
-          </Text>
-          <Text className="mt-1 text-base text-text-secondary dark:text-text-secondary-dark">
-            Track your progress and stay consistent.
-          </Text>
+          <ScreenHeader title="Productivity" subtitle="Track your progress and stay consistent." />
           <View className="my-4">
             <SegmentedControl
               options={SECTION_OPTIONS}

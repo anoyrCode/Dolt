@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
 import { colors } from "../../theme/colors";
+import { SectionTitle } from "../ui/SectionTitle";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 import type { AppShellProps, NavItem, SidebarProject } from "./types";
@@ -40,12 +41,7 @@ export function TabletSidebar({
         ))}
         {projects.length > 0 ? (
           <>
-            <Text
-              accessibilityRole="header"
-              className="mb-1 mt-6 px-3 text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark"
-            >
-              Projects
-            </Text>
+            <SectionTitle className="mb-1 mt-6 px-3">Projects</SectionTitle>
             {projects.map((project) => (
               <SidebarProjectButton key={project.id} project={project} onPress={() => onOpenProject?.(project.id)} />
             ))}

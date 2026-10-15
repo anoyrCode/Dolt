@@ -40,6 +40,13 @@ describe("codebase rules", () => {
     expect(filesImporting("Pressable", join("components", "ui", "Touchable.tsx"))).toEqual([]);
   });
 
+  it("never shouts a label in capitals (visual refresh §4.1)", () => {
+    const offenders = files
+      .filter((file) => /(^|[\s"'`])uppercase(?=[\s"'`]|$)/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(ROOT, file));
+    expect(offenders).toEqual([]);
+  });
+
   it("pairs every tint class with its dark-mode class (§21)", () => {
     const pairs = [
       ["bg-muted", "dark:bg-muted-dark"],

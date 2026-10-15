@@ -18,6 +18,7 @@ import {
 import { Chip } from "../ui/Chip";
 import { OptionList } from "../ui/OptionList";
 import { Sheet } from "../ui/Sheet";
+import { SectionTitle } from "../ui/SectionTitle";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
 
@@ -219,9 +220,7 @@ export function TaskFilterBar({ query, projects, onChange }: TaskFilterBarProps)
           }}
           testID="sort-field"
         />
-        <Text className="px-4 pb-1 pt-4 text-xs font-medium uppercase text-text-secondary dark:text-text-secondary-dark">
-          Order
-        </Text>
+        <SectionTitle className="px-4 pb-1 pt-4">Order</SectionTitle>
         <OptionList
           mode="single"
           options={directions.map((direction) => ({

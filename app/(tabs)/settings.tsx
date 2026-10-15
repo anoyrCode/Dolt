@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
 import { Plus } from "lucide-react-native";
+import { ScreenHeader } from "../../src/components/layout/ScreenHeader";
 import { ProjectIcon } from "../../src/components/projects/ProjectIcon";
 import { LoadErrorMessage } from "../../src/components/ui/LoadErrorMessage";
+import { SectionTitle } from "../../src/components/ui/SectionTitle";
 import { SegmentedControl } from "../../src/components/ui/SegmentedControl";
 import { RowsSkeleton } from "../../src/components/ui/Skeleton";
 import { Text } from "../../src/components/ui/Text";
@@ -23,17 +24,6 @@ const THEME_OPTIONS: { value: ThemeOverride; label: string }[] = [
   { value: "system", label: "System" },
 ];
 
-function SectionHeader({ children }: { children: ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="header"
-      className="mb-2 mt-6 text-xs font-medium uppercase tracking-wide text-text-secondary dark:text-text-secondary-dark"
-    >
-      {children}
-    </Text>
-  );
-}
-
 export default function SettingsScreen() {
   const router = useRouter();
   const guarded = useGuardedNavigation();
@@ -45,12 +35,10 @@ export default function SettingsScreen() {
   const openCounts = countOpenTasksByProject(tasks);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-bg px-4 pt-4 dark:bg-bg-dark">
-      <Text accessibilityRole="header" className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">
-        Settings
-      </Text>
-      <ScrollView contentContainerClassName="pb-8">
-        <SectionHeader>Appearance</SectionHeader>
+    <SafeAreaView edges={["top"]} className="flex-1 bg-bg dark:bg-bg-dark">
+      <ScrollView contentContainerClassName="px-4 pb-8 pt-4">
+        <ScreenHeader title="Settings" />
+        <SectionTitle className="mb-2 mt-6">Appearance</SectionTitle>
         <SegmentedControl
           options={THEME_OPTIONS}
           value={override}
@@ -62,7 +50,7 @@ export default function SettingsScreen() {
           testID="theme"
         />
 
-        <SectionHeader>Projects</SectionHeader>
+        <SectionTitle className="mb-2 mt-6">Projects</SectionTitle>
         {loadError || tasksError ? (
           <LoadErrorMessage />
         ) : isLoaded && tasksLoaded ? (

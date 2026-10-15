@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ModalHeader } from "../../src/components/layout/ModalHeader";
+import { ScreenHeader } from "../../src/components/layout/ScreenHeader";
 import { TaskEditor } from "../../src/components/tasks/TaskEditor";
 import { TaskFilterBar } from "../../src/components/tasks/TaskFilterBar";
 import { TaskList } from "../../src/components/tasks/TaskList";
@@ -75,9 +76,7 @@ export default function TasksScreen() {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 flex-row bg-bg dark:bg-bg-dark">
       <View className="px-4 pt-4" style={isTwoPane ? { width: LIST_PANE_WIDTH } : { flex: 1 }}>
-        <Text accessibilityRole="header" className="text-2xl font-semibold text-text-primary dark:text-text-primary-dark">
-          Tasks
-        </Text>
+        <ScreenHeader title="Tasks" />
         <View className="mt-3 gap-3">
           <SearchBar value={effectiveQuery.search} onChangeText={(search) => setQuery((current) => ({ ...current, search }))} />
           <SegmentedControl
