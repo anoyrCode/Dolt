@@ -53,6 +53,20 @@ describe("TaskList", () => {
     expect(screen.getByText("Overdue · 10:00")).toBeTruthy();
   });
 
+  it("renders a header above the rows that scrolls with them", async () => {
+    await render(
+      <TaskList
+        tasks={[]}
+        projects={defaultProjects}
+        onToggle={jest.fn()}
+        onPressTask={jest.fn()}
+        emptyState={<></>}
+        header={<Text>List header</Text>}
+      />
+    );
+    expect(within(screen.getByTestId("task-list")).getByText("List header")).toBeTruthy();
+  });
+
   it("shows the empty state when there are no tasks", async () => {
     await render(
       <TaskList

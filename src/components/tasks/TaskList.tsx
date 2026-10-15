@@ -16,6 +16,8 @@ interface TaskListProps {
   emptyState: ReactNode;
   now?: Date;
   footer?: ReactElement;
+  // Scrolls with the rows, e.g. Today's title, cards and tabs (visual refresh §6.4).
+  header?: ReactElement;
   // The task open in the wide-tablet editor pane, highlighted in the list (§12).
   selectedId?: string | null;
 }
@@ -28,6 +30,7 @@ export function TaskList({
   emptyState,
   now,
   footer,
+  header,
   selectedId,
 }: TaskListProps) {
   const projectsById = new Map(projects.map((project) => [project.id, project]));
@@ -60,6 +63,7 @@ export function TaskList({
       itemLayoutAnimation={ROW_MOVE}
       // The empty state stays inside the list so a tall footer (Today's Upcoming block) can still scroll.
       ListEmptyComponent={<>{emptyState}</>}
+      ListHeaderComponent={header}
       ListFooterComponent={footer}
       // After a search, the first tap on a row should act on it instead of only closing the keyboard.
       keyboardShouldPersistTaps="handled"

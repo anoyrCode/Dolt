@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import TodayScreen from "../../../app/(tabs)/index";
@@ -82,9 +82,80 @@ describe("Today tab", () => {
     expect(rowIds().sort()).toEqual(["task-item-a", "task-item-b", "task-item-c"]);
   });
 
-  it("summarizes today's progress", async () => {
+  it("summarizes today in three cards", async () => {
     await renderWithProviders(<TodayScreen />);
-    expect(await screen.findByText("2 tasks today · 1 completed")).toBeTruthy();
+    await screen.findByText("Study Python");
+    expect(screen.getByTestId("today-summary-due").props.accessibilityLabel).toBe("2 tasks today");
+    expect(screen.getByTestId("today-summary-completed").props.accessibilityLabel).toBe("1 completed");
+    expect(screen.getByTestId("today-summary-overdue").props.accessibilityLabel).toBe("1 overdue");
+  });
+
+  it("shows the Taskra mark, greeting and cards inside the scrolling list", async () => {
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+    const list = within(screen.getByTestId("task-list"));
+    expect(list.getByTestId("brand-mark")).toBeTruthy();
+    expect(list.getByRole("header", { name: /^Good (morning|afternoon|evening)\.$/ })).toBeTruthy();
+    expect(list.getByTestId("today-summary")).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Today" })).toBeNull();
+  });
+
+  it("counts each tab and starts on All", async () => {
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+    expect(screen.getByText("All (3)")).toBeTruthy();
+    expect(screen.getByText("To Do (2)")).toBeTruthy();
+    expect(screen.getByText("Completed (1)")).toBeTruthy();
+    expect(screen.getByTestId("today-filter-all").props.accessibilityState).toMatchObject({ selected: true });
+  });
+
+  it("narrows the list to open tasks on To Do and done ones on Completed, hiding Upcoming there", async () => {
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+
+    await fireEvent.press(screen.getByTestId("today-filter-todo"));
+    expect(rowIds()).toEqual(["task-item-c", "task-item-a"]);
+    expect(screen.getByTestId("upcoming-e")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("today-filter-completed"));
+    expect(rowIds()).toEqual(["task-item-b"]);
+    expect(screen.queryByTestId("upcoming")).toBeNull();
+  });
+
+  it("says so when Completed has nothing yet", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify([buildTask({ id: "a", title: "Study Python", dueDate: dayOffsetKey(0) })]));
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+    await fireEvent.press(screen.getByTestId("today-filter-completed"));
+    expect(screen.getByText("Nothing completed yet today.")).toBeTruthy();
+    expect(screen.getByText("Tasks you finish today show up here.")).toBeTruthy();
+  });
+
+  it("switches To Do to 'All done for today.' when its last task is ticked", async () => {
+    await AsyncStorage.setItem(
+      "tasks",
+      JSON.stringify([
+        buildTask({ id: "a", title: "Study Python", dueDate: dayOffsetKey(0) }),
+        buildTask({ id: "b", title: "Fix login bug", dueDate: dayOffsetKey(0), completed: true, completedAt: doneAt }),
+      ])
+    );
+    await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Study Python");
+    await fireEvent.press(screen.getByTestId("today-filter-todo"));
+
+    await fireEvent.press(screen.getByTestId("task-checkbox-a"));
+
+    expect(await screen.findByText("All done for today.")).toBeTruthy();
+    expect(screen.getByText("Completed tasks are under Completed.")).toBeTruthy();
+    expect(rowIds()).toEqual([]);
+    expect(screen.getByText("Completed (2)")).toBeTruthy();
+  });
+
+  it("hides the tabs when nothing is due today", async () => {
+    await AsyncStorage.setItem("tasks", JSON.stringify([buildTask({ id: "e", title: "Tomorrow task", dueDate: dayOffsetKey(1) })]));
+    await renderWithProviders(<TodayScreen />);
+    expect(await screen.findByText("Nothing due today.")).toBeTruthy();
+    expect(screen.queryByTestId("today-filter-all")).toBeNull();
   });
 
   it("takes the current day from useNow, so it follows the clock instead of freezing at first render", async () => {
