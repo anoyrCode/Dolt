@@ -42,6 +42,17 @@ describe("AppShell", () => {
     expect(StyleSheet.flatten(screen.getByText("Today").props.style)).toMatchObject({ fontWeight: "500" });
   });
 
+  it("puts the Taskra mark at the top of the tablet sidebar only", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    const { rerender } = await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    expect(screen.getByTestId("brand-mark")).toBeTruthy();
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    await rerender(<AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />);
+    expect(screen.queryByTestId("brand-mark")).toBeNull();
+  });
+
   it("renders the tablet sidebar at/above the tablet breakpoint", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
     await render(

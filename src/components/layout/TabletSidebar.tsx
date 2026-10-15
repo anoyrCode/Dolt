@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { SectionTitle } from "../ui/SectionTitle";
 import { Text } from "../ui/Text";
 import { Touchable } from "../ui/Touchable";
+import { BrandMark } from "./BrandMark";
 import type { AppShellProps, NavItem, SidebarProject } from "./types";
 
 // Fixed, so the toast can centre beside it (§31).
@@ -26,6 +27,9 @@ export function TabletSidebar({
       style={{ width: SIDEBAR_WIDTH, paddingTop: insets.top }}
       testID="tablet-sidebar"
     >
+      <View className="mb-4 px-3">
+        <BrandMark />
+      </View>
       <Button label="Add task" accessibilityLabel="Quick add task" icon={Plus} onPress={onQuickAdd} className="mb-4" testID="quick-add-button" />
       <ScrollView>
         {items.map((item) => (
