@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react-native";
-import { useWindowDimensions } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { Home } from "lucide-react-native";
 import { AppShell } from "./AppShell";
 import type { NavItem, SidebarProject } from "./types";
@@ -30,6 +30,16 @@ describe("AppShell", () => {
     );
     expect(screen.getByTestId("phone-tab-bar")).toBeTruthy();
     expect(screen.queryByTestId("tablet-sidebar")).toBeNull();
+  });
+
+  it("raises the phone's add button into a 52pt circle with a faint shadow", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 400, height: 900 });
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+    const style = StyleSheet.flatten(screen.getByTestId("quick-add-button").props.style);
+    expect(style).toMatchObject({ shadowOpacity: 0.15, shadowRadius: 8 });
+    expect(StyleSheet.flatten(screen.getByText("Today").props.style)).toMatchObject({ fontWeight: "500" });
   });
 
   it("renders the tablet sidebar at/above the tablet breakpoint", async () => {

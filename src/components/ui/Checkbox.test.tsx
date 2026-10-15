@@ -19,6 +19,8 @@ describe("Checkbox", () => {
     const boxClass = screen.getByTestId("cb-box").props.className;
     expect(boxClass).toContain("border-text-secondary");
     expect(boxClass).toContain("dark:border-text-secondary-dark");
+    expect(boxClass).toContain("rounded-md");
+    expect(boxClass).toContain("border-[1.5px]");
   });
 
   it("gives the tap target a full 44x44pt box instead of relying on hitSlop", async () => {

@@ -24,14 +24,14 @@ export function Checkbox({ checked, onChange, accessibilityLabel, testID }: Chec
         <View
           className={
             checked
-              ? "h-[22px] w-[22px] items-center justify-center rounded-sm bg-accent"
-              : "h-[22px] w-[22px] rounded-sm border-2 border-text-secondary dark:border-text-secondary-dark"
+              ? "h-[22px] w-[22px] items-center justify-center rounded-md bg-accent"
+              : "h-[22px] w-[22px] rounded-md border-[1.5px] border-text-secondary dark:border-text-secondary-dark"
           }
           testID={testID ? `${testID}-box` : undefined}
         >
           {checked ? (
             <Animated.View entering={FadeIn.duration(150)} testID={testID ? `${testID}-check` : undefined}>
-              <Check size={16} color="#FFFFFF" strokeWidth={3} />
+              <Check size={14} color="#FFFFFF" strokeWidth={3} />
             </Animated.View>
           ) : null}
         </View>
