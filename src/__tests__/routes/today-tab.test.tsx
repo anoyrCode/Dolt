@@ -172,6 +172,29 @@ describe("Today tab", () => {
     expect(screen.getByText("Completed (2)")).toBeTruthy();
   });
 
+  it("drops a leftover Completed choice once Today empties, so Upcoming shows again", async () => {
+    await AsyncStorage.setItem(
+      "tasks",
+      JSON.stringify([
+        buildTask({ id: "b", title: "Fix login bug", dueDate: dayOffsetKey(0), completed: true, completedAt: doneAt }),
+        buildTask({ id: "e", title: "Later task", dueDate: dayOffsetKey(2) }),
+      ])
+    );
+    const { rerender } = await renderWithProviders(<TodayScreen />);
+    await screen.findByText("Fix login bug");
+    await fireEvent.press(screen.getByTestId("today-filter-completed"));
+    expect(screen.queryByTestId("upcoming")).toBeNull();
+
+    // Midnight: yesterday's finished task leaves Today and nothing else is due.
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    (useNow as jest.Mock).mockReturnValue(tomorrow);
+    await rerender(<TodayScreen />);
+
+    expect(await screen.findByText("Nothing due today.")).toBeTruthy();
+    expect(screen.getByTestId("upcoming-e")).toBeTruthy();
+  });
+
   it("hides the tabs when nothing is due today", async () => {
     await AsyncStorage.setItem("tasks", JSON.stringify([buildTask({ id: "e", title: "Tomorrow task", dueDate: dayOffsetKey(1) })]));
     await renderWithProviders(<TodayScreen />);

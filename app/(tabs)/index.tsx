@@ -37,6 +37,9 @@ export default function TodayScreen() {
   const [filter, setFilter] = useState<TodayFilter>("all");
 
   const todayTasks = selectTodayTasks(tasks, now);
+  // With nothing due today the tabs are hidden, so a leftover To Do / Completed
+  // choice must not keep filtering (it would hide Upcoming with no visible reason).
+  if (todayTasks.length === 0 && filter !== "all") setFilter("all");
   const todoCount = filterTodayTasks(todayTasks, "todo").length;
   const filterOptions: { value: TodayFilter; label: string }[] = [
     { value: "all", label: `All (${todayTasks.length})` },
