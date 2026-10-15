@@ -1,5 +1,5 @@
 import { Folder } from "lucide-react-native";
-import { Keyboard } from "react-native";
+import { Keyboard, StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Dropdown } from "./Dropdown";
 
@@ -9,6 +9,11 @@ const options = [
 ];
 
 describe("Dropdown", () => {
+  it("is as tall as the text fields (48pt), outranking Touchable's inline 44pt minimum", async () => {
+    await render(<Dropdown label="Project" value="personal" options={options} onChange={jest.fn()} />);
+    expect(StyleSheet.flatten(screen.getByTestId("dropdown").props.style).minHeight).toBe(48);
+  });
+
   it("shows the selected option's label", async () => {
     await render(<Dropdown label="Project" value="personal" options={options} onChange={jest.fn()} testID="project" />);
     expect(screen.getByText("Personal")).toBeTruthy();

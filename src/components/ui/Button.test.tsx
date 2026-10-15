@@ -12,6 +12,11 @@ describe("Button", () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  it("is 48pt tall, outranking Touchable's inline 44pt minimum", async () => {
+    await render(<Button label="Create Task" onPress={jest.fn()} testID="submit" />);
+    expect(StyleSheet.flatten(screen.getByTestId("submit").props.style).minHeight).toBe(48);
+  });
+
   it("is named by its label unless given a spoken label", async () => {
     const { rerender } = await render(<Button label="Create Task" onPress={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Create Task" })).toBeTruthy();

@@ -1,9 +1,14 @@
-import { Keyboard } from "react-native";
+import { Keyboard, StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { toDateKey } from "../../utils/dateHelpers";
 import { DateTimeField } from "./DateTimeField";
 
 describe("DateTimeField", () => {
+  it("is as tall as the text fields (48pt), outranking Touchable's inline 44pt minimum", async () => {
+    await render(<DateTimeField mode="date" label="Due Date" placeholder="No date" onChange={jest.fn()} testID="due" />);
+    expect(StyleSheet.flatten(screen.getByTestId("due").props.style).minHeight).toBe(48);
+  });
+
   it("shows the placeholder and no picker when no value is set", async () => {
     await render(<DateTimeField mode="date" label="Due Date" placeholder="No date" onChange={jest.fn()} testID="due" />);
     expect(screen.getByText("No date")).toBeTruthy();

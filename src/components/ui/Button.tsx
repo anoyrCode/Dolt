@@ -1,4 +1,5 @@
 import type { IconComponent } from "../../types/icon";
+import { CONTROL_MIN_HEIGHT } from "./inputStyles";
 import { Text } from "./Text";
 import { Touchable } from "./Touchable";
 
@@ -24,7 +25,8 @@ export function Button({ label, onPress, icon: Icon, disabled = false, accessibi
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-12 flex-row items-center justify-center gap-2 rounded bg-accent px-4 ${disabled ? "opacity-50" : ""} ${className}`}
+      className={`flex-row items-center justify-center gap-2 rounded bg-accent px-4 ${disabled ? "opacity-50" : ""} ${className}`}
+      style={CONTROL_MIN_HEIGHT}
       testID={testID}
     >
       {Icon ? <Icon size={18} color="#FFFFFF" testID="button-icon" /> : null}

@@ -3,7 +3,7 @@ import { Keyboard, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { ChevronDown } from "lucide-react-native";
 import { colors } from "../../theme/colors";
-import { FIELD_FRAME, fieldBorder } from "./inputStyles";
+import { CONTROL_MIN_HEIGHT, FIELD_FRAME, fieldBorder } from "./inputStyles";
 import { OptionList, type ListOption } from "./OptionList";
 import { Sheet } from "./Sheet";
 import { Text } from "./Text";
@@ -36,7 +36,8 @@ export function Dropdown({ label, value, options, onChange, testID = "dropdown" 
           Keyboard.dismiss();
           setOpen(true);
         }}
-        className={`min-h-12 flex-row items-center gap-2 px-3 ${FIELD_FRAME} ${fieldBorder(false)}`}
+        className={`flex-row items-center gap-2 px-3 ${FIELD_FRAME} ${fieldBorder(false)}`}
+        style={CONTROL_MIN_HEIGHT}
         testID={testID}
       >
         {SelectedIcon ? (
