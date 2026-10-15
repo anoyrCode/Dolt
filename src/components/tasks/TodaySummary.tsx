@@ -65,26 +65,31 @@ interface SummaryTileProps {
   testID: string;
 }
 
-// Read-only: one accessible element per tile, never a control (§6.2).
+// Read-only: one accessible element per tile, never a control (§6.2). The
+// label gets its own line under the icon and number: beside the icon it would
+// have too little room on most phones and break mid-word.
 function SummaryTile({ icon: Icon, iconColor, circleClass, count, label, stacked, testID }: SummaryTileProps) {
   return (
     <View
       accessible
       accessibilityLabel={`${count} ${label}`}
-      className={`flex-1 rounded-lg border border-border bg-surface p-3 dark:border-border-dark dark:bg-surface-dark ${
-        stacked ? "gap-2" : "flex-row items-center gap-2.5"
-      }`}
+      className="flex-1 gap-1.5 rounded-lg border border-border bg-surface p-3 dark:border-border-dark dark:bg-surface-dark"
       testID={testID}
     >
-      <View className={`h-8 w-8 items-center justify-center rounded-full ${circleClass}`} testID={`${testID}-circle`}>
-        <Icon size={16} color={iconColor} />
-      </View>
-      <View className={stacked ? "" : "flex-1"}>
+      <View className={stacked ? "gap-2" : "flex-row items-center gap-2.5"} testID={`${testID}-row`}>
+        <View className={`h-8 w-8 items-center justify-center rounded-full ${circleClass}`} testID={`${testID}-circle`}>
+          <Icon size={16} color={iconColor} />
+        </View>
         <Text className="text-2xl font-bold tracking-number text-text-primary dark:text-text-primary-dark">{count}</Text>
-        <Text numberOfLines={2} className="text-[13px] text-text-secondary dark:text-text-secondary-dark">
-          {label}
-        </Text>
       </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        className="text-[13px] text-text-secondary dark:text-text-secondary-dark"
+      >
+        {label}
+      </Text>
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import { useWindowDimensions } from "react-native";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, within } from "@testing-library/react-native";
 import { TodaySummary } from "./TodaySummary";
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions");
@@ -30,7 +30,7 @@ describe("TodaySummary", () => {
 
   it("puts the icon beside the number on a regular phone", async () => {
     await render(<TodaySummary dueToday={0} completedToday={0} overdue={0} />);
-    expect(screen.getByTestId("today-summary-due").props.className).toContain("flex-row");
+    expect(screen.getByTestId("today-summary-due-row").props.className).toContain("flex-row");
   });
 
   it.each([
@@ -39,6 +39,17 @@ describe("TodaySummary", () => {
   ])("stacks the icon above the number on %s", async (_case, window) => {
     mockedUseWindowDimensions.mockReturnValue(window);
     await render(<TodaySummary dueToday={12} completedToday={10} overdue={2} />);
-    expect(screen.getByTestId("today-summary-due").props.className).not.toContain("flex-row");
+    expect(screen.getByTestId("today-summary-due-row").props.className).not.toContain("flex-row");
+  });
+
+  // Beside a 32pt icon, "completed" (65px at 13px) gets about 36pt on a 360pt
+  // phone and would break mid-word; under the row it gets the card's full width.
+  it("gives each label its own line under the icon and number, shrinking it rather than breaking the word", async () => {
+    await render(<TodaySummary dueToday={2} completedToday={1} overdue={1} />);
+    expect(within(screen.getByTestId("today-summary-completed-row")).queryByText("completed")).toBeNull();
+    expect(within(screen.getByTestId("today-summary-completed")).getByText("completed").props).toMatchObject({
+      numberOfLines: 1,
+      adjustsFontSizeToFit: true,
+    });
   });
 });
