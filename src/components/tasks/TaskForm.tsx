@@ -1,16 +1,15 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ScrollView, TextInput, View } from "react-native";
-import { useColorScheme } from "nativewind";
+import { ScrollView, View } from "react-native";
 import type { Project } from "../../types/project";
 import type { Priority } from "../../types/task";
-import { colors, priorityColors } from "../../theme/colors";
-import { useFontStyle } from "../../theme/fonts";
+import { priorityColors } from "../../theme/colors";
 import { getProjectIcon } from "../../theme/projectCatalog";
 import { PRIORITY_ORDER, getPriorityLabel } from "../../utils/priorityHelpers";
 import { DateTimeField } from "../ui/DateTimeField";
 import { Dropdown } from "../ui/Dropdown";
 import { KeyboardAvoider } from "../ui/KeyboardAvoider";
 import { Text } from "../ui/Text";
+import { TextField } from "../ui/TextField";
 import { Touchable } from "../ui/Touchable";
 
 export interface TaskFormValues {
@@ -38,8 +37,6 @@ function FieldLabel({ children }: { children: ReactNode }) {
 }
 
 export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoFocusTitle, footer }: TaskFormProps) {
-  const { colorScheme } = useColorScheme();
-  const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const [dueDate, setDueDate] = useState(initialValues?.dueDate);
@@ -47,7 +44,6 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
   const [priority, setPriority] = useState<Priority>(initialValues?.priority ?? "medium");
   const [projectId, setProjectId] = useState(initialValues?.projectId ?? projects[0]?.id ?? "");
   const [titleError, setTitleError] = useState<string | null>(null);
-  const fontStyle = useFontStyle();
   // The screen closes right after a submit; a second tap during the closing
   // transition must not create or save the task twice.
   const submittedRef = useRef(false);
@@ -76,9 +72,6 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
     });
   }
 
-  const inputClass =
-    "rounded-sm border border-border px-3 text-base text-text-primary dark:border-border-dark dark:text-text-primary-dark";
-
   return (
     <KeyboardAvoider>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-4" keyboardShouldPersistTaps="handled">
@@ -86,20 +79,17 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
           <FieldLabel>
             Title <Text className="text-red-600 dark:text-red-400">*</Text>
           </FieldLabel>
-          <TextInput
+          <TextField
             value={title}
             onChangeText={(text) => {
               setTitle(text);
               if (titleError) setTitleError(null);
             }}
             placeholder="What needs to be done?"
-            placeholderTextColor={palette.textSecondary}
             autoFocus={autoFocusTitle}
             returnKeyType="done"
             onSubmitEditing={handleSubmit}
             accessibilityLabel="Title"
-            className={`min-h-11 ${inputClass}`}
-            style={fontStyle}
             testID="task-title-input"
           />
           {titleError ? (
@@ -116,16 +106,13 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
 
         <View>
           <FieldLabel>Description</FieldLabel>
-          <TextInput
+          <TextField
             value={description}
             onChangeText={setDescription}
             placeholder="Add more details (optional)"
-            placeholderTextColor={palette.textSecondary}
             multiline
             textAlignVertical="top"
             accessibilityLabel="Description"
-            className={`min-h-24 py-2 ${inputClass}`}
-            style={fontStyle}
             testID="task-description-input"
           />
         </View>

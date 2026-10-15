@@ -5,6 +5,7 @@ import { useColorScheme } from "nativewind";
 import { Calendar, Clock, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { dateFromKeys, formatDateKey, toDateKey, toTimeKey } from "../../utils/dateHelpers";
+import { FIELD_FRAME, fieldBorder } from "./inputStyles";
 import { Text } from "./Text";
 import { Touchable } from "./Touchable";
 
@@ -68,7 +69,7 @@ export function DateTimeField({ mode, label, value, onChange, placeholder, disab
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={openPicker}
-          className={`min-h-11 flex-1 flex-row items-center gap-2 rounded-sm border border-border px-3 dark:border-border-dark ${
+          className={`min-h-12 flex-1 flex-row items-center gap-2 px-3 ${FIELD_FRAME} ${fieldBorder(false)} ${
             disabled ? "opacity-50" : ""
           }`}
           testID={testID}

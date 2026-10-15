@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { TextInput, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import { Search, X } from "lucide-react-native";
 import { colors } from "../../theme/colors";
 import { useFontStyle } from "../../theme/fonts";
+import { FIELD_FRAME, fieldBorder } from "./inputStyles";
 import { Touchable } from "./Touchable";
 
 interface SearchBarProps {
@@ -16,12 +18,18 @@ export function SearchBar({ value, onChangeText, placeholder = "Search tasks..."
   const { colorScheme } = useColorScheme();
   const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const fontStyle = useFontStyle();
+  const [focused, setFocused] = useState(false);
   return (
-    <View className="min-h-11 flex-row items-center gap-2 rounded-sm border border-border bg-surface pl-3 dark:border-border-dark dark:bg-surface-dark">
+    <View
+      className={`min-h-12 flex-row items-center gap-2 pl-3 ${FIELD_FRAME} ${fieldBorder(focused)}`}
+      testID={`${testID}-frame`}
+    >
       <Search size={16} color={palette.textSecondary} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         placeholderTextColor={palette.textSecondary}
         accessibilityLabel="Search tasks"

@@ -1,12 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ScrollView, TextInput, View } from "react-native";
-import { useColorScheme } from "nativewind";
+import { ScrollView, View } from "react-native";
 import type { Project } from "../../types/project";
-import { colors } from "../../theme/colors";
-import { useFontStyle } from "../../theme/fonts";
 import { PROJECT_NAME_MAX_LENGTH, validateProjectName } from "../../utils/projectRules";
 import { KeyboardAvoider } from "../ui/KeyboardAvoider";
 import { Text } from "../ui/Text";
+import { TextField } from "../ui/TextField";
 import { Touchable } from "../ui/Touchable";
 import { ColorPicker } from "./ColorPicker";
 import { IconPicker } from "./IconPicker";
@@ -32,13 +30,10 @@ function FieldLabel({ children }: { children: ReactNode }) {
 }
 
 export function ProjectForm({ projects, initialValues, editingId, submitLabel, onSubmit, footer }: ProjectFormProps) {
-  const { colorScheme } = useColorScheme();
-  const palette = colorScheme === "dark" ? colors.dark : colors.light;
   const [name, setName] = useState(initialValues.name);
   const [icon, setIcon] = useState(initialValues.icon);
   const [color, setColor] = useState(initialValues.color);
   const [nameError, setNameError] = useState<string | null>(null);
-  const fontStyle = useFontStyle();
   // The screen closes right after a save; a second tap during the closing
   // transition must not create or save the project twice.
   const submittedRef = useRef(false);
@@ -67,21 +62,18 @@ export function ProjectForm({ projects, initialValues, editingId, submitLabel, o
           <FieldLabel>
             Name <Text className="text-red-600 dark:text-red-400">*</Text>
           </FieldLabel>
-          <TextInput
+          <TextField
             value={name}
             onChangeText={(text) => {
               setName(text);
               if (nameError) setNameError(null);
             }}
             placeholder="Project name"
-            placeholderTextColor={palette.textSecondary}
             maxLength={PROJECT_NAME_MAX_LENGTH}
             autoFocus
             returnKeyType="done"
             onSubmitEditing={handleSubmit}
             accessibilityLabel="Name"
-            className="min-h-11 rounded-sm border border-border px-3 text-base text-text-primary dark:border-border-dark dark:text-text-primary-dark"
-            style={fontStyle}
             testID="project-name-input"
           />
           {nameError ? (
