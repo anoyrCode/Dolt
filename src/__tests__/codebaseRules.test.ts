@@ -39,4 +39,24 @@ describe("codebase rules", () => {
   it("uses Touchable for every pressable control (§32)", () => {
     expect(filesImporting("Pressable", join("components", "ui", "Touchable.tsx"))).toEqual([]);
   });
+
+  it("pairs every tint class with its dark-mode class (§21)", () => {
+    const pairs = [
+      ["bg-muted", "dark:bg-muted-dark"],
+      ["bg-accent-soft", "dark:bg-accent-soft-dark"],
+      ["text-accent-soft-fg", "dark:text-accent-soft-fg-dark"],
+      ["text-text-on-muted", "dark:text-text-on-muted-dark"],
+      ["bg-success-soft", "dark:bg-success-soft-dark"],
+      ["bg-danger-soft", "dark:bg-danger-soft-dark"],
+    ];
+    const count = (source: string, className: string) =>
+      source.match(new RegExp(`(^|[\\s"'\`])${className}(?=[\\s"'\`]|$)`, "g"))?.length ?? 0;
+    const offenders = files.flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      return pairs
+        .filter(([light, dark]) => count(source, light) !== count(source, dark))
+        .map(([light]) => `${relative(ROOT, file)}: ${light}`);
+    });
+    expect(offenders).toEqual([]);
+  });
 });
