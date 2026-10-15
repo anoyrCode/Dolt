@@ -1,5 +1,12 @@
 import type { Task } from "../types/task";
-import { getGreeting, groupByDueDate, selectTodayTasks, selectUpcomingTasks, summarizeToday } from "./taskSelectors";
+import {
+  filterTodayTasks,
+  getGreeting,
+  groupByDueDate,
+  selectTodayTasks,
+  selectUpcomingTasks,
+  summarizeToday,
+} from "./taskSelectors";
 
 function task(overrides: Partial<Task>): Task {
   return {
@@ -16,6 +23,7 @@ function task(overrides: Partial<Task>): Task {
 
 const now = new Date(2026, 8, 28, 14, 0);
 const doneAt = "2026-09-28T01:00:00.000Z";
+const ids = (tasks: Task[]) => tasks.map((t) => t.id);
 
 describe("selectTodayTasks", () => {
   it("includes every task due today, done or not", () => {
@@ -41,14 +49,44 @@ describe("selectTodayTasks", () => {
 });
 
 describe("summarizeToday", () => {
-  it("counts tasks due today and how many of them are done", () => {
+  it("counts tasks due today, how many are done, and every open overdue task", () => {
     const tasks = [
       task({ id: "a", dueDate: "2026-09-28" }),
       task({ id: "b", dueDate: "2026-09-28", completed: true, completedAt: doneAt }),
       task({ id: "late", dueDate: "2026-09-20" }),
       task({ id: "tomorrow", dueDate: "2026-09-29" }),
     ];
-    expect(summarizeToday(tasks, now)).toEqual({ dueToday: 2, completedToday: 1 });
+    expect(summarizeToday(tasks, now)).toEqual({ dueToday: 2, completedToday: 1, overdue: 1 });
+  });
+
+  it("counts a task due earlier today as both due today and overdue", () => {
+    const tasks = [task({ id: "morning", dueDate: "2026-09-28", dueTime: "10:00" })];
+    expect(summarizeToday(tasks, now)).toEqual({ dueToday: 1, completedToday: 0, overdue: 1 });
+  });
+
+  it("never counts finished or undated tasks as overdue", () => {
+    const tasks = [
+      task({ id: "doneLate", dueDate: "2026-09-20", completed: true, completedAt: doneAt }),
+      task({ id: "undated" }),
+    ];
+    expect(summarizeToday(tasks, now).overdue).toBe(0);
+  });
+});
+
+describe("filterTodayTasks", () => {
+  const list = [
+    task({ id: "late", dueDate: "2026-09-20" }),
+    task({ id: "open", dueDate: "2026-09-28" }),
+    task({ id: "done", dueDate: "2026-09-28", completed: true, completedAt: doneAt }),
+  ];
+
+  it("keeps the whole list, in order, for All", () => {
+    expect(ids(filterTodayTasks(list, "all"))).toEqual(["late", "open", "done"]);
+  });
+
+  it("keeps only open tasks for To Do and only done ones for Completed", () => {
+    expect(ids(filterTodayTasks(list, "todo"))).toEqual(["late", "open"]);
+    expect(ids(filterTodayTasks(list, "completed"))).toEqual(["done"]);
   });
 });
 
@@ -61,8 +99,6 @@ describe("getGreeting", () => {
     expect(getGreeting(new Date(2026, 8, 28, 18, 0))).toBe("Good evening.");
   });
 });
-
-const ids = (tasks: Task[]) => tasks.map((t) => t.id);
 
 describe("selectTodayTasks — order", () => {
   it("orders today's tasks nearest deadline first, with done tasks last", () => {

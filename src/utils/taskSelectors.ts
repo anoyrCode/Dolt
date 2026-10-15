@@ -41,10 +41,24 @@ export function groupByDueDate(tasks: Task[]): DayGroup[] {
 export function summarizeToday(
   tasks: Task[],
   now: Date = new Date()
-): { dueToday: number; completedToday: number } {
+): { dueToday: number; completedToday: number; overdue: number } {
   const todayKey = toDateKey(now);
   const dueToday = tasks.filter((task) => task.dueDate === todayKey);
-  return { dueToday: dueToday.length, completedToday: dueToday.filter((task) => task.completed).length };
+  return {
+    dueToday: dueToday.length,
+    completedToday: dueToday.filter((task) => task.completed).length,
+    // Open tasks past their deadline — including today's whose time has passed (§6.2).
+    overdue: tasks.filter((task) => !task.completed && isOverdue(task.dueDate, task.dueTime, now)).length,
+  };
+}
+
+export type TodayFilter = "all" | "todo" | "completed";
+
+// Today's list narrowed by its All / To Do / Completed tabs, keeping its order (§6.3).
+export function filterTodayTasks(todayTasks: Task[], filter: TodayFilter): Task[] {
+  if (filter === "todo") return todayTasks.filter((task) => !task.completed);
+  if (filter === "completed") return todayTasks.filter((task) => task.completed);
+  return todayTasks;
 }
 
 export function getGreeting(now: Date = new Date()): string {
