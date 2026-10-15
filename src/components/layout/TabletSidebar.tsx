@@ -61,14 +61,16 @@ function SidebarButton({ item, active, onPress }: { item: NavItem; active: boole
       accessibilityRole="button"
       accessibilityLabel={item.label}
       onPress={onPress}
-      className={`mb-1 min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2 ${active ? "bg-accent/10" : ""}`}
+      className={`mb-1 min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2 ${
+        active ? "bg-accent-soft dark:bg-accent-soft-dark" : ""
+      }`}
       testID={`sidebar-${item.key}`}
     >
-      <Icon size={18} color={active ? palette.accent : palette.textSecondary} />
+      <Icon size={18} color={active ? palette.accentSoftFg : palette.textSecondary} />
       <Text
         className={
           active
-            ? "font-medium text-accent dark:text-accent-dark"
+            ? "font-medium text-accent-soft-fg dark:text-accent-soft-fg-dark"
             : "text-text-primary dark:text-text-primary-dark"
         }
       >

@@ -35,6 +35,12 @@ describe("Chip", () => {
 
   it("tints an active chip in both themes", async () => {
     await render(<Chip label="High" active onPress={jest.fn()} accessibilityLabel="Priority filter" testID="chip" />);
-    expect(screen.getByTestId("chip-frame").props.className).toContain("dark:bg-accent-dark/20");
+    expect(screen.getByTestId("chip-frame").props.className).toContain("dark:bg-accent-soft-dark");
+  });
+
+  it("sits on the surface with a dark label while inactive", async () => {
+    await render(<Chip label="Priority" active={false} onPress={jest.fn()} accessibilityLabel="Priority filter" testID="chip" />);
+    expect(screen.getByTestId("chip-frame").props.className).toContain("dark:bg-surface-dark");
+    expect(screen.getByText("Priority").props.className).toContain("text-text-primary");
   });
 });

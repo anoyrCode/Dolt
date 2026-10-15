@@ -44,7 +44,7 @@ export function TaskItem({ task, project, onToggle, onPress, now, selected = fal
   return (
     <View
       className={`flex-row items-start gap-3 border-b border-border py-3 dark:border-border-dark ${
-        selected ? "bg-accent/10 dark:bg-accent-dark/20" : ""
+        selected ? "bg-accent-soft dark:bg-accent-soft-dark" : ""
       }`}
       testID={`task-item-${task.id}`}
     >

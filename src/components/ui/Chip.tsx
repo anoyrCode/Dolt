@@ -30,10 +30,10 @@ export function Chip({
 
   return (
     <View
-      className={`min-h-11 flex-row items-center rounded-lg border ${
+      className={`min-h-11 flex-row items-center rounded border ${
         active
-          ? "border-accent bg-accent/10 dark:border-accent-dark dark:bg-accent-dark/20"
-          : "border-border dark:border-border-dark"
+          ? "border-transparent bg-accent-soft dark:bg-accent-soft-dark"
+          : "border-border bg-surface dark:border-border-dark dark:bg-surface-dark"
       }`}
       testID={`${testID}-frame`}
     >
@@ -48,8 +48,8 @@ export function Chip({
         <Text
           className={
             active
-              ? "text-sm font-medium text-text-primary dark:text-text-primary-dark"
-              : "text-sm text-text-secondary dark:text-text-secondary-dark"
+              ? "text-sm font-medium text-accent-soft-fg dark:text-accent-soft-fg-dark"
+              : "text-sm text-text-primary dark:text-text-primary-dark"
           }
         >
           {label}
@@ -64,7 +64,7 @@ export function Chip({
           className="h-11 w-11 items-center justify-center"
           testID={`${testID}-clear`}
         >
-          <X size={14} color={palette.textPrimary} />
+          <X size={14} color={palette.accentSoftFg} />
         </Touchable>
       ) : null}
     </View>

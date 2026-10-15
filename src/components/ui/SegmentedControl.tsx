@@ -21,7 +21,8 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      className="flex-row rounded-sm border border-border p-0.5 dark:border-border-dark"
+      className="flex-row rounded bg-muted p-1 dark:bg-muted-dark"
+      testID={`${testID}-track`}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -32,7 +33,9 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            className={`min-h-11 flex-1 items-center justify-center rounded-sm ${selected ? "bg-accent" : ""}`}
+            className={`min-h-11 flex-1 items-center justify-center rounded-sm ${
+              selected ? "bg-accent-soft dark:bg-accent-soft-dark" : ""
+            }`}
             testID={`${testID}-${option.value}`}
           >
             {/* Shrinks rather than breaking "Completed" mid-word on 320pt phones or with large text. */}
@@ -41,7 +44,9 @@ export function SegmentedControl<T extends string>({
               adjustsFontSizeToFit
               minimumFontScale={0.75}
               className={
-                selected ? "text-sm font-medium text-white" : "text-sm text-text-secondary dark:text-text-secondary-dark"
+                selected
+                  ? "text-sm font-semibold text-accent-soft-fg dark:text-accent-soft-fg-dark"
+                  : "text-sm text-text-on-muted dark:text-text-on-muted-dark"
               }
             >
               {option.label}

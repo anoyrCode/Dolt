@@ -47,7 +47,7 @@ describe("AppShell dark mode icon colors", () => {
     expect(seenColors).not.toContain(colors.light.accent);
   });
 
-  it("uses the light-mode accent for the tablet sidebar's active icon in light mode", async () => {
+  it("uses the light-mode active tint for the tablet sidebar's active icon in light mode", async () => {
     mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
     mockedUseNativeWindColorScheme.mockReturnValue({ colorScheme: "light" });
 
@@ -55,7 +55,19 @@ describe("AppShell dark mode icon colors", () => {
       <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
     );
 
-    expect(seenColors).toContain(colors.light.accent);
-    expect(seenColors).not.toContain(colors.dark.accent);
+    expect(seenColors).toContain(colors.light.accentSoftFg);
+    expect(seenColors).not.toContain(colors.dark.accentSoftFg);
+  });
+
+  it("uses the dark-mode active tint for the tablet sidebar's active icon in dark mode", async () => {
+    mockedUseWindowDimensions.mockReturnValue({ width: 900, height: 1200 });
+    mockedUseNativeWindColorScheme.mockReturnValue({ colorScheme: "dark" });
+
+    await render(
+      <AppShell items={items} activeKey="index" onNavigate={jest.fn()} onQuickAdd={jest.fn()} insets={zeroInsets} />
+    );
+
+    expect(seenColors).toContain(colors.dark.accentSoftFg);
+    expect(seenColors).not.toContain(colors.light.accentSoftFg);
   });
 });

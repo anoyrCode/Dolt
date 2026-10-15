@@ -160,8 +160,10 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
                   accessibilityLabel={getPriorityLabel(choice)}
                   accessibilityState={{ checked: selected }}
                   onPress={() => setPriority(choice)}
-                  className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-sm border ${
-                    selected ? "border-accent bg-accent/10 dark:border-accent-dark" : "border-border dark:border-border-dark"
+                  className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded border ${
+                    selected
+                      ? "border-accent bg-accent-soft dark:border-accent-dark dark:bg-accent-soft-dark"
+                      : "border-border bg-surface dark:border-border-dark dark:bg-surface-dark"
                   }`}
                   testID={`priority-${choice}`}
                 >
@@ -174,7 +176,7 @@ export function TaskForm({ projects, initialValues, submitLabel, onSubmit, autoF
                     style={{ flexShrink: 1 }}
                     className={
                       selected
-                        ? "text-sm font-medium text-text-primary dark:text-text-primary-dark"
+                        ? "text-sm font-semibold text-accent-soft-fg dark:text-accent-soft-fg-dark"
                         : "text-sm text-text-secondary dark:text-text-secondary-dark"
                     }
                   >

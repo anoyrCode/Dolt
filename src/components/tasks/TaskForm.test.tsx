@@ -19,6 +19,12 @@ async function submit() {
 }
 
 describe("TaskForm", () => {
+  it("tints the chosen priority with the soft accent", async () => {
+    await renderForm();
+    expect(screen.getByText("Medium").props.className).toContain("dark:text-accent-soft-fg-dark");
+    expect(screen.getByText("Low").props.className).not.toContain("accent-soft");
+  });
+
   it("refuses to submit without a title and says why", async () => {
     const onSubmit = await renderForm();
     await submit();
