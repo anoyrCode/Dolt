@@ -60,10 +60,12 @@ Token baru ditambahkan di `tailwind.config.js` (kelas NativeWind dengan pasangan
 | Token | Terang | Gelap | Untuk |
 |---|---|---|---|
 | `bg` (diubah) | `#F7F8FA` (dari `#FAFAFA`) | `#0F0F10` (tetap) | latar halaman |
-| `muted` (baru) | `#EEF0F4` | `#1F1F23` | wadah segmented control |
+| `muted` (baru) | `#F1F3F6` | `#1F1F23` | wadah segmented control |
 | `text-on-muted` (baru) | `#52525B` | `#A1A1AA` | teks pilihan tidak aktif di segmented control |
-| `accent-soft` (baru) | `#EEF4FF` | `#172341` | latar pilihan aktif (segmented, chip, priority, sidebar, task terpilih), lingkaran ikon "tasks today" |
-| `accent-soft-fg` (baru) | `#2563EB` | `#93C5FD` | teks & ikon di atas `accent-soft` |
+| `accent-soft` (baru) | `#E0EAFF` | `#1C3360` | latar pilihan aktif (segmented, chip, priority, sidebar, task terpilih), lingkaran ikon "tasks today" |
+| `accent-soft-fg` (baru) | `#1D4ED8` | `#93C5FD` | teks & ikon di atas `accent-soft` |
+
+`accent-soft` sengaja lebih pekat dari `muted` supaya segmen aktif terlihat sebagai bentuk, bukan hanya teks biru: terang 1.09:1 terhadap `muted` (ditambah beda warna) dan 1.21:1 terhadap putih; gelap 1.32:1 terhadap `muted` dan 1.44:1 terhadap `surface`.
 | `success-soft` / `success` (baru) | `#E8F7EE` / `#15803D` | `#12261A` / `#4ADE80` | lingkaran + ikon "completed" |
 | `danger-soft` (baru) / `danger` (ada) | `#FDECEC` / `#DC2626` | `#2A1515` / `#F87171` | lingkaran + ikon "overdue" |
 
@@ -76,17 +78,16 @@ Semua pemakaian `bg-accent/10` dan `dark:bg-accent-dark/20` (Chip aktif, sidebar
 | Pasangan | Rasio | Syarat |
 |---|---|---|
 | Terang: teks sekunder `#71717A` di `bg` baru `#F7F8FA` | 4.55 | 4.5 ✓ |
-| Terang: `accent-soft-fg` di `accent-soft` | 4.68 | 4.5 ✓ |
-| Terang: `text-on-muted` di `muted` | 6.77 | 4.5 ✓ |
+| Terang: `accent-soft-fg` di `accent-soft` (teks & ikon) | 5.55 | 4.5 ✓ |
+| Terang: `text-on-muted` di `muted` | 6.95 | 4.5 ✓ |
 | Terang: ikon success di `success-soft` | 4.53 | 3 ✓ |
 | Terang: ikon danger di `danger-soft` | 4.23 | 3 ✓ |
-| Gelap: `accent-soft-fg` di `accent-soft` | 8.61 | 4.5 ✓ |
+| Gelap: `accent-soft-fg` di `accent-soft` (teks & ikon) | 6.88 | 4.5 ✓ |
 | Gelap: `text-on-muted` di `muted` | 6.41 | 4.5 ✓ |
-| Gelap: ikon accent `#60A5FA` di `accent-soft` | 6.10 | 3 ✓ |
 | Gelap: ikon success / danger di lingkarannya | 9.14 / 6.24 | 3 ✓ |
 | Putih di tombol `#2563EB` | 5.17 | 4.5 ✓ |
 
-Kombinasi yang ditolak karena gagal: `#71717A` di `muted` (4.24), `#16A34A` di `success-soft` (2.98), `#3B82F6` di `accent-soft` gelap (4.22).
+Kombinasi yang ditolak: `#71717A` di `muted` (4.24), `#16A34A` di `success-soft` (2.98), `#2563EB` di `#E0EAFF` (4.28), dan pasangan awal `#EEF4FF` / `#EEF0F4` / `#172341` yang kontrasnya lolos tapi segmen aktifnya nyaris tak terlihat (1.03:1 dan 1.06:1 terhadap `muted`).
 
 ### 4.4 Bentuk
 
@@ -158,7 +159,7 @@ Tiga kartu berjajar (gap 8px) menggantikan baris teks "N tasks today · N comple
 3. **Header Taskra** — `BrandMark` di HP & sidebar tablet, `app.json`.
 4. **Today** — kartu ringkasan (+ `overdue`), tab filter, pesan kosong per tab, Upcoming di tab Completed, header yang ikut ter-scroll.
 
-Setiap tahap selesai dengan test lulus, pengecekan di web (Chrome: terang, gelap, 320pt, tablet), lalu pengecekan pengguna di HP lewat Expo Go.
+Setiap tahap selesai dengan test lulus dan bundle Android yang berhasil dibuat (`npx expo export --platform android`), lalu pengecekan pengguna di HP lewat Expo Go (terang dan gelap). Pengecekan di web tidak dipakai karena `react-native-web` dan `react-dom` tidak terpasang di project ini; tata letak 320pt, teks besar, dan tablet dijaga lewat test yang meniru ukuran layar.
 
 ## 8. Pengujian
 
